@@ -1,0 +1,79 @@
+import { EXAM_PROFILES, PCAP_31_03_SUNSET } from '../blueprint'
+
+export const meta = {
+  slug: 'exam-day',
+  title: 'Exam day',
+  updated: '2026-12-07',
+  summary:
+    'The format of both PCAP exams, how to pace yourself, how to read code questions without notes, and what to sort out before the day. Facts come from the Python Institute pages linked at the end.',
+}
+
+## The format
+
+| | PCAP-31-04 | PCAP-31-03 |
+|---|---|---|
+| Questions | {EXAM_PROFILES['31-04'].items} | {EXAM_PROFILES['31-03'].items} |
+| Time | {EXAM_PROFILES['31-04'].minutes} minutes | {EXAM_PROFILES['31-03'].minutes} minutes, plus 10 minutes for the NDA and tutorial |
+| Pass mark | {EXAM_PROFILES['31-04'].passPercent}% | {EXAM_PROFILES['31-03'].passPercent}% (cumulative average across all blocks) |
+| Question types | single-select, multiple-select, interactive, code-based and scenario-based | single- and multiple-select, interactive and scenario-based |
+| Credential valid for | 5 years | lifetime |
+| Delivered through | OpenEDG TestNow | OpenEDG TestNow or Pearson VUE |
+| On sale until | no end date announced | {PCAP_31_03_SUNSET} |
+
+- PCAP-31-04 adds a sixth section, **Testing, Debugging, Collaborative Development, and AI Assistance**, with scenario questions about tests, debugging, version control, code review and AI-generated code. It drops the `math`, `random` and `platform` modules as separate topics, and adds `pip`, `match-case`, loop `else` and `pathlib`.
+- Most questions show a short program and ask what it prints, which line completes it, or which statement about it is true.
+- The section weights on the syllabus are **scoring weights**, not exact question counts, so don't skip a topic because it looks small.
+- No penalty for wrong answers is documented. **Answer every question**: a blank can't be right.
+- For multiple-select questions, read how many answers the question asks for before you look at the options.
+
+## Pacing
+
+{EXAM_PROFILES['31-04'].minutes} minutes for {EXAM_PROFILES['31-04'].items} questions is about **1 minute 33 seconds per question** on PCAP-31-04 ({EXAM_PROFILES['31-03'].minutes} for {EXAM_PROFILES['31-03'].items} is about 1 minute 37 seconds on PCAP-31-03). Aim for about 1 minute 25 seconds, which leaves a few minutes at the end for questions you flagged.
+
+| PCAP-31-04: by minute | you should be past question |
+|---|---|
+| 15 | 10 |
+| 30 | 21 |
+| 60 | 42, then review your flags |
+
+| PCAP-31-03: by minute | you should be past question |
+|---|---|
+| 15 | 10 |
+| 30 | 21 |
+| 57 | 40, then review your flags |
+
+- **If a question takes more than 3 minutes, pick your best answer, flag it and move on.** A hard question is worth the same as an easy one.
+- OOP questions (the heaviest section) often need a careful trace of a class hierarchy. Budget a little more time for them and less for the short string and exception questions.
+- The mock exam in this app uses the real time limit, so take at least two under exam conditions: no Playground, no lessons, no notes.
+
+## Reading code without notes
+
+Plan to trace code in your head.
+
+1. **Read the last line first.** Know what is printed before you read how it is computed.
+2. **For classes, sketch the hierarchy.** Note which class defines which method and attribute, then follow the lookup: instance, its class, then the bases in MRO order.
+3. **Separate class attributes from instance attributes.** An assignment through `self` creates an instance attribute that hides the class attribute; an assignment through the class name changes it for every instance that hasn't hidden it.
+4. **For exceptions, follow the path.** Which `except` matches first, does `else` run, and `finally` always runs.
+5. **If an option says the code raises an error**, look for the exact line that would raise it. If you can't find one, it's probably a distractor.
+6. **Eliminate first.** Rule out options with the wrong type (a list where a map object is printed, quotes in printed output), then compare the rest.
+
+The [cheat sheet](/guides/cheat-sheet) collects the facts these traps rely on.
+
+## Before the day
+
+- **Buy a voucher** from the OpenEDG store and check which exam version it is for.
+- **Read the testing policies** for your delivery channel (linked below): they set the equipment, room and ID rules for online proctoring and test centres.
+- **Check the version.** If you studied for PCAP-31-03, book it before {PCAP_31_03_SUNSET}; after that only PCAP-31-04 is offered.
+
+## If you don't pass
+
+- You can **retake after 15 days**. Depending on your voucher, a retake may need a new one.
+- Use the time: open [Progress](/progress), drill your weak spots, and take another mock exam before rebooking.
+
+## Sources
+
+- [PCAP-31-04 overview](https://pythoninstitute.org/pcap) and [syllabus](https://pythoninstitute.org/pcap-exam-syllabus)
+- [PCAP-31-03 overview](https://pythoninstitute.org/pcap-31-03) and [syllabus](https://pythoninstitute.org/pcap-31-03-exam-syllabus)
+- [PCAP testing policies (TestNow)](https://pythoninstitute.org/pcap-testing-policies) and [Pearson VUE testing policies](https://pythoninstitute.org/pvue-testing-policies)
+
+If anything here disagrees with those pages, they win. Rules can change, so check the testing policies again in the week before your exam.

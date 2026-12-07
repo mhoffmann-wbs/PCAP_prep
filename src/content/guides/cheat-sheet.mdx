@@ -1,0 +1,188 @@
+export const meta = {
+  slug: 'cheat-sheet',
+  title: 'Cheat sheet',
+  updated: '2026-12-07',
+  summary:
+    'The facts PCAP questions rely on, one part per syllabus section, with a last part for the PCAP-31-03 extras. Every printed output below was checked by running the code. Read it the night before; each topic has a full lesson.',
+}
+
+## 1. Modules and packages
+
+- `import math` binds the name `math`; `from math import sqrt` binds only `sqrt`; `import math as m` binds only `m`. `from module import *` imports every public name (not those starting with `_`, or only those in `__all__`) and can silently overwrite names you already have.
+- `dir(obj)` lists the names an object or module provides. `sys.path` is the list of folders Python searches, in order, starting with the script's folder.
+- A module's `__name__` is `"__main__"` when it runs as a script and its module name when it's imported. Imported modules are compiled once into `__pycache__`.
+- A **package** is a folder of modules; `__init__.py` runs on the first import of the package. `pip install name` installs from PyPI; `pip freeze > requirements.txt` records versions, `pip install -r requirements.txt` restores them.
+
+## 2. Exceptions
+
+```python
+def check(x):
+    try:
+        result = 10 / x
+    except ZeroDivisionError:
+        print("zero")
+    except (TypeError, ValueError) as e:
+        print("bad:", type(e).__name__)
+    else:
+        print("ok", result)
+    finally:
+        print("done")
+
+check(2)
+check(0)
+check("a")
+```
+
+```output
+ok 5.0
+done
+zero
+done
+bad: TypeError
+done
+```
+
+- The first matching `except` wins, so put subclasses before their bases. `else` runs only when `try` raised nothing; `finally` always runs.
+- `BaseException` is the root; `Exception` is the base for everything you normally catch. `SystemExit` and `KeyboardInterrupt` derive from `BaseException` directly.
+- `raise` alone re-raises the exception being handled. `e.args` holds the arguments passed to the exception.
+
+```python
+class ShopError(Exception):
+    pass
+
+class OutOfStock(ShopError):
+    pass
+
+try:
+    raise OutOfStock("tea", 0)
+except ShopError as e:
+    print(type(e).__name__, e.args)
+```
+
+```output
+OutOfStock ('tea', 0)
+```
+
+## 3. Strings
+
+```python
+print(ord("A"), chr(97), len("€".encode("utf-8")))
+print("Z" < "a", "apple" < "apricot", "10" < "9")
+print("abc".find("z"), "banana".rfind("a"), "banana".count("an"))
+print("42".isdigit(), "a1".isalnum(), " ".isspace(), "Hi".isupper())
+print(sorted("tea"))
+```
+
+```output
+65 a 3
+True True True
+-1 5 2
+True True True False
+['a', 'e', 't']
+```
+
+- Strings are immutable: methods return a new string, and `s[0] = "x"` raises `TypeError`.
+- `find()`/`rfind()` return `-1` when the substring is missing; `index()`/`rindex()` raise `ValueError`.
+
+## 4. Object-oriented programming
+
+```python
+class Pet:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        Pet.count += 1
+
+    def __str__(self):
+        return f"Pet {self.name}"
+
+class Dog(Pet):
+    def __init__(self, name, tricks=None):
+        super().__init__(name)
+        self.tricks = tricks if tricks is not None else []
+
+rex = Dog("Rex")
+print(rex, Pet.count, rex.count)
+print(rex.__dict__)
+print(isinstance(rex, Pet), Dog.__bases__[0].__name__, hasattr(rex, "tricks"))
+```
+
+```output
+Pet Rex 1 1
+{'name': 'Rex', 'tricks': []}
+True Pet True
+```
+
+- Attribute lookup: the instance's `__dict__`, then its class, then the base classes in **MRO** order (`Class.__mro__`). Assigning through `self` creates an instance attribute that hides a class attribute of the same name.
+- `__name` inside a class becomes `_ClassName__name` (name mangling); it is still reachable under that name.
+
+```python
+class A:
+    def hi(self):
+        return "A"
+
+class B(A):
+    def hi(self):
+        return "B" + super().hi()
+
+class C(A):
+    def hi(self):
+        return "C" + super().hi()
+
+class D(B, C):
+    pass
+
+print(D().hi(), [k.__name__ for k in D.__mro__])
+```
+
+```output
+BCA ['D', 'B', 'C', 'A', 'object']
+```
+
+## 5. Advanced constructs and I/O
+
+```python
+print([n * n for n in range(5) if n % 2 == 0])
+print({w: len(w) for w in ["ox", "cat"]})
+print([(r, c) for r in range(2) for c in "ab"])
+print(list(map(lambda x: x * 10, [1, 2])), list(filter(None, [0, 1, "", "a"])))
+
+def make_adder(n):
+    def add(x):
+        return x + n
+    return add
+
+print(make_adder(5)(1))
+```
+
+```output
+[0, 4, 16]
+{'ox': 2, 'cat': 3}
+[(0, 'a'), (0, 'b'), (1, 'a'), (1, 'b')]
+[10, 20] [1, 'a']
+6
+```
+
+- `map()` and `filter()` return iterators: wrap them in `list()` to see the values, and they can be consumed only once.
+- A loop's `else` runs when the loop ends without `break`.
+- File modes: `r` read (default), `w` write (truncates), `a` append, `x` create (fails if the file exists), `b` binary, `t` text (default), `+` read and write.
+
+## PCAP-31-03 extras
+
+```python
+import math
+print(math.ceil(-2.5), math.floor(-2.5), math.trunc(-2.5), math.factorial(4), math.hypot(3, 4))
+print("a,b,,c".split(","), "-".join(["x", "y"]), "  hi  ".strip() + "!")
+print("tea" in "steam", "\\n" == "\n", len("a\tb"))
+```
+
+```output
+-2 -3 -2 24 5.0
+['a', 'b', '', 'c'] x-y hi!
+True False 3
+```
+
+- `random.seed(n)` makes `random()`, `choice()` and `sample()` repeatable; `sample()` never repeats an element.
+- `platform.system()`, `platform.python_version_tuple()` (a tuple of strings) and friends describe the machine; their values depend on where the code runs.
+- `assert condition, message` raises `AssertionError(message)` when the condition is false.

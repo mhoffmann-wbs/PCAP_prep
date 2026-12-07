@@ -1,0 +1,86 @@
+[
+  {
+    "id": "3.1.1-01",
+    "kind": "single",
+    "objectiveId": "3.1.1",
+    "subpoints": ["3.1.1.1", "3.1.1.2"],
+    "stem": "What is the output of the following code?",
+    "code": "word = \"café\"\nprint(len(word), len(word.encode(\"utf-8\")))",
+    "output": "4 5\n",
+    "outputKey": true,
+    "options": [
+      { "text": "4 5", "correct": true, "rationale": "The string has 4 characters; UTF-8 needs 2 bytes for \"é\" and 1 for each ASCII letter, so 5 bytes." },
+      { "text": "4 4", "correct": false, "rationale": "This assumes every character fits in one byte, which is only true for ASCII characters." },
+      { "text": "5 5", "correct": false, "rationale": "len() of a str counts characters (code points), not bytes, so the first number is 4." },
+      { "text": "4 8", "correct": false, "rationale": "UTF-8 is a variable-length encoding, not a fixed 2 bytes per character." }
+    ],
+    "explanation": "len() of a str counts characters, so \"café\" has length 4. encode(\"utf-8\") turns it into bytes: \"c\", \"a\" and \"f\" are ASCII and take one byte each, while \"é\" (code point 233) is outside ASCII and takes two bytes, giving 5."
+  },
+  {
+    "id": "3.1.1-02",
+    "kind": "multi",
+    "objectiveId": "3.1.1",
+    "subpoints": ["3.1.1.1", "3.1.1.2"],
+    "stem": "Consider the following code. Which statements about `data` are true? (Select TWO)",
+    "code": "data = \"€\".encode(\"utf-8\")",
+    "select": 2,
+    "options": [
+      { "text": "`data` is a `bytes` object, not a `str`.", "correct": true, "rationale": "encode() always returns bytes." },
+      { "text": "`len(data)` is 3.", "correct": true, "rationale": "The euro sign (code point 8364) needs three bytes in UTF-8." },
+      { "text": "`len(data)` is 1, because `€` is a single character.", "correct": false, "rationale": "It is one character in the str, but its UTF-8 encoding is three bytes long." },
+      { "text": "`data[0]` is the string `'€'`.", "correct": false, "rationale": "Indexing bytes gives an int (here 226), the value of the first byte." },
+      { "text": "UTF-8 stores every character in exactly two bytes.", "correct": false, "rationale": "UTF-8 uses one to four bytes per code point; ASCII characters take one." }
+    ],
+    "explanation": "encode() converts text (str) into binary data (bytes). UTF-8 is a variable-length encoding: ASCII characters take one byte, while the euro sign takes three. The result is a bytes object of length 3, and indexing it gives integers, not characters."
+  },
+  {
+    "id": "3.1.1-03",
+    "kind": "gap",
+    "objectiveId": "3.1.1",
+    "subpoints": ["3.1.1.3"],
+    "stem": "Complete the code so that it prints `E`, the letter two places after `C`.",
+    "code": "letter = \"C\"\nprint(__BLANK1__(__BLANK2__(letter) + 2))",
+    "output": "E\n",
+    "blanks": [
+      { "n": 1, "kind": "choice", "choices": ["ord", "chr", "str"], "answer": "chr", "rationale": "chr() turns a code point (an int) back into a one-character string." },
+      { "n": 2, "kind": "choice", "choices": ["ord", "chr", "int"], "answer": "ord", "rationale": "ord() gives the code point of a character, an int you can add 2 to." }
+    ],
+    "explanation": "ord(\"C\") is 67, the code point of C. Adding 2 gives 69, and chr(69) is \"E\". ord() goes from character to number, chr() from number to character."
+  },
+  {
+    "id": "3.1.1-04",
+    "kind": "order",
+    "objectiveId": "3.1.1",
+    "subpoints": ["3.1.1.1", "3.1.1.3"],
+    "stem": "Put the lines in order so the program counts the characters outside ASCII and prints `2`.",
+    "mode": "code",
+    "lines": [
+      "word = \"Ünïcode\"",
+      "total = 0",
+      "for ch in word:",
+      "    if ord(ch) > 127:",
+      "        total += 1",
+      "print(total)"
+    ],
+    "altOrders": [[1, 0, 2, 3, 4, 5]],
+    "output": "2\n",
+    "rationale": "Both variables must exist before the loop, the check sits inside the loop and the increment inside the check, and the result is printed after the loop. The first two lines can come in either order.",
+    "explanation": "ASCII covers the code points 0 to 127. \"Ü\" (220) and \"ï\" (239) lie above it, so the loop counts 2. The two assignments are independent, so either may come first."
+  },
+  {
+    "id": "3.1.1-05",
+    "kind": "insert",
+    "objectiveId": "3.1.1",
+    "subpoints": ["3.1.1.3"],
+    "stem": "Which line, inserted at the marked spot, makes the program print `[72, 105]`?",
+    "code": "text = \"Hi\"\n# >>> INSERT <<<\nprint(codes)",
+    "output": "[72, 105]\n",
+    "options": [
+      { "text": "codes = [chr(c) for c in text]", "correct": false, "rationale": "chr() expects an int, so passing a one-character string raises a TypeError." },
+      { "text": "codes = [ord(c) for c in text]", "correct": true, "rationale": "ord() gives each character's code point: 72 for H and 105 for i." },
+      { "text": "codes = list(text)", "correct": false, "rationale": "This gives the characters themselves, ['H', 'i'], not their code points." },
+      { "text": "codes = [ord(text)]", "correct": false, "rationale": "ord() accepts exactly one character; a two-character string raises a TypeError." }
+    ],
+    "explanation": "The comprehension applies ord() to each character in turn, building the list of code points [72, 105]."
+  }
+]
