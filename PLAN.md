@@ -106,7 +106,7 @@ Unchanged from PCEP101 (Vite, React, TS, Tailwind v4, React Router, Zod, MDX, Vi
 ## 8. Phases
 
 0. **Scaffold** (2026-12-07): copy the engine from PCEP101, rebrand, rename the tracks (`31-04`/`31-03`), write `blueprint.ts` (both profiles, verbatim objectives, extras, tags) and `features.ts`, replace PCEP content with one reference file per content type, adapt the tests. Coverage tests (a lesson and 4+ flashcards per objective) are skipped until their phases are done.
-1. **Runner for modules**: check that item and exercise `files` can be imported as modules and packages, that each run starts with a clean `sys.modules`, and how `__pycache__`, `sys.path` and `platform` behave under Pyodide; adjust `harness.py` and the error explainer (lesson links, PCAP exceptions).
+1. **Runner for modules** (done 2026-12-07): `files` may contain folders and are importable as modules and packages; every run starts with a clean `sys.modules` and the original `sys.path`; bytecode goes to `__pycache__` as in CPython; tracebacks keep the learner's module frames; the error explainer covers import, name-mangling, MRO, method-without-`self`, `FileExistsError`, `UnicodeEncodeError` and `AssertionError`. Found: under Emscripten `errno` numbers and `platform` values differ from a real machine (CLAUDE.md, Gotchas).
 2. **Lessons**: 42 + 8, heaviest sections first (4, 5, 6, 1, 2, 3, extras). Then enable the lesson coverage test.
 3. **Question bank**: about 504 core + 72 extra items, written in parallel per objective file.
 4. **Exercises**: about 60.

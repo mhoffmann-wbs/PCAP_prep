@@ -2,6 +2,7 @@
 # key. Loaded once per Pyodide instance by verify.ts; one call tries all the
 # permutations, which is far faster than one runPython() per order.
 import contextlib
+import importlib
 import io
 import itertools
 import json
@@ -27,7 +28,15 @@ def _run(code, files, seed):
         shutil.rmtree(WORK)
     os.makedirs(WORK)
     os.chdir(WORK)
+    # As in harness.py: forget modules imported from under /home/pyodide/ by an
+    # earlier run here or in the harness (they share sys.modules).
+    for module_name, module in list(sys.modules.items()):
+        paths = [getattr(module, "__file__", None) or "", *(getattr(module, "__path__", None) or [])]
+        if any(p.startswith("/home/pyodide/") for p in paths):
+            del sys.modules[module_name]
+    importlib.invalidate_caches()
     for name, text in files.items():
+        os.makedirs(os.path.dirname(os.path.join(WORK, name)), exist_ok=True)
         with open(name, "w", encoding="utf-8", newline="") as f:
             f.write(text)
     random.seed(seed)

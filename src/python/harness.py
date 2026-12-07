@@ -2,6 +2,7 @@
 # runtime.ts; every run gets fresh globals and a fresh working directory.
 import builtins
 import contextlib
+import importlib
 import io
 import json
 import linecache
@@ -12,6 +13,28 @@ import traceback
 
 WORK = "/home/pyodide/work"
 FILENAME = "main.py"
+_SYS_PATH = list(sys.path)
+# Pyodide turns bytecode caching off; CPython writes __pycache__ on import, and lessons show it.
+sys.dont_write_bytecode = False
+
+
+# Learner files live under HOME (the work folder here, orders.py's own folder
+# in the content tests); the standard library lives under /lib.
+HOME = "/home/pyodide/"
+
+
+def _is_learner_file(path):
+    return bool(path) and path.startswith(WORK + "/")
+
+
+def _forget_learner_modules():
+    """Drop every module imported from under HOME, so the next run imports its own files."""
+    for name, module in list(sys.modules.items()):
+        paths = [getattr(module, "__file__", None) or "", *(getattr(module, "__path__", None) or [])]
+        if any(p.startswith(HOME) for p in paths):
+            del sys.modules[name]
+    sys.path[:] = _SYS_PATH
+    importlib.invalidate_caches()
 
 
 def pcap_reset(files_json):
@@ -21,31 +44,50 @@ def pcap_reset(files_json):
         shutil.rmtree(WORK)
     os.makedirs(WORK)
     os.chdir(WORK)
+    _forget_learner_modules()
     for name, text in json.loads(files_json).items():
-        with open(os.path.join(WORK, name), "w", encoding="utf-8", newline="") as f:
+        path = os.path.join(WORK, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(text)
 
 
 def pcap_files():
-    """Text of every file in the working directory after a run."""
+    """Text of every file under the working directory after a run, keyed by
+    relative path ("logs/day.txt"). Bytecode in __pycache__ is left out."""
     out = {}
-    for name in sorted(os.listdir(WORK)):
-        path = os.path.join(WORK, name)
-        if os.path.isfile(path):
+    for folder, dirs, names in os.walk(WORK):
+        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+        for name in sorted(names):
+            path = os.path.join(folder, name)
             try:
                 with open(path, encoding="utf-8", newline="") as f:
-                    out[name] = f.read()
+                    out[os.path.relpath(path, WORK)] = f.read()
             except UnicodeDecodeError:
-                out[name] = None
+                out[os.path.relpath(path, WORK)] = None
     return json.dumps(out)
 
 
+def _learner_frame(f):
+    """main.py as it is; a learner module under its path relative to the work folder."""
+    if f.filename == FILENAME:
+        return f
+    return traceback.FrameSummary(
+        os.path.relpath(f.filename, WORK), f.lineno, f.name, lookup_line=False, line=f.line,
+        end_lineno=f.end_lineno, colno=f.colno, end_colno=f.end_colno,
+    )
+
+
 def _error(e):
-    """An exception as a dict, with the traceback trimmed to the learner's own lines."""
-    frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == FILENAME]
-    line = frames[-1].lineno if frames else None
+    """An exception as a dict, with the traceback trimmed to the learner's own
+    lines (main.py and the modules in the work folder). `line` is in main.py."""
+    frames = [_learner_frame(f) for f in traceback.extract_tb(e.__traceback__) if f.filename == FILENAME or _is_learner_file(f.filename)]
+    main_lines = [f.lineno for f in frames if f.filename == FILENAME]
+    line = main_lines[-1] if main_lines else None
     if isinstance(e, SyntaxError) and e.filename == FILENAME:
         line = e.lineno
+    if isinstance(e, SyntaxError) and _is_learner_file(e.filename):
+        e.filename = os.path.relpath(e.filename, WORK)
     text = ""
     if frames:
         text = "Traceback (most recent call last):\n" + "".join(traceback.format_list(frames))

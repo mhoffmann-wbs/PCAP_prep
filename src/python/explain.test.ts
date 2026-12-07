@@ -11,7 +11,7 @@ beforeAll(async () => {
   py = await getPyodide()
 }, PYODIDE_LOAD_MS)
 
-const CASES: [key: string, code: string][] = [
+const CASES: [key: string, code: string, files?: Record<string, string>][] = [
   ['missing-colon', 'if True\n    pass'],
   ['unclosed-bracket', 'print("hi"'],
   ['unterminated-string', 'print("hi)'],
@@ -43,11 +43,21 @@ const CASES: [key: string, code: string][] = [
   ['file-not-found', 'open("missing.txt")'],
   ['eof', 'input()'],
   ['recursion', 'def f():\n    return f()\nf()'],
+  ['missing-self', 'class Dog:\n    def bark():\n        pass\nDog().bark()'],
+  ['mro', 'class A:\n    pass\nclass B(A):\n    pass\nclass C(A, B):\n    pass'],
+  ['module-attribute', 'import math\nmath.squareroot(4)'],
+  ['mangled', 'class Account:\n    def __init__(self):\n        self.__balance = 1\nprint(Account().__balance)'],
+  ['module-not-found', 'import shopping_cart'],
+  ['circular-import', 'import a', { 'a.py': 'from b import g\ndef f():\n    pass\n', 'b.py': 'from a import f\ndef g():\n    pass\n' }],
+  ['cannot-import-name', 'from prices import TAX', { 'prices.py': 'TEA = 3\n' }],
+  ['file-exists', 'open("notes.txt", "x")', { 'notes.txt': '' }],
+  ['unicode-encode', '"€".encode("ascii")'],
+  ['assertion', 'assert 1 > 2, "one is not bigger"'],
 ]
 
 describe('explainError', () => {
-  it.each(CASES)('explains %s', (key, code) => {
-    const { error } = runPython(py, { code })
+  it.each(CASES)('explains %s', (key, code, files) => {
+    const { error } = runPython(py, { code, files })
     expect(error).not.toBeNull()
     const explanation = explainError(error!)
     expect(explanation.key).toBe(key)

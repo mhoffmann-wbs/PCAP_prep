@@ -43,6 +43,24 @@ describe('verifyItem', () => {
     expect(verifyItem(gap, pys)).toEqual(['3.4.1-01: wrong answer blank 1 = "copy" behaves exactly like the key'])
   })
 
+  it('runs items against their module and package files', () => {
+    const files = { 'shop/__init__.py': '', 'shop/prices.py': 'TEA = 3\nCAKE = 4\n' }
+    const single = { ...SINGLE, code: 'from shop import prices\nprint(prices.TEA + prices.CAKE)', output: '7\n', outputKey: false, files }
+    expect(verifyItem(single, pys)).toEqual([])
+    expect(verifyItem({ ...single, output: '34\n' }, pys)).toEqual(['2.2.3-01: prints "7\\n", item says "34\\n"'])
+    // Same module name, other contents: the order search must not reuse the module imported above.
+    const order = {
+      ...ORDER,
+      lines: ['from shop import prices', 'total = prices.TEA * 2', 'print(total)'],
+      altOrders: [],
+      output: '10\n',
+      files: { 'shop/__init__.py': '', 'shop/prices.py': 'TEA = 5\n' },
+    }
+    expect(verifyItem(order, pys)).toEqual([])
+    // And the other way round: the harness must not reuse a module the order search imported.
+    expect(verifyItem(single, pys)).toEqual([])
+  })
+
   it('checks that alternative orders print the same', () => {
     const order = { ...ORDER, altOrders: [[0, 1, 3, 2]] }
     expect(verifyItem(order, pys).join()).toContain('alternative order 0,1,3,2 prints')

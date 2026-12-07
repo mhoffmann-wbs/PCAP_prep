@@ -82,6 +82,60 @@ describe('runPython', () => {
     expect(run('open("out.txt")').error?.type).toBe('FileNotFoundError')
   })
 
+  it('imports modules and nested packages from the fixture files', () => {
+    const files = {
+      'greet.py': 'def hi(name):\n    return "hi " + name\n',
+      'shop/__init__.py': 'print("shop ready")\n',
+      'shop/cart/__init__.py': '',
+      'shop/cart/tax.py': 'RATE = 0.2\n',
+    }
+    const r = run('import greet\nfrom shop.cart.tax import RATE\nimport shop.cart.tax as t\nprint(greet.hi("Al"), RATE, t.__name__)', { files })
+    expect(r).toMatchObject({ stdout: 'shop ready\nhi Al 0.2 shop.cart.tax\n', error: null })
+  })
+
+  it('sets __name__ to the module name on import and to "__main__" for the program', () => {
+    const files = { 'tool.py': 'print(__name__)\nif __name__ == "__main__":\n    print("run as a script")\n' }
+    expect(run('import tool\nprint(__name__)', { files }).stdout).toBe('tool\n__main__\n')
+  })
+
+  it('imports the current files on every run, never a module left from an earlier run', () => {
+    expect(run('import greet\nprint(greet.WORD)', { files: { 'greet.py': 'WORD = "one"\n' } }).stdout).toBe('one\n')
+    expect(run('import greet\nprint(greet.WORD)', { files: { 'greet.py': 'WORD = "two"\n' } }).stdout).toBe('two\n')
+    expect(run('import greet').error).toMatchObject({ type: 'ModuleNotFoundError', message: "No module named 'greet'" })
+  })
+
+  it('restores sys.path after a program changes it', () => {
+    run('import sys\nsys.path.insert(0, "/tmp")\nsys.path.append("lib")')
+    expect(run('import sys\nprint(sys.path[0] == "", "lib" in sys.path, "/tmp" in sys.path)').stdout).toBe('True False False\n')
+  })
+
+  it('writes bytecode to __pycache__ like CPython, and reports only source files', () => {
+    const r = run('import os\nimport greet\nprint(sorted(os.listdir()), os.listdir("__pycache__")[0].startswith("greet."))', {
+      files: { 'greet.py': 'X = 1\n' },
+    })
+    expect(r.stdout).toBe("['__pycache__', 'greet.py'] True\n")
+    expect(Object.keys(r.files)).toEqual(['greet.py'])
+  })
+
+  it('returns files written in subfolders with their relative path', () => {
+    const r = run('import os\nos.makedirs("logs/2026")\nwith open("logs/2026/day.txt", "w") as f:\n    f.write("ok")')
+    expect(r.files).toEqual({ 'logs/2026/day.txt': 'ok' })
+  })
+
+  it('keeps the frames of the learner modules in a traceback, and the line in main.py', () => {
+    const r = run('import calc\n\nprint(calc.half(1))', { files: { 'calc.py': 'def half(n):\n    return n / 0\n' } })
+    expect(r.error).toMatchObject({ type: 'ZeroDivisionError', line: 3 })
+    expect(r.error?.traceback).toContain('File "main.py", line 3, in <module>')
+    expect(r.error?.traceback).toContain('File "calc.py", line 2, in half')
+    expect(r.error?.traceback).not.toContain('importlib')
+  })
+
+  it('reports a syntax error in an imported module with the module file', () => {
+    const r = run('import broken', { files: { 'broken.py': 'def f(:\n    pass\n' } })
+    expect(r.error?.type).toBe('SyntaxError')
+    expect(r.error?.traceback).toContain('File "broken.py", line 1')
+  })
+
   it('gives repeatable results with random.seed()', () => {
     const code = 'import random\nrandom.seed(7)\nprint(random.randint(1, 100), random.choice("abc"))'
     expect(run(code).stdout).toBe(run(code).stdout)
