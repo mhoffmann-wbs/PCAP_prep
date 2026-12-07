@@ -2,10 +2,13 @@ import { Children, type ComponentProps, type ReactNode, isValidElement, useState
 import { Link, useNavigate } from 'react-router'
 import { CodeBlock } from '../components/Inline'
 import { RunnerPanel } from '../components/RunnerPanel'
+import { FILE_FENCE } from '../content/snippets'
 import { normaliseOutput } from './normalise'
 
+type Fence = { lang: string; text: string }
+
 /** The language and text of a fenced block as MDX renders it: <pre><code className="language-x">. */
-function fenceOf(node: ReactNode): { lang: string; text: string } | null {
+function fenceOf(node: ReactNode): Fence | null {
   if (!isValidElement(node)) return null
   const code = (node.props as { children?: ReactNode }).children
   if (!isValidElement(code)) return null
@@ -17,7 +20,7 @@ function fenceOf(node: ReactNode): { lang: string; text: string } | null {
 
 const LABELS: Record<string, string> = { output: 'Output', error: 'Error', input: 'Input typed by the user' }
 
-function LabelledBlock({ lang, text }: { lang: string; text: string }) {
+function LabelledBlock({ lang, text }: Fence) {
   return (
     <div className="not-prose my-3">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{LABELS[lang]}</p>
@@ -28,8 +31,28 @@ function LabelledBlock({ lang, text }: { lang: string; text: string }) {
   )
 }
 
+const isFile = (f: Fence) => f.lang.startsWith(FILE_FENCE)
+
+/** The ```file:<path> blocks among `blocks`, as a files map for the runner (undefined if none). */
+function filesOf(blocks: Fence[]): Record<string, string> | undefined {
+  const files = blocks.filter(isFile)
+  return files.length ? Object.fromEntries(files.map((f) => [f.lang.slice(FILE_FENCE.length), f.text])) : undefined
+}
+
+/** A file next to the snippet (a module it imports, or data it reads), shown under its path. */
+function FileBlock({ lang, text }: Fence) {
+  return (
+    <div className="not-prose my-3">
+      <p className="font-mono text-xs font-medium text-slate-500">{lang.slice(FILE_FENCE.length)}</p>
+      <div className="mt-1">
+        <CodeBlock code={text} />
+      </div>
+    </div>
+  )
+}
+
 /** A Python snippet with a Run button that opens an editable runner. */
-export function Runnable({ code }: { code: string }) {
+export function Runnable({ code, files }: { code: string; files?: Record<string, string> }) {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
   return (
@@ -37,12 +60,13 @@ export function Runnable({ code }: { code: string }) {
       {open ? (
         <RunnerPanel
           initialCode={code}
+          files={files}
           autoRun
           minLines={3}
           renderActions={(current, stdin) => (
             <button
               type="button"
-              onClick={() => navigate('/step', { state: { code: current, stdin } })}
+              onClick={() => navigate('/step', { state: { code: current, stdin, files } })}
               className="rounded border border-slate-300 px-3 py-2 text-sm"
             >
               Step through
@@ -65,11 +89,32 @@ export function Runnable({ code }: { code: string }) {
 function Pre(props: ComponentProps<'pre'>) {
   const fence = fenceOf(<pre {...props} />)
   if (fence?.lang === 'python') return <Runnable code={fence.text} />
+  if (fence && isFile(fence)) return <FileBlock {...fence} />
   if (fence && fence.lang in LABELS) return <LabelledBlock {...fence} />
   return (
     <div className="not-prose my-4">
       <CodeBlock code={fence?.text ?? ''} />
     </div>
+  )
+}
+
+/**
+ * A program made of several files: the ```file:<path> blocks are shown under
+ * their paths and handed to the runner of the ```python block that follows.
+ */
+export function Project({ children }: { children: ReactNode }) {
+  const items = Children.toArray(children)
+  const files = filesOf(items.map(fenceOf).filter((f): f is Fence => !!f))
+  return (
+    <>
+      {items.map((child, i) => {
+        const fence = fenceOf(child)
+        if (fence?.lang === 'python') return <Runnable key={i} code={fence.text} files={files} />
+        if (fence && isFile(fence)) return <FileBlock key={i} {...fence} />
+        if (fence && fence.lang in LABELS) return <LabelledBlock key={i} {...fence} />
+        return child
+      })}
+    </>
   )
 }
 
@@ -81,7 +126,8 @@ export function Predict({ children }: { children: ReactNode }) {
   // MDX passes the fenced blocks as <pre> elements (rendered through Pre).
   const blocks = Children.toArray(children)
     .map(fenceOf)
-    .filter((f): f is { lang: string; text: string } => !!f)
+    .filter((f): f is Fence => !!f)
+  const files = filesOf(blocks)
   const code = blocks.find((b) => b.lang === 'python')
   const answer = blocks.find((b) => b.lang === 'output' || b.lang === 'error')
   const [guess, setGuess] = useState('')
@@ -91,6 +137,9 @@ export function Predict({ children }: { children: ReactNode }) {
   return (
     <div className="not-prose my-6 space-y-3 rounded-lg border-2 border-accent bg-white p-4">
       <p className="font-semibold">What does this print?</p>
+      {blocks.filter(isFile).map((f) => (
+        <FileBlock key={f.lang} {...f} />
+      ))}
       <CodeBlock code={code.text} />
       <label className="block text-sm">
         Your guess
@@ -109,7 +158,7 @@ export function Predict({ children }: { children: ReactNode }) {
             {matched ? '✓ Exactly right.' : 'Compare your guess with the real result:'}
           </p>
           <LabelledBlock {...answer} />
-          <Runnable code={code.text} />
+          <Runnable code={code.text} files={files} />
         </>
       ) : (
         <button
@@ -132,11 +181,12 @@ function A({ href = '', ...props }: ComponentProps<'a'>) {
   return <a href={href} target="_blank" rel="noreferrer" {...props} />
 }
 
-export const lessonComponents = { pre: Pre, a: A, Predict }
+export const lessonComponents = { pre: Pre, a: A, Predict, Project }
 
 /** Overrides <pre> for print-first pages: Python stays static; output, error and input blocks get labels. */
 function StaticPre(props: ComponentProps<'pre'>) {
   const fence = fenceOf(<pre {...props} />)
+  if (fence && isFile(fence)) return <FileBlock {...fence} />
   if (fence && fence.lang in LABELS) return <LabelledBlock {...fence} />
   return (
     <div className="not-prose my-3 break-inside-avoid">

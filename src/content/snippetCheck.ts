@@ -9,7 +9,7 @@ const lastLine = (s: string) => s.trimEnd().split('\n').at(-1) ?? ''
 
 /** Problems with one snippet: its claim must match real Python, in both hash seeds. */
 export function checkSnippet(s: Snippet, pys: [PyodideAPI, PyodideAPI]): string[] {
-  const [a, b] = pys.map((py) => runPython(py, { code: s.code, stdin: s.stdin }))
+  const [a, b] = pys.map((py) => runPython(py, { code: s.code, stdin: s.stdin, files: s.files }))
   const where = `snippet at line ${s.line}`
   const problems: string[] = []
   const errorLine = a!.error ? lastLine(a!.error.traceback) : null

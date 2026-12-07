@@ -76,6 +76,11 @@ describe.each(Object.entries(SOURCES))('lesson %s', (fileId, source) => {
     expect(problems).toEqual([])
   })
 
+  it('wraps every snippet that has files in <Project> or <Predict>, so its runner gets them', () => {
+    const unwrapped = extractSnippets(source).filter((s) => s.files && !s.wrapper)
+    expect(unwrapped.map((s) => `line ${s.line}`)).toEqual([])
+  })
+
   it('every code snippet does what the lesson says', () => {
     const snippets = extractSnippets(source)
     expect(snippets.length).toBeGreaterThan(0)
