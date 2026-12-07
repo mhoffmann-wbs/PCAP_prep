@@ -1,0 +1,251 @@
+export const meta = {
+  objectiveId: '2.1.3',
+  updated: '2026-12-07',
+  tldr: 'Exception classes form an inheritance tree with `BaseException` at the top and `Exception` below it; most errors you handle are subclasses of `Exception`. A handler for a superclass (such as `LookupError` or `ArithmeticError`) also catches all its subclasses, and `e.args` holds the arguments the exception was created with.',
+  subpointsCovered: ['2.1.3.1', '2.1.3.2', '2.1.3.3', '2.1.3.4'],
+  links: [
+    { title: 'Exception hierarchy', url: 'https://docs.python.org/3/library/exceptions.html#exception-hierarchy' },
+    { title: 'Built-in exceptions', url: 'https://docs.python.org/3/library/exceptions.html' },
+    { title: 'Classes: inheritance', url: 'https://docs.python.org/3/tutorial/classes.html#inheritance' },
+  ],
+}
+
+## Big idea
+
+Every exception is an object, and every exception class **inherits** from another one. **Inheritance** means a class (the **subclass**) automatically has everything of its parent (the **superclass**) and may add or change things. Following the parent links upward ends at one common ancestor, so the exception classes form a **tree** (a hierarchy).
+
+The top of the tree you need to know:
+
+```text
+BaseException
+ ├── SystemExit, KeyboardInterrupt, GeneratorExit
+ └── Exception
+      ├── ArithmeticError
+      │    ├── ZeroDivisionError
+      │    └── OverflowError
+      ├── LookupError
+      │    ├── IndexError
+      │    └── KeyError
+      ├── ValueError
+      ├── TypeError
+      ├── NameError
+      ├── OSError
+      │    └── FileNotFoundError
+      └── ... many more
+```
+
+- `BaseException` is the root of **all** exceptions.
+- `Exception` is the parent of nearly every error a program should handle. Your own exceptions should inherit from it ([2.2.1](/learn/2.2.1)).
+- `SystemExit` (raised by `exit()`), `KeyboardInterrupt` (Ctrl+C) and `GeneratorExit` sit beside `Exception`, not under it, so `except Exception` does **not** catch them. That is on purpose: a general handler should not stop the user from quitting.
+
+The rule that makes the tree useful: **a handler for a class also catches every subclass of it.** `except LookupError` handles both `IndexError` and `KeyError`.
+
+## Walkthrough
+
+### Looking at the tree from code
+
+The easiest tools to explore the tree are `issubclass()` and the `__bases__` attribute (the direct parents):
+
+```python
+print(ZeroDivisionError.__bases__)
+print(KeyError.__bases__)
+print(issubclass(KeyError, LookupError))
+print(issubclass(KeyError, Exception))
+print(issubclass(KeyError, ValueError))
+```
+
+```output
+(<class 'ArithmeticError'>,)
+(<class 'LookupError'>,)
+True
+True
+False
+```
+
+`issubclass(A, B)` is `True` when `A` is `B` or inherits from it, directly or through several steps.
+
+### `BaseException` versus `Exception`
+
+```python
+print(issubclass(Exception, BaseException))
+print(issubclass(ValueError, Exception))
+print(issubclass(KeyboardInterrupt, Exception))
+print(issubclass(KeyboardInterrupt, BaseException))
+print(issubclass(SystemExit, Exception))
+```
+
+```output
+True
+True
+False
+True
+False
+```
+
+So `except Exception` is a broad but safe catch-all for program errors, while `except BaseException` (or a bare `except:`) would also swallow Ctrl+C and `exit()`.
+
+### A superclass handler catches subclass exceptions
+
+`ZeroDivisionError` is a subclass of `ArithmeticError`, so this handler matches:
+
+```python
+try:
+    print(5 // 0)
+except ArithmeticError as e:
+    print("arithmetic problem:", type(e).__name__)
+```
+
+```output
+arithmetic problem: ZeroDivisionError
+```
+
+The same idea explains why the order of branches matters ([2.1.1](/learn/2.1.1)). A subclass branch below its superclass branch is never reached:
+
+```python
+def get(items, key):
+    try:
+        return items[key]
+    except LookupError:
+        return "lookup failed"
+    except KeyError:
+        return "never reached"
+
+print(get([1, 2], 5))
+print(get({"a": 1}, "b"))
+```
+
+```output
+lookup failed
+lookup failed
+```
+
+Both `IndexError` (a list index out of range) and `KeyError` (a missing dictionary key) are `LookupError`s, so the first branch handles them both.
+
+### The `args` property
+
+An exception object remembers the arguments it was created with in `args`, a tuple. Built-in exceptions usually receive one argument, the message:
+
+```python
+try:
+    int("3.5")
+except ValueError as e:
+    print(e.args)
+    print(e.args[0])
+    print(e)
+```
+
+```output
+("invalid literal for int() with base 10: '3.5'",)
+invalid literal for int() with base 10: '3.5'
+invalid literal for int() with base 10: '3.5'
+```
+
+`args[0]` is the first argument (the message), and `print(e)` shows the same text, because for a one-argument exception `str(e)` is that argument. `args` itself is always a tuple:
+
+```python
+try:
+    int("3.5")
+except ValueError as e:
+    print(e.args[0] == str(e))
+    print(type(e.args))
+```
+
+```output
+True
+<class 'tuple'>
+```
+
+You can create exceptions yourself and give them any number of arguments; `args` collects them all:
+
+```python
+err = ValueError("bad input", 42)
+print(err.args)
+print(len(err.args))
+```
+
+```output
+('bad input', 42)
+2
+```
+
+Some exceptions carry extra attributes beyond `args`. For example `OSError` and its subclasses provide `.filename` ([2.1.1](/learn/2.1.1)).
+
+## Predict the output
+
+<Predict>
+
+```python
+try:
+    [10, 20][4]
+except LookupError as e:
+    print(type(e).__name__, e.args)
+```
+
+```output
+IndexError ('list index out of range',)
+```
+
+</Predict>
+
+<Predict>
+
+```python
+print(issubclass(ZeroDivisionError, ArithmeticError), issubclass(ArithmeticError, ZeroDivisionError))
+```
+
+```output
+True False
+```
+
+</Predict>
+
+<Predict>
+
+```python
+try:
+    try:
+        raise KeyError("x")
+    except ValueError:
+        print("value")
+except Exception as e:
+    print("outer", type(e).__name__)
+```
+
+```output
+outer KeyError
+```
+
+</Predict>
+
+## Common mistakes
+
+**Thinking inheritance works both ways.** A handler for `ZeroDivisionError` does not catch other `ArithmeticError`s. Subclass handlers are narrower than superclass handlers, never wider.
+
+**Assuming `except Exception` catches everything.** `KeyboardInterrupt` and `SystemExit` are not `Exception`s.
+
+**Reading `args` like a string.** It is a tuple, so indexing the tuple itself gives items, and `args[0]` is the first argument:
+
+```python
+err = ValueError("bad input")
+print(err.args + "!")
+```
+
+```error
+TypeError: can only concatenate tuple (not "str") to tuple
+```
+
+**Mixing up related names.** `LookupError` is the parent of `IndexError` and `KeyError`; `ArithmeticError` is the parent of `ZeroDivisionError`. `ValueError` and `TypeError` are siblings, not parent and child.
+
+## Exam traps
+
+- **`BaseException` vs. `Exception`.** Everything inherits from `BaseException`; `except Exception` still misses `KeyboardInterrupt` and `SystemExit`.
+- **Handler order and the tree.** A superclass branch listed before its subclass's branch wins every time.
+- **`issubclass` direction.** `issubclass(KeyError, LookupError)` is `True`; reversed it is `False`.
+- **`args` is a tuple.** Even a single message is `('message',)`; no arguments gives `()`.
+- **Siblings do not catch each other.** `except ValueError` never catches a `TypeError`.
+
+## Try it
+
+Open the [Playground](/playground) and write a loop over `[ZeroDivisionError, KeyError, ValueError, KeyboardInterrupt]` that prints, for each class, `issubclass()` against `ArithmeticError`, `LookupError`, `Exception` and `BaseException`. Then create `ValueError("a", 1, [2])` and print its `args`. Compare with [raising exceptions (2.1.4)](/learn/2.1.4) and [custom exceptions (2.2.1)](/learn/2.2.1) afterwards.
+
+When you're ready, [practise this objective](/practice?objective=2.1.3).

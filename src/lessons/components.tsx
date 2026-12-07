@@ -2,7 +2,7 @@ import { Children, type ComponentProps, type ReactNode, isValidElement, useState
 import { Link, useNavigate } from 'react-router'
 import { CodeBlock } from '../components/Inline'
 import { RunnerPanel } from '../components/RunnerPanel'
-import { FILE_FENCE } from '../content/snippets'
+import { FILE_FENCE, fileText } from '../content/snippets'
 import { normaliseOutput } from './normalise'
 
 type Fence = { lang: string; text: string }
@@ -36,7 +36,7 @@ const isFile = (f: Fence) => f.lang.startsWith(FILE_FENCE)
 /** The ```file:<path> blocks among `blocks`, as a files map for the runner (undefined if none). */
 function filesOf(blocks: Fence[]): Record<string, string> | undefined {
   const files = blocks.filter(isFile)
-  return files.length ? Object.fromEntries(files.map((f) => [f.lang.slice(FILE_FENCE.length), f.text])) : undefined
+  return files.length ? Object.fromEntries(files.map((f) => [f.lang.slice(FILE_FENCE.length), fileText(f.text)])) : undefined
 }
 
 /** A file next to the snippet (a module it imports, or data it reads), shown under its path. */

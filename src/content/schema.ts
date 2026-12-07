@@ -203,8 +203,10 @@ export const lessonMetaSchema = z.object({
   tldr: nonEmpty,
   /** Sub-point ids the lesson teaches; a content test requires all of the objective's. */
   subpointsCovered: z.array(z.string()).min(1),
-  /** Optional links to the official Python documentation or PEPs. */
-  links: z.array(z.object({ title: nonEmpty, url: z.url().regex(/^https:\/\/(docs|peps)\.python\.org\//) })).default([]),
+  /** Optional links to official documentation: Python docs and PEPs, the packaging guide and pip (1.3.1), and the Git book (6.2.x). */
+  links: z
+    .array(z.object({ title: nonEmpty, url: z.url().regex(/^https:\/\/((docs|peps|packaging)\.python\.org|pip\.pypa\.io|git-scm\.com)\//) }))
+    .default([]),
 })
 
 export type LessonMeta = z.infer<typeof lessonMetaSchema>

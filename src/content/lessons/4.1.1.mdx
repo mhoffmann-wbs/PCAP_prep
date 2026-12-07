@@ -1,0 +1,255 @@
+export const meta = {
+  objectiveId: '4.1.1',
+  updated: '2026-12-07',
+  tldr: 'Object-oriented programming bundles data and the code that works on it into objects. Its four pillars are abstraction (hide details behind a simple interface), encapsulation (keep data and behavior together and protected), inheritance (specialize an existing class) and polymorphism (same call, different behavior).',
+  subpointsCovered: ['4.1.1.1', '4.1.1.2', '4.1.1.3', '4.1.1.4', '4.1.1.5', '4.1.1.6'],
+  links: [
+    { title: 'The Python Tutorial: Classes', url: 'https://docs.python.org/3/tutorial/classes.html' },
+    { title: 'Data model', url: 'https://docs.python.org/3/reference/datamodel.html' },
+  ],
+}
+
+## Big idea
+
+So far your programs probably kept data in variables, lists and dictionaries, and the code that works on that data in separate functions. That works for small programs. In a big program it becomes hard to see which functions are allowed to change which data.
+
+**Object-oriented programming** (OOP) is a way of organizing code around **objects**. An object bundles two things:
+
+- **data** that describes it (a thermostat's target temperature), and
+- **behavior**, the functions that work on that data (raise the target, read the target).
+
+A **class** is the blueprint that says what data and behavior its objects will have. Four ideas, the **four pillars of OOP**, explain why this organization pays off:
+
+1. **Abstraction** hides unnecessary implementation details behind a simple interface.
+2. **Encapsulation** keeps related data and behavior together and protects the data from careless changes.
+3. **Inheritance** lets a new class start from an existing one and specialize it.
+4. **Polymorphism** lets different objects respond to the same call, each in its own way.
+
+Together they support **reuse** (write once, use in many places), **specialization** (adapt without rewriting) and **maintainability** (change one place without breaking the rest). The exam expects you to recognize each pillar in a small piece of code, so this lesson shows each one with a short class. The syntax is explained step by step in the next lessons ([4.1.2](/learn/4.1.2) onward); for now, focus on the ideas.
+
+## Walkthrough
+
+### Abstraction: use it without knowing how it works
+
+You drive a car without knowing how the engine burns fuel. The pedal is a simple **interface**; the details are hidden. In code, a class offers a few clearly named methods and keeps the messy details inside:
+
+```python
+class Thermostat:
+    def __init__(self):
+        self.target = 20
+
+    def warmer(self):
+        self.target = self._clamp(self.target + 1)
+
+    def _clamp(self, value):
+        return max(5, min(30, value))
+
+heater = Thermostat()
+heater.warmer()
+print(heater.target)
+```
+
+```output
+21
+```
+
+The caller only needs `warmer()`. How the limit of 5 to 30 degrees is enforced (`_clamp`) is a hidden detail that can change later without touching the caller. That is **abstraction**: hide unnecessary implementation details, show only what the user needs.
+
+### Encapsulation: data and behavior together, protected
+
+**Encapsulation** means two things: data and the methods that work on it live in one place (the class), and the class controls how the data is changed. Here is a small wallet:
+
+```python
+class Wallet:
+    def __init__(self):
+        self.__cents = 0
+
+    def add(self, cents):
+        if cents > 0:
+            self.__cents += cents
+
+    def balance(self):
+        return self.__cents / 100
+
+w = Wallet()
+w.add(250)
+w.add(-100)
+print(w.balance())
+```
+
+```output
+2.5
+```
+
+The rule "only positive amounts are accepted" sits next to the data it protects, so other code can't break it by accident. The double underscore (`__cents`) marks the attribute as internal; how that works is the topic of [4.2.2](/learn/4.2.2).
+
+### Inheritance: specialize and reuse
+
+A class can be built **on top of** another class. The new class (the **subclass**) gets everything from the old one (the **superclass**) and adds or changes only what is different:
+
+```python
+class Pet:
+    def __init__(self, name):
+        self.name = name
+
+    def describe(self):
+        return self.name + " is a pet"
+
+class Dog(Pet):
+    def fetch(self):
+        return self.name + " fetches the ball"
+
+rex = Dog("Rex")
+print(rex.describe())
+print(rex.fetch())
+```
+
+```output
+Rex is a pet
+Rex fetches the ball
+```
+
+`Dog` never defines `describe()` or `__init__()`, yet `rex` can use both: that is **code reuse**. `fetch()` is the **specialization**, something only dogs do. Inheritance gets its own lessons, starting with [4.5.1](/learn/4.5.1).
+
+### Polymorphism: same call, different behavior
+
+**Polymorphism** ("many forms") means that different objects can offer the same method name, each with its own implementation. The caller doesn't need to know which kind of object it has:
+
+```python
+class Invoice:
+    def summary(self):
+        return "Invoice: payment due in 30 days"
+
+class Receipt:
+    def summary(self):
+        return "Receipt: already paid"
+
+for document in [Invoice(), Receipt()]:
+    print(document.summary())
+```
+
+```output
+Invoice: payment due in 30 days
+Receipt: already paid
+```
+
+The loop is written once and works for any object that has a `summary()` method. Adding a third document type later needs no change to the loop. Polymorphism also appears when a subclass **overrides** (replaces) a method it inherited; that case is covered in [4.5.1](/learn/4.5.1).
+
+### Why it all matters
+
+| Pillar | Question it answers | Benefit |
+| --- | --- | --- |
+| Abstraction | What does the user need to see? | Simple interface, details can change |
+| Encapsulation | Who may change the data, and how? | Protected, consistent state |
+| Inheritance | Can I start from something that exists? | Reuse and specialization |
+| Polymorphism | Can one call work for many kinds of objects? | Flexible code, easy to extend |
+
+A well-designed set of classes is easier to **reuse** (a class works in many programs), to **specialize** (subclasses adapt it) and to **maintain** (a change stays inside one class).
+
+## Predict the output
+
+<Predict>
+
+```python
+class Cat:
+    def speak(self):
+        return "meow"
+
+class Cow:
+    def speak(self):
+        return "moo"
+
+for animal in (Cat(), Cow(), Cat()):
+    print(animal.speak(), end=" ")
+```
+
+```output
+meow moo meow 
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Vehicle:
+    def wheels(self):
+        return 4
+
+class Bike(Vehicle):
+    def wheels(self):
+        return 2
+
+class Van(Vehicle):
+    pass
+
+print(Bike().wheels(), Van().wheels())
+```
+
+```output
+2 4
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Counter:
+    def __init__(self):
+        self.__n = 0
+
+    def tick(self):
+        self.__n += 1
+        return self.__n
+
+c = Counter()
+c.tick()
+print(c.tick())
+```
+
+```output
+2
+```
+
+</Predict>
+
+## Common mistakes
+
+**Calling a method that the object's class doesn't have.** Polymorphism only works if every object offers the method you call:
+
+```python
+class Invoice:
+    def summary(self):
+        return "Invoice"
+
+class Quote:
+    pass
+
+for doc in [Invoice(), Quote()]:
+    print(doc.summary())
+```
+
+```error
+AttributeError: 'Quote' object has no attribute 'summary'
+```
+
+**Thinking encapsulation means "nobody can ever touch the data".** In Python it is a design convention plus a naming trick, not a locked door (see [4.2.2](/learn/4.2.2)).
+
+**Using inheritance for everything.** Inheritance models an "is a" relationship (a `Dog` is a `Pet`). A library is not a kind of book, even though it contains books; that is a "has a" relationship, handled by storing objects inside another object.
+
+**Mixing up abstraction and encapsulation.** Abstraction is about what you *show* (a simple interface). Encapsulation is about how data and behavior are *grouped and protected*.
+
+## Exam traps
+
+- **Naming the pillar from a description.** "Hides details behind a simple interface" is abstraction; "bundles and protects data" is encapsulation; "reuses and specializes" is inheritance; "same method name, different behavior" is polymorphism.
+- **Polymorphism needs no inheritance in Python.** Two unrelated classes with the same method name already behave polymorphically, as `Invoice` and `Receipt` did above.
+- **There are four pillars**, not three. A distractor list may swap one for "compilation" or "recursion".
+- **A subclass inherits from a superclass**, never the other way round. The superclass (base class) is the general one.
+- **Benefits are reuse, specialization and maintainability**, not speed: OOP does not make a program run faster.
+
+## Try it
+
+Open the [Playground](/playground). Write two classes, `Mug` and `Glass`, that both have a method `describe()` returning a different sentence. Put one object of each in a list and print `describe()` for every item with a loop. Then add a class `TravelMug(Mug)` that inherits from `Mug` without defining anything, and check that its objects can call `describe()` too. Name the pillar each step demonstrates.
+
+When you're ready, [practise this objective](/practice?objective=4.1.1).

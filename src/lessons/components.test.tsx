@@ -30,7 +30,7 @@ describe('lesson components', () => {
     expect(screen.getByText('shop/cart.py')).toBeInTheDocument()
     expect(screen.getByText('Output')).toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: '▶ Run and edit' }))
-    await vi.waitFor(() => expect(run).toHaveBeenCalledWith(expect.objectContaining({ files: { 'shop/cart.py': 'TAX = 3' } }), expect.anything()))
+    await vi.waitFor(() => expect(run).toHaveBeenCalledWith(expect.objectContaining({ files: { 'shop/cart.py': 'TAX = 3\n' } }), expect.anything()))
     run.mockRestore()
   })
 
@@ -50,7 +50,7 @@ describe('lesson components', () => {
     await user.type(screen.getByLabelText('Your guess'), '3')
     await user.click(screen.getByRole('button', { name: 'Reveal the answer' }))
     await user.click(screen.getByRole('button', { name: '▶ Run and edit' }))
-    await vi.waitFor(() => expect(run).toHaveBeenCalledWith(expect.objectContaining({ files: { 'prices.py': 'TEA = 3' } }), expect.anything()))
+    await vi.waitFor(() => expect(run).toHaveBeenCalledWith(expect.objectContaining({ files: { 'prices.py': 'TEA = 3\n' } }), expect.anything()))
     run.mockRestore()
   })
 })

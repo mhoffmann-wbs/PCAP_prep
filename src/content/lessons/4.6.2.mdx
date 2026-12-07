@@ -1,0 +1,367 @@
+export const meta = {
+  objectiveId: '4.6.2',
+  updated: '2026-12-07',
+  tldr: 'Make `__init__` easy to call correctly: use keyword arguments at the call site, give optional data sensible defaults, and validate arguments by raising `ValueError` or `TypeError`. Never use a mutable default such as `[]` or `{}`: it is created once and shared by every call. Use `None` and create the list inside.',
+  subpointsCovered: ['4.6.2.1', '4.6.2.2', '4.6.2.3', '4.6.2.4'],
+  links: [
+    { title: 'Tutorial: More on defining functions (default and keyword arguments)', url: 'https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions' },
+    { title: 'Tutorial: Default argument values (mutable defaults)', url: 'https://docs.python.org/3/tutorial/controlflow.html#default-argument-values' },
+    { title: 'Tutorial: Classes', url: 'https://docs.python.org/3/tutorial/classes.html' },
+  ],
+}
+
+## Big idea
+
+An initializer is the front door of your class. A good one is **clear** to call, **forgiving** when data is optional and **strict** when data is wrong.
+
+- **Keyword arguments** (`Light(name="Hall", brightness=40)`) make a call self-explaining and protect you from mixing up the order of similar values.
+- **Default values** let callers give only what they care about. The rest gets a sensible starting value, which is called **partial initialization**.
+- **Validation** means checking the arguments inside `__init__` and raising an exception (`ValueError` for a wrong value, `TypeError` for a wrong type) instead of creating a broken object.
+- **Mutable defaults are a trap.** A default value is created **once**, when the `def` line runs, and then reused by every call that omits the argument. For immutable defaults (numbers, strings, `None`) that is harmless. For a list or dict, all your objects end up sharing one list.
+
+## Walkthrough
+
+### Keyword arguments
+
+```python
+class Light:
+    def __init__(self, name, brightness, warm):
+        self.name = name
+        self.brightness = brightness
+        self.warm = warm
+
+
+a = Light("Hall", 40, True)                          # what is 40? what is True?
+b = Light(name="Hall", brightness=40, warm=True)     # clear
+c = Light(warm=True, name="Kitchen", brightness=80)  # order no longer matters
+print(a.__dict__ == b.__dict__)
+print(c.__dict__)
+```
+
+```output
+True
+{'name': 'Kitchen', 'brightness': 80, 'warm': True}
+```
+
+Keyword arguments can be given in any order, as long as every required parameter gets a value, and positional arguments come before keyword ones.
+
+You can even force callers to use keywords by putting a bare `*` in the parameter list; everything after it is **keyword-only**:
+
+```python
+class Light:
+    def __init__(self, name, *, brightness=100, warm=False):
+        self.name = name
+        self.brightness = brightness
+        self.warm = warm
+
+
+lamp = Light("Desk", brightness=30)
+print(lamp.name, lamp.brightness, lamp.warm)
+```
+
+```output
+Desk 30 False
+```
+
+### Defaults and partial initialization
+
+Required data first, optional data with defaults afterwards. Callers supply only what differs from the usual:
+
+```python
+class Thermostat:
+    def __init__(self, room, target=21, unit="C"):
+        self.room = room
+        self.target = target
+        self.unit = unit
+
+
+print(Thermostat("Bedroom").__dict__)
+print(Thermostat("Office", unit="F", target=70).__dict__)
+```
+
+```output
+{'room': 'Bedroom', 'target': 21, 'unit': 'C'}
+{'room': 'Office', 'target': 70, 'unit': 'F'}
+```
+
+Choose defaults that are valid and safe: a caller who passes nothing should still get a working object.
+
+### Validating arguments
+
+Reject bad data at the moment the object is created, so mistakes show up where they are made:
+
+```python
+class Invoice:
+    def __init__(self, customer, amount):
+        if not isinstance(amount, (int, float)):
+            raise TypeError("amount must be a number")
+        if amount < 0:
+            raise ValueError("amount must not be negative")
+        if not customer:
+            raise ValueError("customer must not be empty")
+        self.customer = customer
+        self.amount = amount
+
+
+for args in [("Ann", 50), ("Ann", -5), ("Ann", "ten"), ("", 10)]:
+    try:
+        inv = Invoice(*args)
+        print("ok", inv.amount)
+    except (ValueError, TypeError) as err:
+        print(type(err).__name__, "-", err)
+```
+
+```output
+ok 50
+ValueError - amount must not be negative
+TypeError - amount must be a number
+ValueError - customer must not be empty
+```
+
+Use `TypeError` when the type is wrong and `ValueError` when the type is right but the value is not acceptable. If `__init__` raises, no usable object is returned to the caller.
+
+### Why a mutable default is dangerous
+
+First the bug. The default `[]` is created once, when the function is defined, and every object that omits `items` shares that one list:
+
+```python
+class ShoppingList:
+    def __init__(self, owner, items=[]):     # BUG
+        self.owner = owner
+        self.items = items
+
+    def add(self, thing):
+        self.items.append(thing)
+
+
+a = ShoppingList("Ann")
+b = ShoppingList("Ben")
+a.add("milk")
+print(a.items)
+print(b.items)
+print(a.items is b.items)
+```
+
+```output
+['milk']
+['milk']
+True
+```
+
+Ben never added anything, yet his list contains milk: both objects hold the same list. The default is also stored on the function itself:
+
+```python
+class ShoppingList:
+    def __init__(self, owner, items=[]):
+        self.owner = owner
+        self.items = items
+
+
+print(ShoppingList.__init__.__defaults__)
+ShoppingList("Ann").items.append("milk")
+print(ShoppingList.__init__.__defaults__)
+```
+
+```output
+([],)
+(['milk'],)
+```
+
+The fix: use `None` as the default and create a fresh list inside `__init__`:
+
+```python
+class ShoppingList:
+    def __init__(self, owner, items=None):
+        self.owner = owner
+        if items is None:
+            items = []
+        self.items = items
+
+    def add(self, thing):
+        self.items.append(thing)
+
+
+a = ShoppingList("Ann")
+b = ShoppingList("Ben")
+a.add("milk")
+print(a.items)
+print(b.items)
+print(a.items is b.items)
+```
+
+```output
+['milk']
+[]
+False
+```
+
+Each object now gets its own list. The check `items is None` (not `if not items`) matters: a caller may pass their own empty list on purpose, and `is None` keeps it. The same rule applies to dicts and sets (`{}`, `set()`) and to any mutable object.
+
+If the caller passes a list in, you may also copy it (`self.items = list(items)`) so later changes to the caller's list don't leak into the object.
+
+```python
+class ShoppingList:
+    def __init__(self, owner, items=None):
+        self.owner = owner
+        self.items = [] if items is None else list(items)
+
+
+start = ["eggs"]
+a = ShoppingList("Ann", start)
+start.append("flour")
+print(a.items, start)
+```
+
+```output
+['eggs'] ['eggs', 'flour']
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+class Box:
+    def __init__(self, label, contents=[]):
+        self.label = label
+        self.contents = contents
+
+
+x = Box("x")
+y = Box("y")
+x.contents.append(1)
+y.contents.append(2)
+print(x.contents, y.contents)
+```
+
+```output
+[1, 2] [1, 2]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Box:
+    def __init__(self, label, contents=None):
+        self.label = label
+        self.contents = contents if contents is not None else []
+
+
+x = Box("x")
+y = Box("y")
+x.contents.append(1)
+y.contents.append(2)
+print(x.contents, y.contents)
+```
+
+```output
+[1] [2]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Account:
+    def __init__(self, owner, balance=0):
+        if balance < 0:
+            raise ValueError("negative balance")
+        self.owner = owner
+        self.balance = balance
+
+
+try:
+    Account(balance=-1, owner="Ann")
+except ValueError as e:
+    print("error:", e)
+print(Account("Ben").balance)
+```
+
+```output
+error: negative balance
+0
+```
+
+</Predict>
+
+## Common mistakes
+
+**A positional argument after a keyword argument** is a syntax error:
+
+```python
+class Light:
+    def __init__(self, name, brightness):
+        self.name = name
+        self.brightness = brightness
+
+
+Light(name="Hall", 40)
+```
+
+```error
+SyntaxError: positional argument follows keyword argument
+```
+
+**Giving a value twice** (once by position, once by keyword):
+
+```python
+class Light:
+    def __init__(self, name, brightness):
+        self.name = name
+        self.brightness = brightness
+
+
+Light("Hall", name="Hall", brightness=40)
+```
+
+```error
+TypeError: Light.__init__() got multiple values for argument 'name'
+```
+
+**Misspelling a keyword:**
+
+```python
+class Light:
+    def __init__(self, name, brightness):
+        self.name = name
+        self.brightness = brightness
+
+
+Light(name="Hall", brightnes=40)
+```
+
+```error
+TypeError: Light.__init__() got an unexpected keyword argument 'brightnes'. Did you mean 'brightness'?
+```
+
+**A required parameter after a default one** does not compile:
+
+```python
+class Light:
+    def __init__(self, brightness=50, name):
+        pass
+```
+
+```error
+SyntaxError: parameter without a default follows parameter with a default
+```
+
+**Using `[]` or `{}` as a default.** Not an error, which is why it is dangerous: the bug is silent shared state, as shown above.
+
+## Exam traps
+
+- **The default is evaluated once**, at function definition, not on each call. Two objects created without the argument share the same list.
+- **Immutable defaults are safe** (`0`, `"C"`, `None`, tuples). Only mutable ones (list, dict, set) are the problem.
+- **Reassigning is not mutating.** With `def f(self, items=[])`, `items = items + [1]` creates a new list and is harmless; `items.append(1)` changes the shared default.
+- **Keyword order is free, positional order is not.** `Light(brightness=1, name="x")` works, `Light(1, "x")` swaps the values.
+- **Validation errors**: `ValueError` for a bad value, `TypeError` for a bad type. An exception inside `__init__` stops the creation.
+- **The fix is `None`** plus `if x is None: x = []`.
+
+## Try it
+
+In the [Playground](/playground) write a `PetShelter` class with `name` and `animals=[]`. Create two shelters, add an animal to one, and watch the other change. Print `PetShelter.__init__.__defaults__`. Then fix it with `animals=None`, and add validation: raise `ValueError` if `name` is empty. Create the objects with keyword arguments.
+
+When you're ready, [practise this objective](/practice?objective=4.6.2).

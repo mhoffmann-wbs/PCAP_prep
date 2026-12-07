@@ -1,0 +1,238 @@
+export const meta = {
+  objectiveId: 'x.2',
+  updated: '2026-12-07',
+  tldr: '`random.random()` gives a float in `[0.0, 1.0)`; `seed()` makes the sequence repeatable; `choice()` picks one element and `sample()` picks several different positions. `choice([])` raises `IndexError`; an oversized or negative `sample()` raises `ValueError`.',
+  subpointsCovered: ['x.2.1', 'x.2.2', 'x.2.3', 'x.2.4'],
+  links: [
+    { title: 'random: Generate pseudo-random numbers', url: 'https://docs.python.org/3/library/random.html' },
+    { title: 'random.sample()', url: 'https://docs.python.org/3/library/random.html#random.sample' },
+  ],
+}
+
+## Big idea
+
+The `random` module produces **pseudorandom** numbers: values that look random but come from a fixed formula that starts at a hidden **seed**. If you start from the same seed, you get exactly the same "random" values again. That is useful for tests, games that must replay, and for lessons like this one, where every output must be reproducible.
+
+This topic is on PCAP-31-03 (it is not tested separately on PCAP-31-04). PCEP covers the basics of `random`, see the [PCEP lesson on `random`](https://mhoffmann-wbs.github.io/PCEP_prep/learn/5.2.3). PCAP adds the full picture of `choice()` and `sample()` and, above all, the **errors** they raise for invalid arguments.
+
+## Walkthrough
+
+### `random()` and `seed()`
+
+`random.random()` returns a float `x` with `0.0 <= x < 1.0`: zero is possible, one is not. Without a seed, Python seeds from the system, so every run differs. With `seed(n)` the sequence is fixed:
+
+```python
+import random
+
+random.seed(42)
+print(random.random())
+random.seed(42)
+print(random.random())
+```
+
+```output
+0.6394267984578837
+0.6394267984578837
+```
+
+Seeding again with the same number restarts the sequence, so the first value repeats. Without the second `seed()` call, the next value would be a different one. A seed can be any integer (and some other values), and different seeds give different sequences:
+
+```python
+import random
+
+random.seed(7)
+print(round(random.random(), 3), round(random.random(), 3))
+random.seed(7)
+print(round(random.random(), 3), round(random.random(), 3))
+```
+
+```output
+0.324 0.151
+0.324 0.151
+```
+
+You can rely on the repeating, but not on the specific numbers across Python versions, so the exam asks about *behaviour* ("do both lines print the same?"), not about concrete numbers.
+
+### `choice()`
+
+`random.choice(seq)` returns one element of a **non-empty sequence** (list, tuple, string, `range`...):
+
+```python
+import random
+
+random.seed(3)
+print(random.choice("hello"))
+```
+
+```output
+e
+```
+
+### `sample()`
+
+`random.sample(population, k)` returns a **new list** of `k` elements taken from different positions, so no position is picked twice and the original is untouched. (If the population itself contains duplicates, the same value can appear twice, because it sits at two positions.)
+
+```python
+import random
+
+random.seed(1)
+colors = ["red", "green", "blue", "pink", "gray"]
+print(random.sample(colors, 3))
+print(colors)
+```
+
+```output
+['green', 'red', 'gray']
+['red', 'green', 'blue', 'pink', 'gray']
+```
+
+`k` may be as large as the population (you get a shuffled copy) and `k = 0` gives `[]`. `range()` works as a population, which is handy for lottery-style numbers:
+
+```python
+import random
+
+random.seed(5)
+numbers = random.sample(range(1, 50), 6)
+print(len(numbers), len(set(numbers)))
+```
+
+```output
+6 6
+```
+
+### Invalid arguments
+
+An empty sequence has nothing to choose from:
+
+```python
+import random
+
+print(random.choice([]))
+```
+
+```error
+IndexError: Cannot choose from an empty sequence
+```
+
+Asking `sample()` for more elements than exist, or a negative number, is a `ValueError`:
+
+```python
+import random
+
+print(random.sample([1, 2, 3], 5))
+```
+
+```error
+ValueError: Sample larger than population or is negative
+```
+
+And since Python 3.11, `sample()` no longer accepts a set; pass a sequence such as `sorted(my_set)`:
+
+```python
+import random
+
+print(random.sample({1, 2, 3}, 2))
+```
+
+```error
+TypeError: Population must be a sequence.  For dicts or sets, use sorted(d).
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+import random
+
+random.seed(10)
+a = random.random()
+random.seed(10)
+b = random.random()
+print(a == b)
+```
+
+```output
+True
+```
+
+</Predict>
+
+<Predict>
+
+```python
+import random
+
+random.seed(2)
+items = [10, 20, 30]
+picked = random.sample(items, 3)
+print(sorted(picked), len(items))
+```
+
+```output
+[10, 20, 30] 3
+```
+
+</Predict>
+
+<Predict>
+
+```python
+import random
+
+try:
+    random.sample("abc", 4)
+except ValueError:
+    print("too many")
+```
+
+```output
+too many
+```
+
+</Predict>
+
+## Common mistakes
+
+**Choosing from an empty list.** This often happens when a filter removed every candidate:
+
+```python
+import random
+
+pool = [n for n in range(5) if n > 10]
+print(random.choice(pool))
+```
+
+```error
+IndexError: Cannot choose from an empty sequence
+```
+
+**Forgetting `k` in `sample()`.**
+
+```python
+import random
+
+print(random.sample([1, 2, 3]))
+```
+
+```error
+TypeError: Random.sample() missing 1 required positional argument: 'k'
+```
+
+**Using `choice()` on a set.** Sets have no positions, so `random.choice({1, 2, 3})` fails (with a `TypeError`). Convert with `sorted()` or `list()` first.
+
+**Expecting `sample()` to change the list.** It returns a new list; the source stays as it was. (`random.shuffle()` is the one that reorders in place.)
+
+## Exam traps
+
+- **Range of `random()`.** It can return `0.0` but never `1.0`.
+- **`seed()` repeats the sequence.** The same seed gives the same values in the same order; a second call to `random()` without re-seeding gives a different value.
+- **`choice()` vs. `sample()`.** `choice()` returns one **element**; `sample(x, 1)` returns a **list** with one element.
+- **Which error?** Empty sequence in `choice()`: `IndexError`. Too large or negative `k` in `sample()`: `ValueError`.
+- **No duplicates from one `sample()`** (by position), whereas calling `choice()` several times can repeat.
+
+## Try it
+
+In the [Playground](/playground), seed the generator with a number of your choice and draw three values with `random.random()`. Re-seed with the same number and check that the three values come back. Then build a list of five names, call `random.sample(names, 2)`, and finally try `random.sample(names, 6)` and read the error.
+
+When you're ready, [practise this objective](/practice?objective=x.2).

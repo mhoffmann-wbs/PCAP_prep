@@ -1,0 +1,333 @@
+export const meta = {
+  objectiveId: '1.1.2',
+  updated: '2026-12-07',
+  tldr: '`dir(x)` lists the names an object or module offers. When you import, Python checks `sys.modules`, then the built-in modules, then walks through the folders of `sys.path` in order (current folder first, then the standard library, then installed packages); the first match wins. You can add a folder with `sys.path.append()` for the running program.',
+  subpointsCovered: ['1.1.2.1', '1.1.2.2', '1.1.2.3', '1.1.2.4', '1.1.2.5', '1.1.2.6', '1.1.2.7'],
+  links: [
+    { title: 'dir()', url: 'https://docs.python.org/3/library/functions.html#dir' },
+    { title: 'The module search path', url: 'https://docs.python.org/3/tutorial/modules.html#the-module-search-path' },
+    { title: 'sys.path', url: 'https://docs.python.org/3/library/sys.html#sys.path' },
+    { title: 'The import system', url: 'https://docs.python.org/3/reference/import.html' },
+  ],
+}
+
+## Big idea
+
+Two questions come up all the time when you work with modules:
+
+1. **What is inside this module?** The built-in function `dir()` answers it: it returns a sorted list of the names an object has.
+2. **Where does Python find a module when I write `import x`?** It searches a fixed list of places, in a fixed order, and uses the first match. That list is `sys.path`.
+
+When an import fails, one of these two is almost always the reason: the name is misspelled, the file or package structure isn't what you think, or the folder that holds the module isn't on the search path.
+
+If you need a refresher on the basics of `import`, see lesson [1.1.1](/learn/1.1.1).
+
+## Walkthrough
+
+### `dir()`: the names inside a module (or any object)
+
+`dir(obj)` returns a list of strings, sorted alphabetically: the **attributes** of the object. An attribute is any name reachable with a dot, such as a function, a class, a constant or a variable. A full `dir(math)` is long and differs a little between Python versions, so check for the names you care about:
+
+```python
+import math
+
+names = dir(math)
+print(type(names), names == sorted(names))
+print("sqrt" in names, "pi" in names, "sqroot" in names)
+```
+
+```output
+<class 'list'> True
+True True False
+```
+
+Names that start and end with two underscores, such as `__name__` or `__doc__`, are **special names** (also called dunder names) that Python itself defines. Most of the time you filter them out to see what the module's author wrote. Here is a tiny module of our own:
+
+<Project>
+
+```file:bakery.py
+OVEN_TEMP = 220
+
+class Loaf:
+    pass
+
+def bake(minutes):
+    return minutes * 2
+
+_secret = "rye"
+```
+
+```python
+import bakery
+
+print([n for n in dir(bakery) if not n.startswith("__")])
+print("__name__" in dir(bakery), bakery.__name__)
+```
+
+```output
+['Loaf', 'OVEN_TEMP', '_secret', 'bake']
+True bakery
+```
+
+</Project>
+
+Reading the list: `Loaf` is a class, `OVEN_TEMP` a constant, `bake` a function and `_secret` a name the author marked as "internal" with a leading underscore. `dir()` does not tell you which is which; you can check with `type()` or just try `callable()`:
+
+```python
+import math
+
+print([n for n in ("pi", "sqrt", "floor") if callable(getattr(math, n))])
+```
+
+```output
+['sqrt', 'floor']
+```
+
+
+`dir()` is not only for modules. It works on any object, for example a list, and with no argument it lists the names in your current namespace:
+
+```python
+print("append" in dir([]), "upper" in dir(""), "append" in dir(""))
+
+meal = "soup"
+print("meal" in dir())
+```
+
+```output
+True True False
+True
+```
+
+### How Python finds a module
+
+When you run `import bakery`, Python goes through these steps and stops at the first success:
+
+1. **The cache, `sys.modules`.** A dictionary of modules already imported in this program. If the name is there, that module object is reused and no code runs again.
+2. **Built-in modules.** A few modules are compiled into the interpreter itself, such as `sys`. `sys.builtin_module_names` lists them.
+3. **The folders and files in `sys.path`**, from first to last. In each location Python looks for `bakery.py` (or a package folder `bakery`). The first one found is loaded, and the search stops.
+
+If nothing is found, you get a `ModuleNotFoundError`.
+
+```python
+import sys
+import math
+
+print("math" in sys.modules)
+print("sys" in sys.builtin_module_names)
+print(sys.modules["math"] is math)
+```
+
+```output
+True
+True
+True
+```
+
+### `sys.path`: the list of places to search
+
+`sys.path` is an ordinary Python **list of strings**, each a folder (or zip file) to search, in order. Its exact content depends on your machine and installation, so here is only an **illustrative example** (not output of this lesson's code):
+
+```text
+['/home/anna/projects/shop',
+ '/usr/lib/python3.14',
+ '/usr/lib/python3.14/lib-dynload',
+ '/home/anna/projects/shop/.venv/lib/python3.14/site-packages']
+```
+
+The typical parts, in order:
+
+- **The folder of the running script** (or `''`, meaning the current folder, in the interactive prompt). It comes first, so your own files win.
+- **Folders from the `PYTHONPATH` environment variable**, if you set it. Right after the first entry.
+- **The standard library**, the modules that come with Python.
+- **`site-packages`**, where packages installed with `pip` live (lesson [1.3.1](/learn/1.3.1)).
+
+You can look at the list and at its first entry like this:
+
+```python
+import sys
+
+print(type(sys.path), all(isinstance(p, str) for p in sys.path))
+print(sys.path[0] == "")
+```
+
+```output
+<class 'list'> True
+True
+```
+
+The second line depends on how Python was started: here the current folder is the first entry (written as `''`), so it prints `True`. When you run a script from a file, the first entry is the script's folder instead.
+
+Because the current folder comes first, a file of yours can **shadow** a standard-library module. If you create a file called `colorsys.py` next to your program, `import colorsys` finds yours instead of the real one:
+
+<Project>
+
+```file:colorsys.py
+WHO = "my own file"
+```
+
+```python
+import colorsys
+
+print(colorsys.WHO)
+print(hasattr(colorsys, "rgb_to_hsv"))
+```
+
+```output
+my own file
+False
+```
+
+</Project>
+
+This is a classic source of confusing errors: never name your own file after a standard-library module (`random.py`, `math.py`, `json.py`...).
+
+### Changing `sys.path` for the current process
+
+Because `sys.path` is a list, you can change it while the program runs. `append()` adds a folder at the end (searched last); `insert(0, folder)` puts it first (searched first, so it can shadow other modules). The change lasts only until the program ends and affects only this process.
+
+A valid use case: your helper modules live in a folder that is not next to your script and not installed, for example a shared `vendor` folder. Here a module sits in the subfolder `libs`:
+
+<Project>
+
+```file:libs/units.py
+def to_cm(inches):
+    return inches * 2.54
+```
+
+```python
+import sys
+
+sys.path.append("libs")
+import units
+
+print(units.to_cm(10))
+print("libs" in sys.path)
+```
+
+```output
+25.4
+True
+```
+
+</Project>
+
+Use this sparingly: a proper package structure (lesson [1.2.2](/learn/1.2.2)) or an installed package is usually cleaner than editing `sys.path` in the code.
+
+### Import failures and what they mean
+
+- **Wrong module name** (typo, wrong case, file not there): `ModuleNotFoundError: No module named 'bakry'`.
+- **Folder not on the search path**: the module exists, but Python never looks in that folder. The error message is the same as above.
+- **Wrong package structure**: you import `shop.cart` but there is no `cart` in `shop`, or you forgot the package part of the name. See lesson [1.2.2](/learn/1.2.2).
+- **Module found, name missing**: `ImportError: cannot import name ...`, raised by `from m import name` when `name` is not in the module.
+
+`ModuleNotFoundError` is a subclass of `ImportError`, so `except ImportError` catches both.
+
+## Predict the output
+
+<Predict>
+
+```python
+import sys
+
+sys.path.append("recipes")
+print(sys.path[-1])
+print(len(sys.path) == len(set(sys.path)))
+```
+
+```output
+recipes
+True
+```
+
+</Predict>
+
+<Predict>
+
+```file:pets.py
+dogs = 3
+cats = 5
+
+def total():
+    return dogs + cats
+```
+
+```python
+import pets
+
+print([n for n in dir(pets) if not n.startswith("_")])
+```
+
+```output
+['cats', 'dogs', 'total']
+```
+
+</Predict>
+
+<Predict>
+
+```python
+import sys
+
+try:
+    import petshelter
+except ImportError as err:
+    print(type(err).__name__)
+    print("petshelter" in sys.modules)
+```
+
+```output
+ModuleNotFoundError
+False
+```
+
+</Predict>
+
+## Common mistakes
+
+**Misspelling the module name.** Python reports exactly the name it could not find:
+
+```python
+import mathh
+```
+
+```error
+ModuleNotFoundError: No module named 'mathh'
+```
+
+**Naming your own file like a standard-library module.** A file `random.py` in your folder shadows the real `random`, and later `import random` gives you your file: typically an `AttributeError: module 'random' has no attribute 'randint'` or a failure inside another library that imports `random`.
+
+**Expecting `sys.path` changes to be permanent.** They vanish when the program ends, and they happen only if the `sys.path.append(...)` line runs *before* the `import` that needs it.
+
+```python
+import sys
+
+try:
+    import units
+except ModuleNotFoundError as err:
+    print(err)
+
+sys.path.append("libs")
+print("libs" in sys.path)
+```
+
+```output
+No module named 'units'
+True
+```
+
+**Forgetting that `dir()` returns names, not values.** `dir(math)` gives strings. To get a value use `getattr(math, "pi")` or `math.pi`.
+
+## Exam traps
+
+- **`dir()` output is sorted and includes the special names.** Questions often show a short module and ask which of several names appear; `__name__`, `__doc__` and any `_private` names count too.
+- **`dir()` with no argument** lists the current namespace, not the module you just imported.
+- **First match wins.** The order is `sys.modules`, built-ins, then `sys.path` from the first entry. The current folder is normally first.
+- **`sys.path` is a plain list.** `append` adds last, `insert(0, ...)` adds first; changes affect only the running process.
+- **A second import doesn't re-run the module.** It comes from `sys.modules`.
+- **`ModuleNotFoundError` is an `ImportError`.** The reverse is not true.
+
+## Try it
+
+Open the [Playground](/playground) and try this. First, `import math` and print `[n for n in dir(math) if n.startswith("s")]`, then pick one of the names and call it. Next, print `sys.path[0]` and `len(sys.path)`, then `sys.path.append("my_libs")` and print the list again to see where the new entry landed. Finally, write `import` for a module name that does not exist, wrap it in `try`/`except ImportError`, and print a friendly message.
+
+When you're ready, [practise this objective](/practice?objective=1.1.2).

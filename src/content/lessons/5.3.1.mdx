@@ -1,0 +1,286 @@
+export const meta = {
+  objectiveId: '5.3.1',
+  updated: '2026-12-07',
+  tldr: '`lambda params: expression` creates a small anonymous function whose single expression is returned automatically. A lambda is an ordinary function object: you can store it in a variable, call it, and pass it to other functions such as `sorted(key=...)`. Use `def` when the logic needs a name, statements or explanation.',
+  subpointsCovered: ['5.3.1.1', '5.3.1.2', '5.3.1.3', '5.3.1.4'],
+  links: [
+    { title: 'Tutorial: Lambda expressions', url: 'https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions' },
+    { title: 'Reference: Lambdas', url: 'https://docs.python.org/3/reference/expressions.html#lambdas' },
+  ],
+}
+
+## Big idea
+
+Sometimes you need a tiny function for a single use, such as "the length of this word" or "add 10 to this". Writing a full `def` with a name feels heavy for that. A **lambda** is a function written as one **expression**, with no name and no `return` keyword:
+
+```text
+lambda parameters: expression
+```
+
+It is called **anonymous** because it has no name of its own. The expression's value is **implicitly returned**: Python hands it back without you writing `return`.
+
+A lambda is still a normal function object, so the usual function rules apply (arguments, scope, being passed around). It is simply a more compact way to write short ones.
+
+## Walkthrough
+
+### Defining a lambda with a single expression
+
+Compare a `def` function and the equivalent lambda:
+
+```python
+def double(x):
+    return x * 2
+
+double_l = lambda x: x * 2
+
+print(double(4), double_l(4))
+```
+
+```output
+8 8
+```
+
+The parts after the word `lambda` are the parameter list (no brackets needed), a colon, and **one expression**. There is no `return` and no way to write several statements: no assignments, no `for`/`while` loops, no `return`, no `print`-then-compute sequence. (A call such as `print(x)` is an expression, so it is allowed; the lambda then returns `None`.)
+
+Conditional expressions are expressions, so they are allowed:
+
+```python
+bigger = lambda a, b: a if a > b else b
+print(bigger(3, 9), bigger(7, 2))
+```
+
+```output
+9 7
+```
+
+### Arguments and the implicit result
+
+A lambda takes arguments like any function: several, none, defaults, even `*args`.
+
+```python
+add = lambda a, b: a + b
+greet = lambda name="guest": "Hello, " + name
+total = lambda *nums: sum(nums)
+always_five = lambda: 5
+
+print(add(2, 3))
+print(greet(), greet("Mia"))
+print(total(1, 2, 3), always_five())
+```
+
+```output
+5
+Hello, guest Hello, Mia
+6 5
+```
+
+You can also call a lambda straight away, by wrapping it in brackets and adding the call. This is rarely useful, but it shows that a lambda is just an expression:
+
+```python
+print((lambda x, y: x * y)(6, 7))
+```
+
+```output
+42
+```
+
+### Lambdas are objects
+
+Functions in Python are **objects**, so a lambda can be stored in a variable, kept in a list or dictionary, passed as an argument and returned from a function.
+
+```python
+ops = {
+    "double": lambda x: x * 2,
+    "square": lambda x: x * x,
+    "negate": lambda x: -x,
+}
+
+for name, fn in ops.items():
+    print(name, fn(5))
+```
+
+```output
+double 10
+square 25
+negate -5
+```
+
+The most common use is as an argument that tells another function **how** to do something. For example, `sorted()` takes a `key` function that computes the value to sort by:
+
+```python
+books = ["Ulysses", "Emma", "Dune", "Hamlet"]
+
+print(sorted(books))
+print(sorted(books, key=lambda title: len(title)))
+print(sorted(books, key=lambda title: title[-1]))
+```
+
+```output
+['Dune', 'Emma', 'Hamlet', 'Ulysses']
+['Emma', 'Dune', 'Hamlet', 'Ulysses']
+['Emma', 'Dune', 'Ulysses', 'Hamlet']
+```
+
+(Items with the same key keep their original order; here `Emma` stays before `Dune`.) The lambda is passed to `sorted` without being called: there are no brackets after it, and `sorted` calls it once for each item.
+
+A function can also return a lambda:
+
+```python
+def adder(n):
+    return lambda x: x + n
+
+add5 = adder(5)
+print(add5(10), type(add5).__name__)
+```
+
+```output
+15 function
+```
+
+Printing a lambda shows only a memory address, so check it with `callable()` or `type()` instead:
+
+```python
+f = lambda: 0
+print(callable(f), f.__name__)
+```
+
+```output
+True <lambda>
+```
+
+### When a named function is clearer
+
+A lambda is best when it is short and used once, right where it is written. Use `def` instead when:
+
+- the logic has **more than one step** or needs statements (loops, several `if`s, assignments);
+- you need a **docstring** or a meaningful name that explains the intent;
+- the same function is **used in more than one place**;
+- the lambda would be **hard to read**, for example nested conditions on one line.
+- you want a helpful name in error messages. A lambda is always called `<lambda>` in a traceback.
+
+```python
+# hard to read
+grade = lambda s: "A" if s >= 90 else "B" if s >= 80 else "C" if s >= 70 else "F"
+
+# clearer
+def grade_def(score):
+    if score >= 90:
+        return "A"
+    if score >= 80:
+        return "B"
+    if score >= 70:
+        return "C"
+    return "F"
+
+print(grade(85), grade_def(85))
+```
+
+```output
+B B
+```
+
+Assigning a lambda to a name, as with `double_l` above, works but gains nothing over `def` (style guides recommend `def` for that). Lambdas shine as throwaway arguments.
+
+## Predict the output
+
+<Predict>
+
+```python
+f = lambda x, y=2: x ** y
+print(f(3), f(2, 5))
+```
+
+```output
+9 32
+```
+
+</Predict>
+
+<Predict>
+
+```python
+items = [("pen", 3), ("ink", 1), ("pad", 2)]
+print(sorted(items, key=lambda pair: pair[1]))
+```
+
+```output
+[('ink', 1), ('pad', 2), ('pen', 3)]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+result = (lambda: print("hi"))()
+print(result)
+```
+
+```output
+hi
+None
+```
+
+</Predict>
+
+## Common mistakes
+
+**Using a statement in a lambda.** The body must be one expression, so `return`, assignment and loops are not allowed:
+
+```python
+f = lambda x: return x * 2
+```
+
+```error
+SyntaxError: invalid syntax
+```
+
+**Calling the lambda when passing it.** With `key=f()` the function would be called right away without its argument. Write `key=f`, or the lambda itself, without brackets.
+
+```python
+f = lambda s: len(s)
+print(sorted(["bb", "a"], key=f()))
+```
+
+```error
+TypeError: <lambda>() missing 1 required positional argument: 's'
+```
+
+**Forgetting that a lambda is not run at definition.** Defining it only creates the function. Nothing is computed until you call it, so `lambda: print("x")` prints nothing by itself.
+
+**Wrong number of arguments.** A lambda checks its arguments like any function:
+
+```python
+add = lambda a, b: a + b
+print(add(1))
+```
+
+```error
+TypeError: <lambda>() missing 1 required positional argument: 'b'
+```
+
+## Exam traps
+
+- **One expression only.** Any option that puts a statement (`return`, `=`, `for`, `while`) in a lambda body is a syntax error.
+- **No `return`.** `lambda x: return x` is invalid; the value is returned implicitly.
+- **Call or pass?** `key=f` passes the function; `key=f()` calls it. A lambda definition on its own does not run its body.
+- **Lambdas are objects.** They can be stored in lists and dictionaries, and passed and returned like any other function. Their type is `function`.
+- **Defaults and `*args`** work as in `def`.
+- **Late lookup.** Names inside a lambda body are looked up when it is **called**, not when it is defined (see [lesson 5.3.3](/learn/5.3.3) on closures).
+
+## Try it
+
+Open the [Playground](/playground) and try this on a shopping basket:
+
+```text
+basket = [("milk", 1.2), ("bread", 2.5), ("jam", 3.9), ("eggs", 2.0)]
+```
+
+1. Sort the basket by price with `sorted(basket, key=lambda item: ...)`.
+2. Sort it by name length, then in reverse price order (`reverse=True`).
+3. Store a lambda `with_tax = lambda price: price * 1.2` and call it on every price.
+4. Rewrite one of your lambdas as a `def` with a docstring, and decide which you prefer.
+
+Next, see how lambdas combine with `map()` and `filter()` in [lesson 5.3.2](/learn/5.3.2).
+
+When you're ready, [practise this objective](/practice?objective=5.3.1).

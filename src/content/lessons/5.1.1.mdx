@@ -1,0 +1,329 @@
+export const meta = {
+  objectiveId: '5.1.1',
+  updated: '2026-12-07',
+  tldr: 'A comprehension builds a list, set or dict in one expression: `[expr for item in source if condition]`. The `if` at the end filters; an `if`/`else` inside the expression chooses between two values and goes before the `for`.',
+  subpointsCovered: ['5.1.1.1', '5.1.1.2', '5.1.1.3', '5.1.1.4'],
+  links: [
+    { title: 'Tutorial: List comprehensions', url: 'https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions' },
+    { title: 'Reference: Displays for lists, sets and dictionaries', url: 'https://docs.python.org/3/reference/expressions.html#displays-for-lists-sets-and-dictionaries' },
+  ],
+}
+
+## Big idea
+
+You already know how to build a list with a loop: start with an empty list, loop over a source, and `append` something each time. A **comprehension** is a compact, single-expression way of writing exactly that pattern. It says "give me a new collection made of this expression, for each item in that source".
+
+A comprehension has up to four parts:
+
+```text
+[ expression  for item in source  if condition ]
+  ^ what to    ^ where the items   ^ optional filter:
+    store        come from           keep only some
+```
+
+The same recipe exists in three shapes, and only the brackets change:
+
+- **List comprehension**: square brackets, produces a `list`.
+- **Set comprehension**: curly brackets, produces a `set` (an unordered collection without duplicates).
+- **Dictionary comprehension**: curly brackets with a `key: value` pair, produces a `dict`.
+
+Lists are by far the most common, so most of this lesson uses them. Set and dictionary comprehensions follow the same rules.
+
+## Walkthrough
+
+### Constructing a list comprehension
+
+Here is a loop that builds a list of prices with 10% tax added, and the comprehension that does the same:
+
+```python
+prices = [20, 35, 50]
+
+with_tax = []
+for p in prices:
+    with_tax.append(p * 1.1)
+
+print(with_tax)
+print([p * 1.1 for p in prices])
+```
+
+```output
+[22.0, 38.5, 55.00000000000001]
+[22.0, 38.5, 55.00000000000001]
+```
+
+(The long decimal at the end is ordinary floating-point rounding, not a bug in the comprehension.)
+
+The loop variable `p` is only used inside the comprehension. In Python 3 it does not leak into the surrounding code:
+
+```python
+squares = [n * n for n in range(5)]
+print(squares)
+print("n" in dir())
+```
+
+```output
+[0, 1, 4, 9, 16]
+False
+```
+
+### Transforming values with an expression
+
+The part before `for` can be any expression: arithmetic, a method call, a function call, a tuple, an f-string.
+
+```python
+words = ["tea", "coffee", "cocoa"]
+
+print([w.upper() for w in words])
+print([len(w) for w in words])
+print([(w, len(w)) for w in words])
+```
+
+```output
+['TEA', 'COFFEE', 'COCOA']
+[3, 6, 5]
+[('tea', 3), ('coffee', 6), ('cocoa', 5)]
+```
+
+The source can be any **iterable**, meaning anything you can loop over: a list, a string, a `range`, a dictionary, a file.
+
+```python
+print([ch for ch in "cat"])
+print([x * 2 for x in range(1, 4)])
+```
+
+```output
+['c', 'a', 't']
+[2, 4, 6]
+```
+
+### Filtering with an `if` clause
+
+Add `if condition` **after** the `for` part to keep only the items for which the condition is true. Items that fail are skipped, so the result can be shorter than the source. The expression is only evaluated for items that pass.
+
+```python
+temps = [18, -3, 25, 0, -8, 30]
+
+print([t for t in temps if t > 0])
+print([t * 2 for t in temps if t < 0])
+```
+
+```output
+[18, 25, 30]
+[-6, -16]
+```
+
+This is the loop equivalent:
+
+```python
+temps = [18, -3, 25, 0, -8, 30]
+result = []
+for t in temps:
+    if t > 0:
+        result.append(t)
+print(result)
+```
+
+```output
+[18, 25, 30]
+```
+
+### Conditional expressions inside a comprehension
+
+Python has a **conditional expression** (also called the ternary operator): `value_if_true if condition else value_if_false`. It is an expression that picks one of two values, so it can be the expression part of a comprehension. Because it needs an `else`, it goes **before** the `for`:
+
+```python
+temps = [18, -3, 25, 0, -8]
+
+labels = ["warm" if t > 10 else "cold" for t in temps]
+print(labels)
+```
+
+```output
+['warm', 'cold', 'warm', 'cold', 'cold']
+```
+
+Compare the two positions of `if`:
+
+```python
+nums = [1, 2, 3, 4, 5, 6]
+
+print([n for n in nums if n % 2 == 0])
+print([n if n % 2 == 0 else 0 for n in nums])
+```
+
+```output
+[2, 4, 6]
+[0, 2, 0, 4, 0, 6]
+```
+
+- `if` **after** the source filters: odd numbers are dropped, so there are 3 items.
+- `if ... else` **before** the `for` transforms: every item stays, so there are 6 items.
+
+You can combine both in one comprehension:
+
+```python
+nums = [1, 2, 3, 4, 5, 6]
+print(["big" if n > 3 else "small" for n in nums if n != 2])
+```
+
+```output
+['small', 'small', 'big', 'big', 'big']
+```
+
+### Set and dictionary comprehensions
+
+Swap the square brackets for curly brackets and you get a **set comprehension**. Duplicates collapse, because a set stores each value once. Sets have no reliable order for strings, so print them sorted:
+
+```python
+words = ["apple", "avocado", "banana", "blueberry", "cherry"]
+
+first_letters = {w[0] for w in words}
+print(sorted(first_letters))
+print({n % 3 for n in range(10)})
+```
+
+```output
+['a', 'b', 'c']
+{0, 1, 2}
+```
+
+A **dictionary comprehension** also uses curly brackets, but the expression is a `key: value` pair:
+
+```python
+books = ["Dune", "Emma", "Ulysses"]
+
+lengths = {title: len(title) for title in books}
+print(lengths)
+
+stock = {"pens": 12, "ink": 0, "paper": 5}
+in_stock = {item: qty for item, qty in stock.items() if qty > 0}
+print(in_stock)
+print({qty: item for item, qty in stock.items()})
+```
+
+```output
+{'Dune': 4, 'Emma': 4, 'Ulysses': 7}
+{'pens': 12, 'paper': 5}
+{12: 'pens', 0: 'ink', 5: 'paper'}
+```
+
+Looping over a dictionary with `.items()` gives `(key, value)` pairs, which you can unpack straight into two names. The last line swaps keys and values. If two keys had the same value, the later one would win, because dictionary keys are unique.
+
+One trap with empty braces: `{}` is an empty **dict**, not an empty set. A comprehension with a bare expression and `{}` brackets is a set; with `key: value` it is a dict.
+
+```python
+print(type({n for n in range(3)}), type({n: n for n in range(3)}), type({}))
+```
+
+```output
+<class 'set'> <class 'dict'> <class 'dict'>
+```
+
+Finally, the round brackets form is not a "tuple comprehension". `(n for n in range(3))` is a **generator expression**, which produces values on demand; it is a different topic and is not a tuple.
+
+## Predict the output
+
+<Predict>
+
+```python
+data = [4, 7, 10, 3]
+print([x - 1 for x in data if x > 3])
+```
+
+```output
+[3, 6, 9]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+data = [4, 7, 10, 3]
+print([x if x > 5 else -x for x in data])
+```
+
+```output
+[-4, 7, 10, -3]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+names = ["ann", "bob", "cy"]
+print({n: len(n) for n in names if len(n) == 3})
+```
+
+```output
+{'ann': 3, 'bob': 3}
+```
+
+</Predict>
+
+## Common mistakes
+
+**Putting `else` in the filter position.** The trailing `if` is a filter and has no `else`. A conditional expression with `else` belongs before `for`:
+
+```python
+nums = [1, 2, 3]
+print([n for n in nums if n > 1 else 0])
+```
+
+```error
+SyntaxError: invalid syntax
+```
+
+(The error message is vague; the fix is `[n if n > 1 else 0 for n in nums]`.)
+
+**Expecting the loop variable to survive.** The variable lives only inside the comprehension:
+
+```python
+squares = [n * n for n in range(3)]
+print(n)
+```
+
+```error
+NameError: name 'n' is not defined
+```
+
+**Writing a comprehension that is too clever.** If you need several statements, `print` calls or side effects, use a normal loop. A comprehension is for *building* a collection. Using it just to call `print` or `append` builds a throwaway list of `None` values.
+
+**Forgetting a comprehension makes a new collection.** The source list is never changed:
+
+```python
+nums = [1, 2, 3]
+doubled = [n * 2 for n in nums]
+print(nums, doubled)
+```
+
+```output
+[1, 2, 3] [2, 4, 6]
+```
+
+## Exam traps
+
+- **Which `if` is it?** `[x for x in s if c]` filters (shorter result). `[a if c else b for x in s]` keeps every item. Questions ask for the length or contents of the result.
+- **`{}` is a dict.** An empty pair of curly brackets is an empty dictionary. Use `set()` for an empty set.
+- **Set comprehensions drop duplicates.** `{x % 2 for x in range(10)}` has two elements, not ten.
+- **Dict comprehension key clashes.** If two items produce the same key, the last one wins and the dictionary is shorter than the source.
+- **Round brackets are not a tuple comprehension.** They make a generator expression.
+- **Scope.** The loop variable is not visible after the comprehension. See [PCEP scope](https://mhoffmann-wbs.github.io/PCEP_prep/learn/4.1.5) if you want a refresher on how names are looked up.
+
+## Try it
+
+Open the [Playground](/playground) and rewrite this loop as a single list comprehension, then check that both print the same list:
+
+```text
+words = ["pear", "fig", "banana", "kiwi"]
+result = []
+for w in words:
+    if len(w) > 3:
+        result.append(w.upper())
+print(result)
+```
+
+Then change it to produce a dictionary mapping each word to its length (only for words longer than 3 letters), and finally use a conditional expression to label every word `"long"` or `"short"` instead of filtering. Compare nested comprehensions next in [lesson 5.1.2](/learn/5.1.2).
+
+When you're ready, [practise this objective](/practice?objective=5.1.1).

@@ -21,6 +21,9 @@ export interface Snippet {
 }
 
 export const FILE_FENCE = 'file:'
+
+/** A file block's text as the file holds it: like a saved editor file, a non-empty file ends with a newline. */
+export const fileText = (text: string) => (text === '' || text.endsWith('\n') ? text : `${text}\n`)
 const WRAPPER_TAG = /^<(\/?)(Predict|Project)>\s*$/
 
 interface Fence {
@@ -54,7 +57,7 @@ export function extractSnippets(source: string): Snippet[] {
     const f = all[i]!
     if (f.lang.startsWith(FILE_FENCE)) {
       if (!pending || !adjacent(pending.last, f)) pending = { files: {}, last: f }
-      pending.files[f.lang.slice(FILE_FENCE.length)] = f.text
+      pending.files[f.lang.slice(FILE_FENCE.length)] = fileText(f.text)
       pending.last = f
       continue
     }

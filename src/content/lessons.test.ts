@@ -26,9 +26,7 @@ beforeAll(async () => {
   pys = await getPyodidePair()
 }, PYODIDE_LOAD_MS)
 
-// Enable when every lesson is written (PLAN.md §8, phase 2).
-// oxlint-disable-next-line vitest/no-disabled-tests
-it.skip('every objective has a lesson', () => {
+it('every objective has a lesson', () => {
   expect([...OBJECTIVE_BY_ID.keys()].filter((id) => !LESSONS.has(id))).toEqual([])
 })
 

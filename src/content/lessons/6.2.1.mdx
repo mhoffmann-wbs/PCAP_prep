@@ -1,0 +1,295 @@
+export const meta = {
+  objectiveId: '6.2.1',
+  updated: '2026-12-07',
+  tldr: 'A shared repository holds the project and its full history. Contributors work on branches, record changes as commits with clear messages, and propose them through a pull or merge request. Merge conflicts happen when two changes touch the same lines; prevent them with small branches and communication, and resolve them by reading both sides.',
+  subpointsCovered: ['6.2.1.1', '6.2.1.2', '6.2.1.3', '6.2.1.4', '6.2.1.5', '6.2.1.6'],
+  links: [
+    { title: 'Pro Git: branching and merging', url: 'https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging' },
+    { title: 'Pro Git: contributing to a project', url: 'https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project' },
+    { title: 'Dictionaries (used to model commits)', url: 'https://docs.python.org/3/tutorial/datastructures.html#dictionaries' },
+    { title: 'Defining functions', url: 'https://docs.python.org/3/tutorial/controlflow.html#defining-functions' },
+  ],
+}
+
+## Big idea
+
+Software is rarely written by one person on one computer. Teams need a way to work at the same time without overwriting each other and without losing anything. **Version control** is a tool that records every change to your files, so you can see who changed what and why, and go back to an earlier state. The most widely used version control system is **Git**.
+
+- A **repository** (or "repo") is a project folder plus its complete history of changes.
+- A **shared repository** lives on a server, for example on a hosting service such as GitHub or GitLab. Every contributor copies ("clones") it to their own computer, works there and sends changes back. Everyone starts from the same code, and the shared copy is the single place where the team's work comes together.
+- A **commit** is one saved step in the history: a snapshot of the changes plus a message that says what and why.
+- A **branch** is a separate line of development. You make changes on your own branch, so the main branch stays working while you experiment.
+- A **pull request** (GitHub) or **merge request** (GitLab) is a proposal: "please merge my branch into the shared branch." Teammates look at it before it is accepted.
+- A **merge** combines the changes of one branch into another. If two branches changed the same lines in different ways, Git cannot decide alone. That is a **merge conflict**, and a human has to resolve it.
+
+## Walkthrough
+
+### Why a shared repository helps
+
+Without one, people email files around and end up with `report_final.py`, `report_final2.py` and `report_final_REALLY.py`. A shared repository gives you:
+
+- **One source of truth**: everyone knows where the current code is.
+- **History**: every change is stored with its author, date and message. If a bug appears, you can find the change that introduced it and undo it.
+- **Parallel work**: several people change different parts at once and combine the results.
+- **Backup and access**: the code survives a broken laptop, and new teammates get everything with one command.
+
+### The basic cycle
+
+These are typical commands. They run in a terminal, not in Python, so they are shown as text:
+
+```text
+git clone https://example.com/team/recipes.git   # copy the shared repository
+git switch -c add-vegan-filter                   # create and switch to a new branch
+# ... edit recipes.py ...
+git add recipes.py                               # choose what goes into the next commit
+git commit -m "Add vegan filter to recipe search"
+git push -u origin add-vegan-filter              # send the branch to the shared repository
+```
+
+After the push you open a pull or merge request on the hosting service. Others review it, and when it is approved, it is merged into the main branch. Before starting new work, you update your copy with `git pull`.
+
+### Commits: a history you can read
+
+A commit history is really a list of entries, each with an id, an author and a message. You can model it in Python:
+
+```python
+history = [
+    {"id": "a1f3", "author": "Mia", "message": "Create recipe search"},
+    {"id": "b72c", "author": "Tom", "message": "Fix crash on empty search text"},
+    {"id": "c90d", "author": "Mia", "message": "Add vegan filter to recipe search"},
+]
+for commit in reversed(history):
+    print(commit["id"], commit["message"])
+print(len(history), "commits")
+```
+
+```output
+c90d Add vegan filter to recipe search
+b72c Fix crash on empty search text
+a1f3 Create recipe search
+3 commits
+```
+
+`git log` shows the newest commit first, just like `reversed()` here. Good commits and messages follow a few habits:
+
+- **One logical change per commit.** "Fix crash on empty search text" is one thing. A commit called "Various changes" mixes five things and is hard to review or undo.
+- **A message that says what and why.** Start with a short imperative summary, about 50 characters: "Add vegan filter", not "stuff" or "changes". If needed, add a blank line and a longer explanation.
+- **Commit working code.** Run your tests before committing, so every commit leaves the project in a usable state.
+
+```python
+history = [
+    {"id": "d1", "message": "stuff"},
+    {"id": "d2", "message": "Fix crash on empty search text"},
+    {"id": "d3", "message": "changes"},
+]
+useful = [c["id"] for c in history if len(c["message"].split()) >= 3]
+print(useful)
+```
+
+```output
+['d2']
+```
+
+If you read the log in six months, only `d2` would tell you anything.
+
+### Branches isolate changes
+
+The main branch (often called `main`) should always work. If two people edit it directly, they interrupt each other and break things for the whole team. Instead, each task gets its own branch:
+
+```text
+main:      A --- B --------------- E
+                  \               /
+add-filter:        C --- D ------+
+```
+
+Mia works on `add-filter` (commits C and D). Meanwhile the others can keep using `main`, and Tom can start a second branch for his bug fix. Nobody sees half-finished work. When the branch is ready, it is merged back (E). Useful habits are to name branches after the task (`fix-empty-search`, not `branch2`) and to keep them short-lived, because the longer a branch lives, the more `main` changes underneath it.
+
+### Pull and merge requests
+
+A pull request is where a branch is proposed for merging. It shows exactly which lines changed, has a description of the purpose, and a discussion thread. Teammates comment, automated checks run (more in lesson [/learn/6.2.2](/learn/6.2.2)), and only then is it merged. A good request is small and has a description that says what changed and why, and how you tested it.
+
+### What a merge conflict looks like
+
+Two branches started from this function:
+
+```python
+def greeting(name):
+    return "Hello " + name
+
+print(greeting("Ada"))
+```
+
+```output
+Hello Ada
+```
+
+Mia changed the first line of the function body on her branch, and Tom changed the same line on his:
+
+```python
+def greeting(name):
+    return "Hello, " + name + "!"
+
+print(greeting("Ada"))
+```
+
+```output
+Hello, Ada!
+```
+
+```python
+def greeting(name):
+    return f"Welcome {name}"
+
+print(greeting("Ada"))
+```
+
+```output
+Welcome Ada
+```
+
+Mia's merge into `main` worked. When Tom now merges, Git sees that both changed the same line and stops. It writes **conflict markers** into the file:
+
+```text
+def greeting(name):
+<<<<<<< HEAD
+    return "Hello, " + name + "!"
+=======
+    return f"Welcome {name}"
+>>>>>>> tom-welcome
+```
+
+The part between `<<<<<<< HEAD` and `=======` is what is already on the branch you merge into. The part between `=======` and `>>>>>>> tom-welcome` is the incoming change. The file does not run until a person edits it into one final version and removes all markers, then commits.
+
+### Common causes of conflicts
+
+- **Two people edit the same lines** (as above).
+- **One person edits a function while another moves, renames or deletes it.**
+- **Long-lived branches** that drift far away from `main`.
+- **Large reformatting commits** that touch many lines at once.
+- **Generated or shared files** such as lock files and configuration that everyone edits.
+
+Not every overlap is a conflict. If Mia changes one function and Tom changes a different function in the same file, Git merges both automatically.
+
+### Preventing and resolving conflicts
+
+Prevention is mostly about people:
+
+- **Communicate.** Say who is working on which file or function (an issue, a chat message, a short stand-up).
+- **Keep branches small and short-lived**, and merge often.
+- **Update your branch regularly** with `git pull`, so you see others' changes early.
+- **Avoid unrelated changes**, such as reformatting a whole file inside a bug fix.
+
+To resolve a conflict, do not just pick one side blindly:
+
+1. Open the file and read both versions. Understand what each person wanted.
+2. Ask the other contributor if the intent is not clear.
+3. Edit the code into the final version. It may be one side, the other, or a combination.
+4. Remove the markers, run the tests, then `git add` the file and commit.
+
+Here the team decides to keep Mia's greeting punctuation and Tom's wording:
+
+```python
+def greeting(name):
+    return f"Welcome, {name}!"
+
+print(greeting("Ada"))
+```
+
+```output
+Welcome, Ada!
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+log = [
+    {"id": "e1", "message": "Add login form"},
+    {"id": "e2", "message": "Fix typo"},
+    {"id": "e3", "message": "Add logout button"},
+]
+print([c["id"] for c in log if c["message"].startswith("Add")])
+print(log[-1]["message"])
+```
+
+```output
+['e1', 'e3']
+Add logout button
+```
+
+</Predict>
+
+<Predict>
+
+```python
+# Merged result of two branches: Mia changed the tax rate, Tom added a discount.
+def total(price, quantity):
+    rate = 0.2
+    discount = 5
+    return price * quantity * (1 + rate) - discount
+
+print(total(10, 3))
+```
+
+```output
+31.0
+```
+
+</Predict>
+
+<Predict>
+
+```python
+main = {"version": 1, "files": ["app.py"]}
+branch = {**main, "files": main["files"] + ["tests.py"]}
+print(main["files"])
+print(branch["files"])
+```
+
+```output
+['app.py']
+['app.py', 'tests.py']
+```
+
+</Predict>
+
+## Common mistakes
+
+**Committing straight to `main`.** One unreviewed change can break everyone's work. Use a branch and a pull request, even for small fixes.
+
+**Huge commits with vague messages.** `git commit -m "update"` after two days of work cannot be reviewed or undone in parts. Commit small, and write what and why.
+
+**Leaving conflict markers in the file.** After a conflict, the file still contains `<<<<<<<`, which is not valid Python:
+
+```python
+print("start")
+<<<<<<< HEAD
+```
+
+```error
+SyntaxError: invalid syntax
+```
+
+**Resolving by choosing one side without reading.** You may silently delete a teammate's fix. Read both sides and, if needed, ask.
+
+**Resolving but not testing.** A merged result can be valid Python and still wrong. Run the tests before committing the resolution.
+
+**Forgetting to update before you start.** If you work from an old copy, conflicts pile up. Run `git pull` first.
+
+## Exam traps
+
+- **Two developers changed the same line and Git reports a conflict.** What should the developer do next? Open the file, read both versions, talk to the other contributor if needed, edit one agreed version, remove the markers, run the tests and commit. Not: delete the repository and clone it again, or force-push over the other person's work.
+- **A feature will take two weeks.** Should the developer work on `main`? No: create a branch for it and merge it back through a pull request, ideally updating from `main` regularly.
+- **Which commit message is best?** The one that is specific and describes one change ("Fix crash on empty search text"), not "fixes" or "work in progress".
+- **A pull request touches 40 files, including reformatting.** It is hard to review and likely to conflict. The better move is to split it into smaller requests.
+- **What does a pull or merge request do?** It proposes and discusses a change before it is integrated. It does not merge itself and it is not a backup.
+- **Is a conflict always a mistake?** No. It is normal and just means that a human decision is needed. Communication and small changes make it rarer.
+
+## Try it
+
+Open the [Playground](/playground) and model a small history. Create a list of commit dicts with an `id`, an `author` and a `message`. Print only the commits whose message is longer than three words, and then add a function that returns the number of commits per author, using a dict. Then write two different versions of one small function (for example `greeting`), decide which lines would conflict, and write a merged version that combines both ideas.
+
+If you have Git installed, you can also create a folder, run `git init`, make two branches that edit the same line, and merge them to see real conflict markers. The [Pro Git book](https://git-scm.com/book/en/v2) explains branching and merging in depth.
+
+When you're ready, [practise this objective](/practice?objective=6.2.1).

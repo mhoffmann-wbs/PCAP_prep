@@ -1,0 +1,275 @@
+export const meta = {
+  objectiveId: '1.3.1',
+  updated: '2026-12-07',
+  tldr: 'PyPI is the public index of external packages. Standard-library modules ship with Python, local modules are your own files, and external packages are installed with `python -m pip install`. List them with `pip list`, remove them with `pip uninstall`, and record them in `requirements.txt` (for example `requests==2.32.3`) so that `pip install -r requirements.txt` rebuilds the same environment anywhere.',
+  subpointsCovered: ['1.3.1.1', '1.3.1.2', '1.3.1.3', '1.3.1.4'],
+  links: [
+    { title: 'Packaging guide: installing packages', url: 'https://packaging.python.org/en/latest/tutorials/installing-packages/' },
+    { title: 'pip user guide: requirements files', url: 'https://pip.pypa.io/en/stable/user_guide/#requirements-files' },
+    { title: 'Installing Python modules', url: 'https://docs.python.org/3/installing/index.html' },
+    { title: 'Virtual environments and packages (tutorial)', url: 'https://docs.python.org/3/tutorial/venv.html' },
+    { title: 'venv: creation of virtual environments', url: 'https://docs.python.org/3/library/venv.html' },
+    { title: 'sys.stdlib_module_names', url: 'https://docs.python.org/3/library/sys.html#sys.stdlib_module_names' },
+  ],
+}
+
+## Big idea
+
+Python code you import comes from one of three places:
+
+| Kind | Where it lives | Example | How you get it |
+| --- | --- | --- | --- |
+| **Standard library** | Ships with Python | `math`, `json`, `random` | Nothing to do, just `import` |
+| **Local module or package** | Your own project folder | `shop.py`, `shop/` | You write it (lessons [1.2.1](/learn/1.2.1) and [1.2.2](/learn/1.2.2)) |
+| **External package** | Written by someone else, not part of Python | `requests`, `numpy`, `flask` | Install it first with `pip` |
+
+External packages are published on **PyPI**, the **Python Package Index** (pypi.org), a public website where people upload packages and where tools download them from. **pip** is Python's standard installer: it fetches a package (and the packages it depends on) from PyPI and puts it in the `site-packages` folder, which is on `sys.path` (lesson [1.1.2](/learn/1.1.2)), so `import` can find it afterwards.
+
+A project that depends on external packages should **record which ones, and which versions**, in a file called `requirements.txt`. Anyone, or any computer, can then rebuild the same setup with one command. That is what **reproducible environments** means.
+
+## Walkthrough
+
+### Standard library, local and external: telling them apart
+
+How can you tell where an import comes from? The set `sys.stdlib_module_names` lists every standard-library module name, and `importlib.util.find_spec()` returns `None` when no module of a given name can be found at all:
+
+```python
+import sys
+from importlib.util import find_spec
+
+print("json" in sys.stdlib_module_names)
+print("requests" in sys.stdlib_module_names)
+print(find_spec("surely_not_installed_pkg") is None)
+```
+
+```output
+True
+False
+True
+```
+
+`requests` is a very popular external package, so it is not in the standard library. If it is not installed on your computer, `import requests` raises `ModuleNotFoundError: No module named 'requests'`, the same error you get for a typo. The cure is to install it, not to write code.
+
+Also remember the name clash from lesson 1.2.1: a local file with the same name as a standard-library module wins over it, because your folder is searched first.
+
+### Using pip: install, list, remove
+
+You run `pip` in a **terminal** (a command-line window), not inside a Python program. The safest spelling is `python -m pip`: it runs the `pip` that belongs to exactly the `python` you would use to run your program. On a computer with several Pythons, plain `pip` may belong to a different one. (`python -m` means "run this module as a program".)
+
+These are terminal commands, so they are shown as text and not run here:
+
+```text
+$ python -m pip install requests
+Collecting requests
+  ...
+Successfully installed certifi-2025.1.31 charset-normalizer-3.4.1 idna-3.10 requests-2.32.3 urllib3-2.3.0
+
+$ python -m pip list
+Package            Version
+------------------ ---------
+certifi            2025.1.31
+charset-normalizer 3.4.1
+idna               3.10
+pip                25.0
+requests           2.32.3
+urllib3            2.3.0
+
+$ python -m pip uninstall requests
+```
+
+(This is an illustrative session; names and versions will differ on your machine.) Notice that installing `requests` also installed four other packages: its **dependencies**, packages it needs to work. Uninstalling `requests` does *not* remove them automatically.
+
+The commands you need to know:
+
+| Command | What it does |
+| --- | --- |
+| `python -m pip install requests` | Install the newest version |
+| `python -m pip install requests==2.32.3` | Install exactly that version |
+| `python -m pip install --upgrade requests` | Upgrade to the newest version |
+| `python -m pip list` | List installed packages with versions |
+| `python -m pip show requests` | Details about one package |
+| `python -m pip uninstall requests` | Remove it (asks to confirm; `-y` skips that) |
+| `python -m pip freeze` | List installed packages in `name==version` format |
+
+Plain `pip install requests` does the same thing as the `python -m pip` form when `pip` belongs to your Python, and the exam accepts both.
+
+**Virtual environments.** By default pip installs into the Python you use for everything, so two projects needing different versions of one package would fight. A **virtual environment** (`python -m venv .venv`) is a private copy of the Python setup for one project: packages installed while it is active stay in that project. Using one per project is the normal habit, and it is what makes the next part work well.
+
+### `requirements.txt`: recording dependencies
+
+`requirements.txt` is a plain text file with **one requirement per line**: the package name, optionally followed by a **version specifier**. Lines starting with `#` are comments and blank lines are ignored:
+
+```text
+# web client
+requests==2.32.3
+flask>=3.0
+pytest~=8.3
+```
+
+| Specifier | Meaning |
+| --- | --- |
+| `requests==2.32.3` | Exactly this version (a **pin**) |
+| `flask>=3.0` | This version or newer |
+| `flask>=3.0,<4` | Newer than 3.0 but below 4 |
+| `pytest~=8.3` | "Compatible release": 8.3 or newer, but still 8.x |
+| `requests` | Any version |
+
+A pip requirement is just text, so we can parse a file like this with ordinary Python. This snippet reads a requirements file and separates names from version rules:
+
+<Project>
+
+```file:requirements.txt
+# invoices app
+requests==2.32.3
+flask>=3.0
+
+pytest~=8.3
+rich
+```
+
+```python
+import re
+
+pins = {}
+with open("requirements.txt") as f:
+    for line in f:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, op, version = re.match(r"([\w.-]+)\s*(==|>=|~=|<)?\s*(.*)", line).groups()
+        print(f"{name:9} {op or '(any)':6} {version}")
+        if op == "==":
+            pins[name] = version
+
+print(pins)
+```
+
+```output
+requests  ==     2.32.3
+flask     >=     3.0
+pytest    ~=     8.3
+rich      (any)  
+{'requests': '2.32.3'}
+```
+
+</Project>
+
+You can write the file by hand, or let pip produce it from what is installed in your current environment:
+
+```text
+$ python -m pip freeze > requirements.txt
+```
+
+`freeze` writes every installed package, including dependencies of dependencies, with exact `==` pins. A hand-written file usually lists only the packages your project imports directly.
+
+### Installing from a requirements file
+
+On a new computer (or a teammate's, or a server), create a virtual environment and install everything in one step with `-r` ("read requirements from this file"):
+
+```text
+$ python -m venv .venv
+$ source .venv/bin/activate          # Windows: .venv\Scripts\activate
+(.venv) $ python -m pip install -r requirements.txt
+(.venv) $ python -m pip list
+```
+
+This supports **reproducible environments**: the same file gives the same package versions everywhere, so "it works on my machine" becomes "it works on every machine that uses this file". Exact pins (`==`) give the strongest guarantee. A rule like `>=3.0` allows a newer, possibly incompatible version to be installed next year. The file should be **committed with your code**, while the virtual environment folder itself is not (anyone can rebuild it from the file).
+
+## Predict the output
+
+<Predict>
+
+```python
+import sys
+
+print("math" in sys.stdlib_module_names, "numpy" in sys.stdlib_module_names)
+```
+
+```output
+True False
+```
+
+</Predict>
+
+<Predict>
+
+```file:requirements.txt
+requests==2.32.3
+flask>=3.0
+rich
+```
+
+```python
+with open("requirements.txt") as f:
+    lines = f.read().splitlines()
+
+pinned = [line for line in lines if "==" in line]
+print(len(lines), pinned)
+```
+
+```output
+3 ['requests==2.32.3']
+```
+
+</Predict>
+
+<Predict>
+
+```python
+try:
+    import colourful_pets
+except ImportError as err:
+    print(type(err).__name__, "-", err)
+```
+
+```output
+ModuleNotFoundError - No module named 'colourful_pets'
+```
+
+</Predict>
+
+## Common mistakes
+
+**Running pip commands inside Python.** `pip install requests` is a terminal command, not Python code. Typed at the `>>>` prompt or in a program it is a syntax error:
+
+```python
+pip install requests
+```
+
+```error
+SyntaxError: invalid syntax
+```
+
+**Importing before installing.** The error looks like a typo error, but the name is right: the package is just missing in *this* Python.
+
+```python
+import requests_but_not_installed
+```
+
+```error
+ModuleNotFoundError: No module named 'requests_but_not_installed'
+```
+
+**Using the wrong pip.** `pip install` put the package into one Python, but your program runs with another. Write `python -m pip install ...` with the same `python` you use to run the code.
+
+**Mixing up the package name and the import name.** They are usually the same, but not always: the package installed with `pip install beautifulsoup4` is imported as `bs4`, and `pip install pillow` is imported as `PIL`.
+
+**Confusing `requirements.txt` with code.** It is not a Python file and can't be imported. It is read only by `pip install -r`.
+
+**Leaving out versions.** A file that only lists names installs the *newest* versions today, which can differ from what you tested with.
+
+## Exam traps
+
+- **PyPI is where pip downloads from;** pip is the tool, PyPI the index. They are not the same thing.
+- **Standard library vs. external.** `json` and `random` need no installation; `requests` and `numpy` do. A distractor may say a standard module must be installed first.
+- **`python -m pip` vs. `pip`.** Both install packages; `python -m pip` guarantees the `pip` of that interpreter.
+- **`==` pins an exact version, `>=` gives a minimum, `~=` a compatible release.**
+- **`pip install -r requirements.txt` installs every listed package.** `pip freeze` writes the file, and does not read it.
+- **`pip uninstall` removes only the named package,** not the dependencies that came with it.
+- **A virtual environment** isolates one project's packages from other projects.
+
+## Try it
+
+You can't run `pip` in the browser, but you can practise the part that matters. Open the [Playground](/playground) and write a program that creates a `requirements.txt` with `open(..., "w")` containing five requirements (some pinned with `==`, one with `>=`, one without a version, plus one comment line). Then read the file back, skip comments and blank lines, and print each package name and its version rule. Finish by checking each name against `sys.stdlib_module_names` and printing a warning for any that is not an external package. On your own computer, repeat the same cycle for real: create a virtual environment, `python -m pip install` a package, `python -m pip freeze > requirements.txt`, delete the environment and rebuild it with `python -m pip install -r requirements.txt`.
+
+When you're ready, [practise this objective](/practice?objective=1.3.1).

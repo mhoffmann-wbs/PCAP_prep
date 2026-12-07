@@ -1,0 +1,326 @@
+export const meta = {
+  objectiveId: '6.1.1',
+  updated: '2026-12-07',
+  tldr: 'A unit test runs one small piece of code (a unit) with chosen input and checks that the actual result equals the expected result. Use `assert` for the check, cover typical, boundary and invalid inputs, keep each test focused and independent, and rerun all tests after every change to catch regressions.',
+  subpointsCovered: ['6.1.1.1', '6.1.1.2', '6.1.1.3', '6.1.1.4', '6.1.1.5'],
+  links: [
+    { title: 'The assert statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement' },
+    { title: 'unittest: unit testing framework', url: 'https://docs.python.org/3/library/unittest.html' },
+    { title: 'Python Tutorial: Testing', url: 'https://docs.python.org/3/tutorial/stdlib.html#quality-control' },
+  ],
+}
+
+## Big idea
+
+How do you know a function works? You can run it once and look at the result, but that is slow, forgetful and has to be repeated after every change. **Unit testing** automates this: you write small programs that call your code and check the answers for you.
+
+Key terms, in plain words:
+
+- A **unit** is the smallest piece of code worth testing alone, usually one function or one method of a class.
+- A **unit test** is code that runs one unit with some input and checks the outcome.
+- A **test case** is one concrete scenario: one input and the **expected result**. The **actual result** is what the code really returns. The test passes when they match.
+- A **test suite** is a collection of test cases you run together.
+
+The check itself is usually Python's `assert` statement: `assert condition` does nothing when the condition is true, and raises `AssertionError` when it is false. A failing assert is the test failing. Real projects use frameworks such as `unittest` (in the standard library) or `pytest` to find and run tests and report results, but they are built on the same idea, and the syllabus focuses on the idea and on `assert`.
+
+## Walkthrough
+
+### One unit, one test case
+
+Here is a unit, a function that converts a score to a grade, and a test case with its expected result:
+
+```python
+def grade(points):
+    if points >= 90:
+        return "A"
+    if points >= 75:
+        return "B"
+    return "C"
+
+assert grade(95) == "A"
+print("test passed")
+```
+
+```output
+test passed
+```
+
+The assert compares the actual result (`grade(95)`) with the expected result (`"A"`). Nothing printed besides our own message, because a passing assert is silent. When the expectation is wrong, Python stops and reports it:
+
+```python
+def grade(points):
+    if points >= 90:
+        return "A"
+    if points >= 75:
+        return "B"
+    return "C"
+
+assert grade(80) == "A"
+```
+
+```error
+AssertionError
+```
+
+You can add a message after a comma, shown when the assert fails. It makes the failure readable without opening the code:
+
+```python
+def grade(points):
+    return "A" if points >= 90 else "C"
+
+assert grade(80) == "B", "grade(80) should be B"
+```
+
+```error
+AssertionError: grade(80) should be B
+```
+
+### Designing test cases: typical, boundary, invalid
+
+Good test cases are **repeatable** (same input, same answer every time, so avoid randomness and the current time) and chosen on purpose. Three groups are worth covering:
+
+- **Typical** input: ordinary values, such as 95 or 80.
+- **Boundary** input: values at the edge where behaviour changes, such as 90 and 89, 75 and 74, or 0 and 100. Bugs hide here (`>` instead of `>=`).
+- **Invalid** input: values the function should reject, such as a negative score. The expected result is then an exception.
+
+```python
+def grade(points):
+    if not 0 <= points <= 100:
+        raise ValueError("points must be between 0 and 100")
+    if points >= 90:
+        return "A"
+    if points >= 75:
+        return "B"
+    return "C"
+
+# typical
+assert grade(95) == "A"
+assert grade(80) == "B"
+# boundaries
+assert grade(90) == "A"
+assert grade(89) == "B"
+assert grade(0) == "C"
+assert grade(100) == "A"
+
+# invalid: we expect an exception
+try:
+    grade(-5)
+except ValueError:
+    pass
+else:
+    raise AssertionError("grade(-5) should raise ValueError")
+
+print("all grade tests passed")
+```
+
+```output
+all grade tests passed
+```
+
+The `try`/`except`/`else` pattern is how you test "this input must raise": the `else` branch only runs when no exception happened, which is the failure.
+
+### `assert` also checks internal assumptions
+
+Outside of tests, `assert` documents and checks an **invariant**: something that must always be true at that point if the program is correct.
+
+```python
+def average(values):
+    assert len(values) > 0, "average() needs at least one value"
+    return sum(values) / len(values)
+
+print(average([2, 4, 6]))
+```
+
+```output
+4.0
+```
+
+An assert signals a bug in the program, not a mistake by the user. For input you expect to be wrong sometimes, raise a proper exception (`ValueError`) instead. Python can also run with asserts switched off (`python -O`), so never put essential work inside an assert, such as `assert save(data)`.
+
+### Isolation: one behaviour per test
+
+Wrap each test case in its own small function with a descriptive name. Each test should focus on **one behaviour** and must not depend on another test's leftovers (**test isolation**): it creates what it needs, and the order tests run in must not matter. Then a failure points to exactly one thing.
+
+A tiny runner can call the tests and report passes and failures; frameworks do exactly this for you:
+
+```python
+def add_item(cart, item):
+    cart.append(item)
+    return cart
+
+def test_add_to_empty_cart():
+    assert add_item([], "tea") == ["tea"]
+
+def test_add_to_existing_cart():
+    assert add_item(["tea"], "jam") == ["tea", "jam"]
+
+def test_wrong_expectation():
+    assert add_item([], "tea") == []
+
+def run(tests):
+    passed = 0
+    for test in tests:
+        try:
+            test()
+        except AssertionError:
+            print("FAIL", test.__name__)
+        else:
+            print("PASS", test.__name__)
+            passed += 1
+    print(f"{passed}/{len(tests)} passed")
+
+run([test_add_to_empty_cart, test_add_to_existing_cart, test_wrong_expectation])
+```
+
+```output
+PASS test_add_to_empty_cart
+PASS test_add_to_existing_cart
+FAIL test_wrong_expectation
+2/3 passed
+```
+
+Notice that each test builds its own list (`[]`, `["tea"]`). If the tests shared one global cart, the second test would depend on the first, and swapping their order would change the results. That is what a lack of isolation looks like.
+
+### Passed, failed, and regressions
+
+A run's result is a list of passes and fails. Read it like this: a **failed** test means the actual result differed from the expected one (look at both), or the test itself is wrong. A **passed** test only proves that case works, not that the whole unit is bug-free.
+
+When you change code, **rerun the tests**, not just the one you were working on. A **regression** is something that used to work and broke because of an unrelated change. A suite you rerun every time catches it immediately:
+
+```python
+def total(prices, discount=0):
+    # changed: now supports a discount
+    return sum(prices) - discount
+
+def test_total_simple():
+    assert total([2, 3]) == 5
+
+def test_total_discount():
+    assert total([10, 10], 5) == 15
+
+def test_total_empty():
+    assert total([]) == 0
+
+for t in (test_total_simple, test_total_discount, test_total_empty):
+    t()
+print("no regression")
+```
+
+```output
+no regression
+```
+
+If a later edit broke `test_total_simple`, you would see it fail right after the edit, while the change is still fresh in your mind. Typical workflow: write the test, watch it fail, fix the code, watch it pass, rerun everything.
+
+Frameworks save you the runner. For reference only, a `unittest` test looks like this (not run here):
+
+```text
+import unittest
+
+class TotalTests(unittest.TestCase):
+    def test_total_simple(self):
+        self.assertEqual(total([2, 3]), 5)
+
+unittest.main()
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+def double(n):
+    return n * 2
+
+assert double(4) == 8
+assert double(0) == 0
+print("ok")
+```
+
+```output
+ok
+```
+
+</Predict>
+
+<Predict>
+
+```python
+def is_even(n):
+    return n % 2 == 0
+
+results = []
+for n in (2, 3, 0, -4):
+    results.append(is_even(n))
+print(results)
+assert results == [True, False, True, True]
+print("done")
+```
+
+```output
+[True, False, True, True]
+done
+```
+
+</Predict>
+
+<Predict>
+
+```python
+def first(items):
+    return items[0]
+
+try:
+    assert first([7, 8]) == 8
+except AssertionError:
+    print("fail")
+else:
+    print("pass")
+print("after")
+```
+
+```output
+fail
+after
+```
+
+</Predict>
+
+## Common mistakes
+
+**Testing only the happy path.** If every test uses a typical value, an off-by-one error at a boundary goes unnoticed.
+
+**Parentheses around the assert.** `assert (cond, "message")` asserts a non-empty tuple, which is always true, so the test can never fail. Python warns about it. Write `assert cond, "message"`.
+
+**Using a float equality that rounds.** `assert 0.1 + 0.2 == 0.3` fails because of floating-point rounding. Compare with a tolerance, such as `abs(a - b) < 1e-9`.
+
+```python
+assert 0.1 + 0.2 == 0.3
+```
+
+```error
+AssertionError
+```
+
+**Tests that depend on each other or on randomness.** A test that only passes after another test ran, or uses `random` without a fixed seed, is not repeatable.
+
+**One giant test with many asserts.** The first failing assert stops the function, so you never learn about the others, and the name tells you nothing about what broke.
+
+**Changing the test to make it pass.** If a test fails, first decide whether the code or the expectation is wrong.
+
+## Exam traps
+
+- **A passing assert prints nothing;** a failing one raises `AssertionError` (with the message after the comma, if there is one).
+- **Expected vs. actual.** The expected value is what the specification says, the actual value is what the code returned. Questions swap them or ask which side to write first (convention: actual on the left).
+- **Boundary values.** The best test values for `x >= 18` are 17 and 18, not 5 and 40.
+- **Invalid input tests expect an exception**, not a return value.
+- **Isolation.** If a test passes alone but fails after another test, the tests share state.
+- **One test, one behaviour.** A test checking two unrelated rules is badly focused.
+- **Regression** means an old feature broke after a change; the cure is rerunning the whole suite.
+- **`assert` is for bugs, exceptions for bad user input,** and asserts can be disabled with `-O`.
+
+## Try it
+
+Open the [Playground](/playground). Write a function `is_leap_year(year)`, then write at least six test functions for it: typical years (2024, 2023), boundaries (1900 and 2000 are the tricky ones), and an invalid year (0 or negative) if you make it raise `ValueError`. Add a `run()` helper like the one above that prints PASS or FAIL for each. Then break the function on purpose and see which tests catch it.
+
+When you're ready, [practise this objective](/practice?objective=6.1.1).

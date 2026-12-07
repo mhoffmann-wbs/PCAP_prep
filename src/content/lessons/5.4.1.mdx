@@ -1,0 +1,317 @@
+export const meta = {
+  objectiveId: '5.4.1',
+  updated: '2026-12-07',
+  tldr: 'A stream is a flow of data; `open()` gives you a file handle for it. `sys.stdin`, `sys.stdout` and `sys.stderr` are the three standard streams. The mode string says what you may do (`r`, `w`, `a`, `x`, `+`) and how data is treated (`t` text, `b` binary).',
+  subpointsCovered: ['5.4.1.1', '5.4.1.2', '5.4.1.3', '5.4.1.4', '5.4.1.5'],
+  links: [
+    { title: 'Built-in function open() and its modes', url: 'https://docs.python.org/3/library/functions.html#open' },
+    { title: 'Input and Output (tutorial)', url: 'https://docs.python.org/3/tutorial/inputoutput.html' },
+    { title: 'sys.stdin, sys.stdout, sys.stderr', url: 'https://docs.python.org/3/library/sys.html#sys.stdin' },
+  ],
+}
+
+## Big idea
+
+Programs constantly move data in and out: reading what a user types, printing a result, saving a diary entry to disk. Python describes all of this with a few shared words.
+
+- **Input** is data coming *into* your program. **Output** is data going *out* of it.
+- A **stream** is a flow of data that you read from or write to piece by piece, without having to hold everything in memory. A keyboard, the screen and a file on disk can all be treated as streams.
+- A **file handle** (also called a file object) is the Python object that represents an open stream. `open()` returns one, and you call methods such as `read()` and `write()` on it. Closing it hands the file back to the operating system.
+
+Python starts every program with three streams already open, in the `sys` module:
+
+- `sys.stdin`: standard input, normally the keyboard. `input()` reads from it.
+- `sys.stdout`: standard output, normally the screen. `print()` writes to it.
+- `sys.stderr`: standard error, a second output stream meant for error messages, so they can be kept apart from normal results. Tracebacks go here.
+
+When you open a file you also choose a **mode**. The mode decides two things: what you are allowed to do (read, write, append) and whether the data is **text** (`str`) or **binary** (`bytes`). You already know `"r"` and `"w"` from PCEP ([PCEP refresher on text files](https://mhoffmann-wbs.github.io/PCEP_prep/learn/5.1.1)); here you meet the full set.
+
+## Walkthrough
+
+### The three standard streams
+
+`print()` is just a friendly wrapper around `sys.stdout.write()`. The stream objects are real file handles:
+
+```python
+import sys
+
+sys.stdout.write("Hello from stdout\n")
+print("Hello from print", file=sys.stdout)
+print(sys.stdout.writable(), sys.stdout.readable())
+print(sys.stdin.readable(), sys.stdin.writable())
+```
+
+```output
+Hello from stdout
+Hello from print
+True False
+True False
+```
+
+`write()` does not add a newline, `print()` does. Normal output and error output are separate streams, so a shell or a log system can redirect them to different places. Here `print` is told to use `sys.stderr`:
+
+```python
+import sys
+
+print("Result: 42")
+print("Warning: input was rounded", file=sys.stderr)
+print(sys.stderr.name)
+```
+
+```output
+Result: 42
+<stderr>
+```
+
+The warning does not appear in the output above because it went to `sys.stderr`, not `sys.stdout`. In a terminal you would see both, but a program started with `python app.py > out.txt` writes only the first line to `out.txt`.
+
+`input()` reads one line from `sys.stdin`. You can also read the stream directly, and there you have to deal with the trailing newline yourself:
+
+```python
+import sys
+
+line = sys.stdin.readline()
+print(repr(line))
+```
+
+```input
+blue
+```
+
+```output
+'blue\n'
+```
+
+### File handles
+
+`open(name, mode)` returns a file handle. The handle remembers its name and mode, and whether it is closed:
+
+```python
+with open("recipe.txt", "w") as f:
+    f.write("2 eggs\n200 g flour\n")
+
+f = open("recipe.txt", "r")
+print(f.name, f.mode, f.closed)
+print(f.read())
+f.close()
+print(f.closed)
+```
+
+```output
+recipe.txt r False
+2 eggs
+200 g flour
+
+True
+```
+
+The blank line in the output is there because the file ends with a newline and `print()` adds another one. Forgetting `close()` is risky, which is why lesson [5.4.2](/learn/5.4.2) teaches `with`.
+
+### Text mode and binary mode
+
+- **Text mode** (`t`, the default) works with `str`. Python decodes bytes into characters when reading and encodes them when writing, and it translates line endings to `"\n"`.
+- **Binary mode** (`b`) works with `bytes`, with no decoding and no translation. Use it for anything that is not plain text: images, audio, zip archives, or any file you want to copy exactly.
+
+```python
+with open("note.txt", "w") as f:
+    f.write("café")
+
+with open("note.txt", "r") as f:
+    text = f.read()
+with open("note.txt", "rb") as f:
+    raw = f.read()
+
+print(type(text), len(text), text)
+print(type(raw), len(raw), raw)
+```
+
+```output
+<class 'str'> 4 café
+<class 'bytes'> 5 b'caf\xc3\xa9'
+```
+
+The same file gave four characters in text mode and five bytes in binary mode, because `é` takes two bytes in UTF-8 (lesson [3.1.1](/learn/3.1.1)).
+
+### The mode letters
+
+A mode string combines letters. One of `r`, `w`, `a`, `x` says what you want to do; `b` or `t` says how to treat the data; `+` adds the other direction.
+
+| Letter | Meaning | File must exist? | Existing content |
+| --- | --- | --- | --- |
+| `r` | read (default) | yes, else `FileNotFoundError` | untouched |
+| `w` | write | no, created if missing | erased (truncated) |
+| `a` | append: write at the end | no, created if missing | kept |
+| `x` | exclusive creation, write | must **not** exist, else `FileExistsError` | n/a |
+| `t` | text (default) | | |
+| `b` | binary | | |
+| `+` | update: also allow the other direction | | depends on the first letter |
+
+So `"rb"` reads bytes, `"wb"` writes bytes, `"r+"` reads and writes an existing file without erasing it, and `"w+"` reads and writes but erases first. `"rt"` and `"r"` mean the same.
+
+```python
+with open("log.txt", "w") as f:
+    f.write("first\n")
+
+with open("log.txt", "a") as f:
+    f.write("second\n")
+
+with open("log.txt") as f:
+    print(f.read(), end="")
+
+try:
+    open("log.txt", "x")
+except FileExistsError:
+    print("x refuses to overwrite")
+```
+
+```output
+first
+second
+x refuses to overwrite
+```
+
+The next example shows that a handle opened for one direction refuses the other:
+
+```python
+with open("data.txt", "w") as f:
+    f.write("12345")
+    try:
+        f.read()
+    except OSError as e:
+        print(type(e).__name__, e)
+
+with open("data.txt", "r+") as f:
+    f.write("AB")
+    f.seek(0)
+    print(f.read())
+```
+
+```output
+UnsupportedOperation not readable
+AB345
+```
+
+The `"w"` handle refuses `read()`. The `"r+"` handle can do both: it did not erase the file, it overwrote the first two characters in place, and after `seek(0)` (jump back to the start) `read()` shows the result.
+
+### Choosing a mode
+
+Ask three questions: *Must the old content survive?* *Should it fail if the file already exists?* *Is it text or bytes?*
+
+| Task | Mode |
+| --- | --- |
+| Read a config file | `"r"` |
+| Save a report, replacing yesterday's | `"w"` |
+| Add a line to a growing log | `"a"` |
+| Create a new file, never overwrite by accident | `"x"` |
+| Copy a photo | `"rb"` and `"wb"` |
+| Change a few characters of an existing file in place | `"r+"` |
+
+## Predict the output
+
+<Predict>
+
+```python
+import sys
+
+print("a", file=sys.stderr)
+print("b")
+sys.stdout.write("c")
+print("d")
+```
+
+```output
+b
+cd
+```
+
+</Predict>
+
+<Predict>
+
+```python
+with open("count.txt", "w") as f:
+    f.write("one\ntwo\n")
+
+with open("count.txt", "a") as f:
+    f.write("three\n")
+
+with open("count.txt") as f:
+    print(len(f.readlines()))
+```
+
+```output
+3
+```
+
+</Predict>
+
+<Predict>
+
+```python
+with open("bin.dat", "wb") as f:
+    f.write(b"\x00\x01\xff")
+
+with open("bin.dat", "rb") as f:
+    data = f.read()
+print(data, len(data), data[2])
+```
+
+```output
+b'\x00\x01\xff' 3 255
+```
+
+</Predict>
+
+## Common mistakes
+
+**Opening a file with `"w"` to add to it.** `"w"` erases the old content the moment the file is opened, even if you never write anything. Use `"a"` to add.
+
+**Writing `str` to a binary file (or `bytes` to a text file).** The modes decide the type:
+
+```python
+with open("photo.bin", "wb") as f:
+    f.write("hello")
+```
+
+```error
+TypeError: a bytes-like object is required, not 'str'
+```
+
+```python
+with open("text.txt", "w") as f:
+    f.write(b"hello")
+```
+
+```error
+TypeError: write() argument must be str, not bytes
+```
+
+**Reading from a file opened for writing.** Mode `"w"` is write-only, as the `UnsupportedOperation` above showed. Add `+` if you need both.
+
+**Expecting `x` to work on an existing file.** `"x"` exists precisely to fail with `FileExistsError` instead of overwriting.
+
+**Thinking `print()` always goes to the screen.** It goes to `sys.stdout`, which can be redirected. Errors written to `sys.stderr` stay out of a redirected file.
+
+## Exam traps
+
+- **Default mode.** `open("f.txt")` is `"rt"`: read, text.
+- **`w` destroys, `a` keeps.** Questions open a file with `"w"` after it has content and ask what is left.
+- **`r+` vs. `w+`.** Both read and write, but `w+` truncates first and `r+` needs the file to exist.
+- **`x` only creates.** It raises `FileExistsError` if the file exists, and, unlike `r`, it is for writing.
+- **`b` changes the type.** Binary mode reads and writes `bytes`; text mode reads and writes `str`. Mixing them raises `TypeError`.
+- **`sys.stderr` is not `sys.stdout`.** Text printed to `sys.stderr` does not count as the program's normal output.
+- **Terminology.** "File handle" and "file object" mean the same thing; a stream is the data flow, the handle is the object.
+
+## Try it
+
+Open the [Playground](/playground) and write a short program that:
+
+1. creates `diary.txt` with `"w"` and writes one line,
+2. adds a second line with `"a"`,
+3. reads the file back in text mode and in `"rb"` mode, and prints `len()` of each result,
+4. tries `open("diary.txt", "x")` inside `try`/`except FileExistsError`,
+5. prints a message to `sys.stderr` and one to `sys.stdout`.
+
+Check that the byte length is greater than or equal to the character length, and explain why.
+
+When you're ready, [practise this objective](/practice?objective=5.4.1).

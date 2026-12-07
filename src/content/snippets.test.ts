@@ -33,7 +33,7 @@ describe('extractSnippets', () => {
       fence('python', 'print(1)'),
     ].join('\n')
     expect(extractSnippets(src)).toEqual([
-      { line: 10, code: 'from shop.cart import TAX\nprint(TAX)', output: '2', files: { 'shop/__init__.py': '', 'shop/cart.py': 'TAX = 2' }, wrapper: 'Project' },
+      { line: 10, code: 'from shop.cart import TAX\nprint(TAX)', output: '2', files: { 'shop/__init__.py': '', 'shop/cart.py': 'TAX = 2\n' }, wrapper: 'Project' },
       { line: 24, code: 'print(1)' },
     ])
   })

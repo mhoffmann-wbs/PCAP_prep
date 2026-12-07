@@ -1,0 +1,194 @@
+export const meta = {
+  objectiveId: 'x.3',
+  updated: '2026-12-07',
+  tldr: 'The `platform` module describes the machine and the interpreter: `platform()`, `system()`, `version()`, `machine()` and `processor()` for the host, `python_implementation()` and `python_version_tuple()` for Python. Every one returns a string, except the tuple, which holds three strings.',
+  subpointsCovered: ['x.3.1', 'x.3.2', 'x.3.3'],
+  links: [
+    { title: 'platform: Access to underlying platform identifying data', url: 'https://docs.python.org/3/library/platform.html' },
+  ],
+}
+
+## Big idea
+
+Sometimes a program needs to know where it is running: which operating system, which processor family, which Python. The `platform` module answers those questions without you having to inspect anything yourself. You import it and call its functions; they return **strings**, so you can print them, compare them or use them in a log message.
+
+This topic is on PCAP-31-03 (it is not on PCAP-31-04). The exam asks what each function is *for* and what *type* it returns. It cannot ask for concrete values, because those depend on the computer the code runs on.
+
+## Walkthrough
+
+### The host: `platform()`, `system()`, `version()`, `machine()`, `processor()`
+
+| Function | Describes | Example values |
+| --- | --- | --- |
+| `platform.platform()` | one descriptive line about the whole system | `'Linux-6.5.0-x86_64-with-glibc2.39'` |
+| `platform.system()` | the operating system name | `'Linux'`, `'Windows'`, `'Darwin'` (macOS) |
+| `platform.version()` | the version of the operating system | a long version string |
+| `platform.machine()` | the hardware architecture | `'x86_64'`, `'AMD64'`, `'arm64'` |
+| `platform.processor()` | the processor name (may be an empty string) | `'x86_64'`, `'arm'` or `''` |
+
+`platform.platform()` also accepts the arguments `aliased` and `terse` to shorten the text, but you only need to recognise the plain call.
+
+On a typical laptop the results might look like this. This is an **example**, your computer will print other values:
+
+```text
+>>> import platform
+>>> platform.system()
+'Darwin'
+>>> platform.machine()
+'arm64'
+>>> platform.processor()
+'arm'
+>>> platform.platform()
+'macOS-15.1-arm64-arm-64bit'
+```
+
+The values differ per computer (and `processor()` can be empty on some systems), so lesson code can't print them. What does not change is the **type**:
+
+```python
+import platform
+
+print(type(platform.platform()))
+print(type(platform.system()), type(platform.version()))
+print(type(platform.machine()), type(platform.processor()))
+print(isinstance(platform.system(), str))
+```
+
+```output
+<class 'str'>
+<class 'str'> <class 'str'>
+<class 'str'> <class 'str'>
+True
+```
+
+### The interpreter: `python_implementation()` and `python_version_tuple()`
+
+`python_implementation()` names the Python you run: usually `'CPython'` (the standard one written in C), but also for example `'PyPy'`, `'Jython'` or `'IronPython'`.
+
+`python_version_tuple()` returns the version as a tuple of **three strings**: major, minor, patch. Because they are strings, convert them with `int()` before comparing numbers.
+
+```text
+>>> platform.python_version_tuple()
+('3', '12', '4')
+```
+
+That is an example: the digits depend on your installation. What is fixed is the shape:
+
+```python
+import platform
+
+version = platform.python_version_tuple()
+print(type(version), len(version))
+print(type(version[0]))
+print(version[0] == "3", int(version[1]) >= 8)
+print(platform.python_implementation() in ("CPython", "PyPy", "Jython", "IronPython"))
+```
+
+```output
+<class 'tuple'> 3
+<class 'str'>
+True True
+True
+```
+
+A typical use is a version check that works for any two-digit minor version:
+
+```python
+import platform
+
+major, minor, patch = platform.python_version_tuple()
+if (int(major), int(minor)) >= (3, 8):
+    print("modern enough")
+```
+
+```output
+modern enough
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+import platform
+
+print(type(platform.python_version_tuple()[1]))
+```
+
+```output
+<class 'str'>
+```
+
+</Predict>
+
+<Predict>
+
+```python
+import platform
+
+print(len(platform.python_version_tuple()))
+```
+
+```output
+3
+```
+
+</Predict>
+
+<Predict>
+
+```python
+import platform
+
+name = platform.system()
+print(isinstance(name, str), len(name) > 0)
+```
+
+```output
+True True
+```
+
+</Predict>
+
+## Common mistakes
+
+**Comparing the tuple elements as numbers.** The elements are strings, so a comparison with an integer fails:
+
+```python
+import platform
+
+print(platform.python_version_tuple()[0] >= 3)
+```
+
+```error
+TypeError: '>=' not supported between instances of 'str' and 'int'
+```
+
+**Comparing minor versions as text.** `"9" > "10"` is `True` as strings (character by character), but 9 is smaller than 10. Convert to `int` first.
+
+**Forgetting the call parentheses.** `platform.system` without `()` is the function object, not the name of the system.
+
+```python
+import platform
+
+print(type(platform.system))
+```
+
+```output
+<class 'function'>
+```
+
+**Mixing up `system()` and `machine()`.** `system()` is the operating system (`'Windows'`), `machine()` is the hardware (`'AMD64'`).
+
+## Exam traps
+
+- **Return types.** All of these functions return `str`; `python_version_tuple()` returns a `tuple` of three `str` values, not integers.
+- **`system()` vs. `platform()` vs. `machine()`.** OS name, one-line summary, hardware type.
+- **`processor()` may return an empty string**, so don't expect a name.
+- **Implementation vs. version.** `python_implementation()` is `'CPython'`, not `'3.12'`.
+- **Concrete values.** An answer that claims one specific output for these functions is never "the" answer; the output depends on the machine.
+
+## Try it
+
+In the [Playground](/playground), print the result of each of the seven functions on one line each. Note that the Playground runs Python inside your browser, so the values describe that environment, not necessarily your computer. Then print `type()` of each result and convert the version tuple into three integers with a list comprehension.
+
+When you're ready, [practise this objective](/practice?objective=x.3).

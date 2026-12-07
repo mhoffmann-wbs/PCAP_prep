@@ -1,0 +1,283 @@
+export const meta = {
+  objectiveId: '4.2.2',
+  updated: '2026-12-07',
+  tldr: 'Every object keeps its attributes in a dictionary reachable as `__dict__`: an instance holds its own variables, a class holds its methods and class variables. A name that starts with two underscores and does not end with two (`__x`) is rewritten to `_ClassName__x` inside the class, which prevents accidental clashes but is not real privacy.',
+  subpointsCovered: ['4.2.2.1', '4.2.2.2', '4.2.2.3', '4.2.2.4'],
+  links: [
+    { title: 'Data model: Custom classes (__dict__)', url: 'https://docs.python.org/3/reference/datamodel.html#custom-classes' },
+    { title: 'The Python Tutorial: Private Variables', url: 'https://docs.python.org/3/tutorial/classes.html#private-variables' },
+    { title: 'Built-in functions: vars()', url: 'https://docs.python.org/3/library/functions.html#vars' },
+  ],
+}
+
+## Big idea
+
+A **namespace** is a mapping from names to objects. You already know the global and local namespaces of functions. Classes and instances have namespaces too, and Python stores each one as an ordinary dictionary in the attribute `__dict__`:
+
+- an **instance's** `__dict__` holds that object's own (instance) variables;
+- a **class's** `__dict__` holds the class variables and the methods defined in it.
+
+Because they are dictionaries, you can look inside them, which is a great debugging tool and a favorite exam topic.
+
+The second half of the objective is **name mangling**. Python has no `private` keyword. Instead, an attribute name that begins with **two underscores** and does not end with two underscores (like `__balance`) is automatically renamed inside the class body to `_ClassName__balance`. The purpose is to avoid **accidental naming collisions** (for instance with a subclass that picks the same name). It is not security: anyone can still use the mangled name.
+
+## Walkthrough
+
+### Inspecting an instance namespace
+
+```python
+class Pet:
+    kind = "animal"
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+rex = Pet("Rex", 4)
+print(rex.__dict__)
+rex.color = "brown"
+print(rex.__dict__)
+```
+
+```output
+{'name': 'Rex', 'age': 4}
+{'name': 'Rex', 'age': 4, 'color': 'brown'}
+```
+
+Only the instance variables are there. `kind` is not, because it lives in the class. Assigning an attribute adds a key; the dictionary keeps insertion order. Writing to the dictionary works the other way round: `rex.__dict__["age"] = 5` changes the attribute `age`.
+
+The built-in `vars(obj)` returns the same dictionary as `obj.__dict__`.
+
+### Inspecting a class namespace
+
+A class dictionary contains special entries that Python adds itself, so it is practical to filter out the names that start with two underscores:
+
+```python
+class Pet:
+    kind = "animal"
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+rex = Pet("Rex", 4)
+
+def own(cls):
+    return [k for k in vars(cls) if not k.startswith("__")]
+
+print(own(Pet))
+print(Pet.__dict__["kind"])
+print("kind" in rex.__dict__, "kind" in Pet.__dict__)
+```
+
+```output
+['kind']
+animal
+False True
+```
+
+Here `__init__` is filtered out too, because its name starts with two underscores. Without the filter you would also see `__init__`, `__module__`, `__dict__` and more.
+
+A method defined in the class sits in the class dictionary as a plain function:
+
+```python
+class Lamp:
+    def switch(self):
+        return "click"
+
+print([k for k in vars(Lamp) if k == "switch"])
+print(Lamp().__dict__)
+```
+
+```output
+['switch']
+{}
+```
+
+The instance `__dict__` is empty: methods are not copied into every object, they are found through the class.
+
+### Name mangling
+
+Inside a class body, `__name` becomes `_ClassName__name`:
+
+```python
+class Wallet:
+    def __init__(self):
+        self.__cents = 500
+        self.cash = 5
+
+w = Wallet()
+print(w.__dict__)
+```
+
+```output
+{'_Wallet__cents': 500, 'cash': 5}
+```
+
+The attribute was stored as `_Wallet__cents`. Code *outside* the class that writes `w.__cents` is not mangled, so it looks for a different name:
+
+```python
+class Wallet:
+    def __init__(self):
+        self.__cents = 500
+        self.cash = 5
+
+w = Wallet()
+print(hasattr(w, "__cents"), hasattr(w, "_Wallet__cents"))
+w.__cents = 1
+print(w.__dict__)
+```
+
+```output
+False True
+{'_Wallet__cents': 500, 'cash': 5, '__cents': 1}
+```
+
+The assignment from outside did not touch the protected value; it created a second, unrelated attribute named `__cents`.
+
+### Why mangling exists: avoiding collisions
+
+Mangling includes the class name, so two classes that both use `__count` get different attribute names. Methods are mangled too:
+
+```python
+class Base:
+    def __init__(self):
+        self.__id = "base"
+
+    def base_id(self):
+        return self.__id
+
+class Child(Base):
+    def __init__(self):
+        super().__init__()
+        self.__id = "child"
+
+c = Child()
+print(c.base_id(), c._Child__id)
+print(c.__dict__)
+```
+
+```output
+base child
+{'_Base__id': 'base', '_Child__id': 'child'}
+```
+
+Each class keeps its own `__id` without overwriting the other's. (`super().__init__()` calls the superclass's `__init__`; see [4.6.2](/learn/4.6.2).)
+
+### Not real privacy
+
+The mangled name is an ordinary attribute, so it can be read and written:
+
+```python
+class Wallet:
+    def __init__(self):
+        self.__cents = 500
+
+w = Wallet()
+w._Wallet__cents = 999
+print(w._Wallet__cents)
+```
+
+```output
+999
+```
+
+By convention a **single** leading underscore (`_cents`) means "internal, please don't use", and no renaming happens at all. A double underscore only makes accidental access harder; deliberate access is always possible. Python's approach is "we are all consenting adults".
+
+Names that **end** with two underscores as well (`__init__`, `__dict__`) are special names and are never mangled.
+
+## Predict the output
+
+<Predict>
+
+```python
+class Box:
+    def __init__(self):
+        self.size = 3
+        self.__secret = "x"
+
+print(Box().__dict__)
+```
+
+```output
+{'size': 3, '_Box__secret': 'x'}
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Meter:
+    unit = "m"
+
+    def __init__(self, value):
+        self.value = value
+
+a = Meter(5)
+b = Meter(7)
+b.unit = "km"
+print(a.__dict__, b.__dict__)
+```
+
+```output
+{'value': 5} {'value': 7, 'unit': 'km'}
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Vault:
+    def __init__(self):
+        self.__pin = 1234
+
+v = Vault()
+print(v._Vault__pin)
+print(hasattr(v, "__pin"))
+```
+
+```output
+1234
+False
+```
+
+</Predict>
+
+## Common mistakes
+
+**Using the unmangled name from outside the class.** The attribute exists, but under a different name:
+
+```python
+class Vault:
+    def __init__(self):
+        self.__pin = 1234
+
+v = Vault()
+print(v.__pin)
+```
+
+```error
+AttributeError: 'Vault' object has no attribute '__pin'
+```
+
+The full traceback may add a "Did you mean" hint pointing at the mangled name. Using it in real code defeats the purpose: the better fix is a method inside the class that returns the value.
+
+**Expecting `__dict__` of an instance to list methods or class variables.** It only holds the instance's own variables.
+
+**Believing double underscores make data private.** They only rename. Another mistake is naming something `__value__` with two trailing underscores and expecting mangling: that name is left alone.
+
+## Exam traps
+
+- **The mangled form is `_ClassName__name`**: one underscore, the class name, two underscores, the name. Distractors drop one underscore or use the instance name.
+- **Mangling uses the class where the code is written**, not the class of the object. In the `Child` example the code in `Base` stores `_Base__id` even for a `Child` object.
+- **Name mangling is not strict privacy.** "Prevents all access" is a wrong answer; "helps avoid accidental collisions" is right.
+- **Assigning to `obj.__x` from outside** does not change the mangled attribute; it adds a new key `__x` to `__dict__`.
+- **Instance `__dict__` versus class `__dict__`.** Instance: own variables. Class: methods and class variables.
+
+## Try it
+
+Open the [Playground](/playground). Create a class `Account` with a class variable `bank = "Central"` and an `__init__` that sets `self.owner` and `self.__balance`. Print `__dict__` of an instance and the filtered class dictionary (names that don't start with two underscores). Then read the balance through its mangled name, and try writing `acc.__balance = 0` from outside and print `__dict__` again to see what really happened.
+
+When you're ready, [practise this objective](/practice?objective=4.2.2).

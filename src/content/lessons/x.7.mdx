@@ -1,0 +1,220 @@
+export const meta = {
+  objectiveId: 'x.7',
+  updated: '2026-12-07',
+  tldr: 'A backslash in a string literal starts an escape sequence: `\\n` is a newline, `\\t` a tab and `\\\\` one backslash; a backslash before a quote puts that quote into the string. A `for` loop visits a string character by character, and `in` / `not in` test whether a substring occurs.',
+  subpointsCovered: ['x.7.1', 'x.7.2', 'x.7.3'],
+  links: [
+    { title: 'String and bytes literals (escape sequences)', url: 'https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals' },
+    { title: 'Membership test operations', url: 'https://docs.python.org/3/reference/expressions.html#membership-test-operations' },
+    { title: 'Text sequence type: str', url: 'https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str' },
+  ],
+}
+
+## Big idea
+
+Three small string skills show up together on PCAP-31-03:
+
+1. **Escape sequences** let a string literal contain characters you can't type directly (a line break, a tab) or that would end the literal (a quote, a backslash). The backslash `\` is the signal: it, together with the next character(s), stands for **one** character.
+2. **Iteration**: a string is a sequence, so `for ch in text` gives you its characters one by one.
+3. **Membership**: `"ab" in text` is `True` if that piece of text occurs anywhere inside `text`.
+
+This topic is on PCAP-31-03 (it is not tested separately on PCAP-31-04). Escape sequences and string basics are PCEP topics too, see the [PCEP lesson on strings](https://mhoffmann-wbs.github.io/PCEP_prep/learn/3.5.1); this lesson goes a little deeper, and sequence comparison continues in [lesson 3.2.1](/learn/3.2.1).
+
+## Walkthrough
+
+### Escape sequences
+
+| Escape | Meaning |
+| --- | --- |
+| `\n` | newline (line break) |
+| `\t` | tab |
+| `\\` | a single backslash |
+| `\'` | a single quote |
+| `\"` | a double quote |
+
+```python
+print("line1\nline2")
+print("back\\slash")
+print('it\'s', "say \"hi\"")
+```
+
+```output
+line1
+line2
+back\slash
+it's say "hi"
+```
+
+An escape sequence is **one character** in the string, though it takes two in the source code. `len()` shows that, and `repr()` shows strings the way you would write them in code, with the escapes visible:
+
+```python
+print(len("a\nb"), len("\\"), len("\\n"))
+print(repr("a\tb\n"))
+print(repr("it's"), repr('say "hi"'))
+```
+
+```output
+3 1 2
+'a\tb\n'
+"it's" 'say "hi"'
+```
+
+`"\\n"` is two characters (a backslash and an `n`), unlike `"\n"`, which is one. When the string contains a quote, you can also choose the *other* kind of quotes around it, so no escape is needed.
+
+A **raw string** (prefix `r`) keeps backslashes as they are, which is handy for Windows paths:
+
+```python
+path = r"C:\new\table"
+print(path, len(path))
+print(repr("C:\new\table"))
+```
+
+```output
+C:\new\table 12
+'C:\new\table'
+```
+
+The second line shows a trap: in the normal string, `\n` and `\t` were turned into a newline and a tab, which `repr()` displays as the escapes again, so the two lines look similar, but the string is shorter and contains different characters.
+
+### Iterating over a string
+
+A `for` loop over a string gives one character per round. You can also number them with `enumerate()` or collect them with a comprehension:
+
+```python
+for ch in "abc":
+    print(ch, end=" ")
+print()
+for i, ch in enumerate("hi"):
+    print(i, ch)
+print(list("hey"), [c.upper() for c in "hey"])
+```
+
+```output
+a b c 
+0 h
+1 i
+['h', 'e', 'y'] ['H', 'E', 'Y']
+```
+
+An escape sequence counts as one character in the iteration, too: `len("a\nb")` is 3, and the loop visits `a`, the newline, and `b`. Indexing works like with lists (`"abc"[0]` is `'a'`, `"abc"[-1]` is `'c'`), but a string is **immutable**: you can't assign to a position.
+
+### Membership with `in` and `not in`
+
+The operator tests for a **substring**, not only for single characters. It is case sensitive, and the empty string is contained in every string:
+
+```python
+print("py" in "python", "PY" in "python")
+print("pt" in "python", "" in "python")
+print("z" not in "python")
+```
+
+```output
+True False
+False True
+True
+```
+
+`"pt"` is not in `"python"`, because the letters must sit next to each other, in that order. Contrast with a **list**, where `in` compares whole elements:
+
+```python
+print("a" in "abc", "a" in ["abc"], "abc" in ["abc"])
+```
+
+```output
+True False True
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+print(len("one\ntwo"), len("one\\ntwo"))
+```
+
+```output
+7 8
+```
+
+</Predict>
+
+<Predict>
+
+```python
+count = 0
+for ch in "banana":
+    if ch in "an":
+        count += 1
+print(count)
+```
+
+```output
+5
+```
+
+</Predict>
+
+<Predict>
+
+```python
+print("ell" in "hello", "lo " in "hello", "HELLO".lower() in "hello")
+```
+
+```output
+True False True
+```
+
+</Predict>
+
+## Common mistakes
+
+**Looping over a number.** Only iterables work; convert the number to a string first:
+
+```python
+for digit in 123:
+    print(digit)
+```
+
+```error
+TypeError: 'int' object is not iterable
+```
+
+**Testing an integer with `in` on a string.** Both sides must be strings:
+
+```python
+print(3 in "abc")
+```
+
+```error
+TypeError: 'in <string>' requires string as left operand, not int
+```
+
+**Assigning to a character.**
+
+```python
+word = "cat"
+word[0] = "b"
+```
+
+```error
+TypeError: 'str' object does not support item assignment
+```
+
+**Single backslashes in Windows paths.** `"C:\temp"` contains a **tab**, not `\t` as two letters. Use `"C:\\temp"` or `r"C:\temp"`. A lone backslash at the end of a normal literal is also an error, because it escapes the closing quote.
+
+**An unescaped quote** inside a literal of the same kind ends it early: `'it's'` is a syntax error. Write `'it\'s'` or `"it's"`.
+
+## Exam traps
+
+- **Length of strings with escapes.** `len("a\nb")` is 3, `len("a\\nb")` is 4, `len(r"a\nb")` is 4.
+- **`\\` is one backslash**, so `print("\\")` shows a single `\`.
+- **Substring, not subsequence.** `"ac" in "abc"` is `False`.
+- **Case sensitivity.** `"A" in "abc"` is `False`.
+- **`in` on a list vs. on a string.** A list looks for equal elements; a string looks for a substring.
+- **Strings are immutable**, so item assignment raises `TypeError`.
+
+## Try it
+
+In the [Playground](/playground), write a program that loops over `"Tab\tNew\nLine"` and prints `repr(ch)` for each character, so you can see which characters are really in the string. Then count how many characters of `"Mississippi"` are in `"sp"`, and check that `"ssi" in "Mississippi"` is `True`.
+
+When you're ready, [practise this objective](/practice?objective=x.7).

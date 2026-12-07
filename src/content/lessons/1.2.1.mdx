@@ -1,0 +1,347 @@
+export const meta = {
+  objectiveId: '1.2.1',
+  updated: '2026-12-07',
+  tldr: 'Any `.py` file is a module: save functions, classes and constants in it and `import` it by its file name. Python runs a module once, on first import, and sets `__name__` to the module name (or to `"__main__"` when the file is run directly), which is what `if __name__ == "__main__":` tests. Compiled bytecode goes to `__pycache__`.',
+  subpointsCovered: ['1.2.1.1', '1.2.1.2', '1.2.1.3', '1.2.1.4', '1.2.1.5'],
+  links: [
+    { title: 'Modules (tutorial)', url: 'https://docs.python.org/3/tutorial/modules.html' },
+    { title: '__main__: top-level code environment', url: 'https://docs.python.org/3/library/__main__.html' },
+    { title: 'Compiled Python files', url: 'https://docs.python.org/3/tutorial/modules.html#compiled-python-files' },
+    { title: 'The import system: circular imports and partial modules', url: 'https://docs.python.org/3/reference/import.html' },
+  ],
+}
+
+## Big idea
+
+You do not need a special tool to write a module: **every `.py` file is a module**, and its **module name** is the file name without `.py`. A file `invoices.py` is the module `invoices`. Put code you want to reuse (functions, classes, constants) in it, then `import invoices` from any other file in the same folder. If you are not sure how `import` and namespaces work yet, read lesson [1.1.1](/learn/1.1.1) first.
+
+Three ideas make modules work:
+
+- **A module runs once.** The first `import` executes the file from top to bottom and stores the result in `sys.modules`. Later imports reuse it.
+- **`__name__` tells the file how it is being used.** In an imported module it is the module's name. In the file you run directly it is the string `"__main__"`.
+- **Python caches compiled code.** It stores bytecode in a `__pycache__` folder so the next import is faster.
+
+## Walkthrough
+
+### Creating and using a module
+
+Here is a module with a constant, a function and a class. A **constant** is just a variable whose name is written in capitals to say "don't change me".  In the examples, a box labelled with a file name is a separate file in the same folder, and the code below it is the program that imports it.
+
+<Project>
+
+```file:invoices.py
+TAX_RATE = 0.2
+
+def with_tax(net):
+    return round(net * (1 + TAX_RATE), 2)
+
+class Invoice:
+    def __init__(self, customer, net):
+        self.customer = customer
+        self.net = net
+
+    def total(self):
+        return with_tax(self.net)
+```
+
+```python
+import invoices
+from invoices import Invoice
+
+print(invoices.TAX_RATE)
+print(invoices.with_tax(50))
+bill = Invoice("Bike shop", 120)
+print(bill.customer, bill.total())
+```
+
+```output
+0.2
+60.0
+Bike shop 144.0
+```
+
+</Project>
+
+All the import forms from lesson 1.1.1 work with your own modules: `import invoices`, `from invoices import with_tax`, `import invoices as inv`. The module must be findable on the search path; the folder of your program is searched first (lesson [1.1.2](/learn/1.1.2)).
+
+### Code in a module runs on import, once
+
+Every statement at the top level of a module runs when it is imported, including `print()`. Importing again does not repeat it:
+
+<Project>
+
+```file:greeter.py
+print("greeter is loading")
+
+def hello(name):
+    return "Hello, " + name
+```
+
+```python
+print("start")
+import greeter
+import greeter
+print(greeter.hello("Mia"))
+```
+
+```output
+start
+greeter is loading
+Hello, Mia
+```
+
+</Project>
+
+"greeter is loading" appears once, between "start" and the greeting. This is why modules should mostly contain definitions, not actions.
+
+### `__name__` and `if __name__ == "__main__":`
+
+Every module has a variable `__name__`. Python sets it like this:
+
+- When the file is **imported**, `__name__` is the module name.
+- When the file is **run as the program** (for example `python converter.py`), `__name__` is `"__main__"`.
+
+That lets one file be both a reusable module and a runnable script. Code under `if __name__ == "__main__":` runs only in the second case:
+
+<Project>
+
+```file:converter.py
+def to_fahrenheit(celsius):
+    return celsius * 9 / 5 + 32
+
+print("name inside converter:", __name__)
+
+if __name__ == "__main__":
+    print("running directly:", to_fahrenheit(100))
+```
+
+```python
+import converter
+
+print("name here:", __name__)
+print(converter.to_fahrenheit(0))
+```
+
+```output
+name inside converter: converter
+name here: __main__
+32.0
+```
+
+</Project>
+
+Because we imported `converter`, the `if` block was skipped. If you ran `converter.py` itself, you would see `name inside converter: __main__` and the extra line. The pattern is the standard place for a quick demo, a test or the `main()` call of a script.
+
+### `__pycache__` and bytecode
+
+Python does not interpret your text directly. It first **compiles** a module into **bytecode** (a compact form the interpreter executes quickly) and saves it as a `.pyc` file in a folder called `__pycache__` next to the source. The next import loads the `.pyc` if the source file hasn't changed, which skips the compile step.
+
+Things worth knowing:
+
+- Only **imported** modules get a `.pyc`; the script you run directly is not cached.
+- The file name contains the Python version, such as `invoices.cpython-314.pyc`, so several versions can share a folder.
+- It is safe to delete `__pycache__`; Python recreates it. It is not source code and normally stays out of version control.
+- Bytecode only speeds up *loading*, not the running of your code.
+
+The exact file names depend on your Python version, so check for facts instead:
+
+<Project>
+
+```file:tiny.py
+VALUE = 1
+```
+
+```python
+import os
+import tiny
+
+print(os.path.isdir("__pycache__"))
+print(any(f.startswith("tiny.") and f.endswith(".pyc") for f in os.listdir("__pycache__")))
+```
+
+```output
+True
+True
+```
+
+</Project>
+
+### Naming conflicts and circular imports
+
+**Naming conflicts.** Your module's name must not collide with another module Python could find first. A file named `statistics.py` in your folder hides the real `statistics` module, because your folder is searched first. A module name should also be a valid identifier (letters, digits, underscore; no spaces or dashes) so that `import` can use it. A conflict can also be between a module and a variable: after `import invoices` a later `invoices = 5` silently replaces the module.
+
+<Project>
+
+```file:statistics.py
+LABEL = "my file, not the standard library"
+```
+
+```python
+import statistics
+
+print(statistics.LABEL)
+print(hasattr(statistics, "mean"))
+```
+
+```output
+my file, not the standard library
+False
+```
+
+</Project>
+
+**Circular imports.** A circular import happens when module `a` imports `b` and `b` imports `a` (directly or through other modules). Python then meets a module that is **partially initialised**: it is in `sys.modules`, but its code has only run up to the line that started the import. If `b` asks for a *name* that `a` has not defined yet, the import fails:
+
+<Project>
+
+```file:kennel.py
+import vet
+
+def count_dogs():
+    return 3
+```
+
+```file:vet.py
+from kennel import count_dogs
+
+def check_all():
+    return count_dogs()
+```
+
+```python
+try:
+    import kennel
+except ImportError as err:
+    print(type(err).__name__)
+    print("partially initialized module 'kennel'" in str(err))
+```
+
+```output
+ImportError
+True
+```
+
+</Project>
+
+Python's message even adds "most likely due to a circular import". How to fix it:
+
+- **Best:** restructure. Move the shared code into a third module that both import, so the dependency only goes one way.
+- **Quick fix:** import inside the function that needs it, so the import runs later, when both modules are complete. Or use `import kennel` (the module) instead of `from kennel import count_dogs` and access `kennel.count_dogs()` only inside functions.
+
+## Predict the output
+
+<Predict>
+
+```file:menu.py
+print("menu:", __name__)
+PRICE = 8
+```
+
+```python
+import menu
+import menu as m2
+
+print(menu is m2, menu.PRICE)
+```
+
+```output
+menu: menu
+True 8
+```
+
+</Predict>
+
+<Predict>
+
+```file:timer.py
+def run():
+    return "tick"
+
+if __name__ == "__main__":
+    print("self-test")
+```
+
+```python
+import timer
+
+print(timer.run())
+print(__name__)
+```
+
+```output
+tick
+__main__
+```
+
+</Predict>
+
+<Predict>
+
+```file:counter.py
+count = 0
+
+def bump():
+    global count
+    count += 1
+```
+
+```python
+import counter
+from counter import count
+
+counter.bump()
+counter.bump()
+print(counter.count, count)
+```
+
+```output
+2 0
+```
+
+</Predict>
+
+## Common mistakes
+
+**Calling a name the module doesn't define.** Often a typo or a function that lives in another module:
+
+<Project>
+
+```file:geometry.py
+def square_area(side):
+    return side * side
+```
+
+```python
+import geometry
+
+print(geometry.circle_area(2))
+```
+
+```error
+AttributeError: module 'geometry' has no attribute 'circle_area'
+```
+
+</Project>
+
+**Importing with the `.py` ending or a path.** `import geometry.py` makes Python look for a module `py` inside a package `geometry`. Write the bare module name.
+
+**Putting demo code at the top level.** A module that prints or asks for input on import surprises everyone who imports it. Guard it with `if __name__ == "__main__":`.
+
+**Expecting an edited module to reload.** A second `import` in the same program uses the cached module; changes to the file are only seen when the program restarts.
+
+**Using a name before the module is fully loaded** (circular import, see above): move the shared code out or import later.
+
+## Exam traps
+
+- **What `__name__` is** in the imported module (its file name without `.py`) versus in the main program (`"__main__"`). Check which file the `print(__name__)` sits in.
+- **Does the `if __name__ == "__main__":` block run?** Not when the file is imported.
+- **A module's top-level code runs once.** The second import prints nothing.
+- **`from m import counter` copies the binding.** Later changes to `m.counter` are not seen by the copy.
+- **`__pycache__` holds `.pyc` bytecode** of imported modules; it speeds up loading and is created automatically. It is not needed to run the program.
+- **A file named like a standard-library module** (for example `random.py`) hides it, because the current folder is searched first.
+
+## Try it
+
+Open the [Playground](/playground). It has one editor, so the program creates its own module first: write the module's source with `open("shop.py", "w")`, call `importlib.invalidate_caches()` (so Python notices the new file), and only then `import shop`. The module should contain a constant `DISCOUNT = 0.1`, a function `price_after_discount(price)` and, at the bottom, an `if __name__ == "__main__":` block that prints one example. Import it in two ways (`import shop` and `from shop import price_after_discount as pad`) and check that the example does **not** print. Finally, `import os` and print `os.path.isdir("__pycache__")`: did importing `shop` create the bytecode folder?
+
+When you're ready, [practise this objective](/practice?objective=1.2.1).

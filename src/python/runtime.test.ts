@@ -104,6 +104,11 @@ describe('runPython', () => {
     expect(run('import greet').error).toMatchObject({ type: 'ModuleNotFoundError', message: "No module named 'greet'" })
   })
 
+  it('imports a module the program wrote itself (the Playground has one editor)', () => {
+    const code = 'import importlib\nwith open("shop.py", "w") as f:\n    f.write("DISCOUNT = 0.1\\n")\nimportlib.invalidate_caches()\nimport shop\nimport os\nprint(shop.DISCOUNT, os.path.isdir("__pycache__"))'
+    expect(run(code)).toMatchObject({ stdout: '0.1 True\n', error: null })
+  })
+
   it('restores sys.path after a program changes it', () => {
     run('import sys\nsys.path.insert(0, "/tmp")\nsys.path.append("lib")')
     expect(run('import sys\nprint(sys.path[0] == "", "lib" in sys.path, "/tmp" in sys.path)').stdout).toBe('True False False\n')

@@ -1,0 +1,368 @@
+export const meta = {
+  objectiveId: '4.5.1',
+  updated: '2026-12-07',
+  tldr: 'A subclass is written `class Child(Parent):` and inherits every attribute and method of its parent. It can add new ones, override inherited methods by reusing the name, and call the parent version with `super()`. Python looks in the object, then its class, then the parent class.',
+  subpointsCovered: ['4.5.1.1', '4.5.1.2', '4.5.1.3', '4.5.1.4', '4.5.1.5'],
+  links: [
+    { title: 'Tutorial: Inheritance', url: 'https://docs.python.org/3/tutorial/classes.html#inheritance' },
+    { title: 'Built-in functions: super()', url: 'https://docs.python.org/3/library/functions.html#super' },
+    { title: 'Method Resolution Order (howto)', url: 'https://docs.python.org/3/howto/mro.html' },
+  ],
+}
+
+## Big idea
+
+Often one kind of thing is a more specific version of another: a truck is a vehicle, a cat is a pet. **Inheritance** lets you write the general behaviour once, in a **superclass** (also called parent or base class), and build specialised **subclasses** (child or derived classes) on top of it. The subclass automatically gets everything the superclass has, and only describes what is different.
+
+With **single inheritance** a class has exactly one parent. Put the parent's name in parentheses after the new class name:
+
+```text
+class Truck(Vehicle):
+    ...
+```
+
+Three things you can do in a subclass:
+
+- **Inherit**: use attributes and methods defined in the parent without rewriting them.
+- **Specialize**: add new attributes and methods of its own.
+- **Override**: define a method with the same name as the parent's, so the child's version is used instead.
+
+Inside an override, `super()` gives you access to the parent's version, so you can extend the old behaviour instead of replacing it completely.
+
+## Walkthrough
+
+### Defining a subclass and inheriting
+
+`Truck` below writes no methods at all, yet it can `describe()` itself, because the lookup continues in `Vehicle`:
+
+```python
+class Vehicle:
+    wheels = 4
+
+    def __init__(self, name):
+        self.name = name
+
+    def describe(self):
+        return f"{self.name} has {self.wheels} wheels"
+
+
+class Truck(Vehicle):
+    pass
+
+
+t = Truck("Hauler")
+print(t.describe())
+print(isinstance(t, Truck), issubclass(Truck, Vehicle))
+```
+
+```output
+Hauler has 4 wheels
+True True
+```
+
+When you write `t.describe`, Python searches in this order and stops at the first hit: the instance itself, then its class `Truck`, then the parent `Vehicle`, then `object` (the ultimate parent of every class). The same search applies to attributes such as `wheels`.
+
+### Specializing: new and changed attributes
+
+A subclass can add methods and attributes, and can replace an inherited class attribute with its own value:
+
+```python
+class Vehicle:
+    wheels = 4
+
+    def __init__(self, name):
+        self.name = name
+
+    def describe(self):
+        return f"{self.name} has {self.wheels} wheels"
+
+
+class Motorbike(Vehicle):
+    wheels = 2
+
+    def wheelie(self):
+        return f"{self.name} pops a wheelie"
+
+
+m = Motorbike("Zippy")
+print(m.describe())
+print(m.wheelie())
+print(Vehicle.wheels, Motorbike.wheels)
+```
+
+```output
+Zippy has 2 wheels
+Zippy pops a wheelie
+4 2
+```
+
+Notice that `describe()` is inherited unchanged, yet it reports 2 wheels: inside it, `self.wheels` is looked up starting from the real object (a `Motorbike`), so the child's `wheels` wins. The parent class is not modified.
+
+### Overriding a method
+
+Defining a method with the same name in the subclass **overrides** the parent's:
+
+```python
+class Pet:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+
+class Dog(Pet):
+    def speak(self):
+        return "Woof"
+
+
+class Fish(Pet):
+    pass
+
+
+for pet in Dog("Rex"), Fish("Bubbles"):
+    print(pet.name, pet.speak())
+```
+
+```output
+Rex Woof
+Bubbles ...
+```
+
+The call `pet.speak()` is the same in both iterations, but Python picks the version through the object's class. That is the heart of polymorphism, which lesson [4.5.3](/learn/4.5.3) develops.
+
+### Calling the parent with `super()`
+
+Overriding replaces the old method. If you want to **add to** it, call the parent's version with `super()`. `super().method()` means "run this method as defined by my parent class, on the same object":
+
+```python
+class Invoice:
+    def __init__(self, amount):
+        self.amount = amount
+
+    def total(self):
+        return self.amount
+
+
+class TaxedInvoice(Invoice):
+    def total(self):
+        base = super().total()
+        return base * 1.25
+
+
+print(Invoice(100).total())
+print(TaxedInvoice(100).total())
+```
+
+```output
+100
+125.0
+```
+
+Do not pass `self` to `super().total()`: it is supplied automatically. Writing `Invoice.total(self)` also works, but names the parent explicitly, which breaks if you later change the parent (and is wrong in multiple inheritance, see [4.5.2](/learn/4.5.2)). The use of `super().__init__()` is covered in [4.6.1](/learn/4.6.1).
+
+### Tracing a call across the hierarchy
+
+To trace, follow the lookup chain and note where `super()` jumps up. Print as you go:
+
+```python
+class Appliance:
+    def start(self):
+        print("Appliance: power on")
+
+
+class Oven(Appliance):
+    def start(self):
+        print("Oven: preheat")
+        super().start()
+        print("Oven: ready")
+
+
+class SmartOven(Oven):
+    def start(self):
+        print("SmartOven: connect to wifi")
+        super().start()
+
+
+SmartOven().start()
+```
+
+```output
+SmartOven: connect to wifi
+Oven: preheat
+Appliance: power on
+Oven: ready
+```
+
+Step by step: `SmartOven.start` runs and prints first, then `super().start()` jumps to `Oven.start`, which prints, jumps to `Appliance.start`, which prints and returns; control comes back to `Oven.start`, which prints its last line.
+
+You can check the lookup chain with `__mro__` (method resolution order, covered fully in 4.5.2):
+
+```python
+class Appliance:
+    pass
+
+
+class Oven(Appliance):
+    pass
+
+
+class SmartOven(Oven):
+    pass
+
+
+print([c.__name__ for c in SmartOven.__mro__])
+print(SmartOven.__bases__)
+```
+
+```output
+['SmartOven', 'Oven', 'Appliance', 'object']
+(<class '__main__.Oven'>,)
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+class A:
+    def hello(self):
+        return "A"
+
+
+class B(A):
+    def hello(self):
+        return "B" + super().hello()
+
+
+class C(B):
+    pass
+
+
+print(C().hello())
+```
+
+```output
+BA
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Base:
+    label = "base"
+
+    def show(self):
+        return self.label
+
+
+class Child(Base):
+    label = "child"
+
+
+print(Base().show(), Child().show())
+```
+
+```output
+base child
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Shape:
+    def area(self):
+        return 0
+
+    def info(self):
+        return f"area={self.area()}"
+
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side ** 2
+
+
+print(Square(3).info())
+```
+
+```output
+area=9
+```
+
+</Predict>
+
+## Common mistakes
+
+**Forgetting that the parent must be defined first and spelled correctly.** The name in the parentheses is looked up when the class statement runs:
+
+```python
+class Truck(Vehicle):
+    pass
+```
+
+```error
+NameError: name 'Vehicle' is not defined
+```
+
+**Calling a method that exists only in a subclass on a parent object.** Inheritance goes downwards only: a parent knows nothing about its children.
+
+```python
+class Vehicle:
+    pass
+
+
+class Truck(Vehicle):
+    def load(self):
+        return "loading"
+
+
+print(Vehicle().load())
+```
+
+```error
+AttributeError: 'Vehicle' object has no attribute 'load'
+```
+
+**Overriding without calling `super()` when you wanted to extend.** The parent's code then silently does not run:
+
+```python
+class Logger:
+    def log(self, msg):
+        print("LOG:", msg)
+
+
+class TimedLogger(Logger):
+    def log(self, msg):
+        print("12:00", msg)   # parent's "LOG:" line never runs
+
+
+TimedLogger().log("hi")
+```
+
+```output
+12:00 hi
+```
+
+**Passing `self` to `super()` calls.** `super().total(self)` gives the parent method one argument too many.
+
+## Exam traps
+
+- **Lookup starts at the object's real class**, not at the class where the calling method was written. A parent method that uses `self.name()` calls the child's override if there is one.
+- **`super()` is not "the parent of the object"**; it means "the next class after the current one in the MRO". With single inheritance that is simply the parent.
+- **An override with no `super()` call skips the parent entirely.** Count the prints.
+- **`isinstance(child, Parent)` is `True`**, but `isinstance(parent, Child)` is `False`.
+- **Class attributes are inherited too**, and a subclass can shadow them without changing the parent's value.
+
+## Try it
+
+Open the [Playground](/playground) and build a small hierarchy of your own: a `Pet` class with a `speak()` method returning a default sound, and two subclasses. Let one override `speak()` completely, and let the other extend it with `super().speak()` plus extra text. Loop over one instance of each class and print what `speak()` returns. Then print `[c.__name__ for c in Dog.__mro__]` and check it matches your expectation.
+
+When you're ready, [practise this objective](/practice?objective=4.5.1).

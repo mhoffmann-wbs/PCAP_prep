@@ -1,0 +1,338 @@
+export const meta = {
+  objectiveId: '4.5.3',
+  updated: '2026-12-07',
+  tldr: '`isinstance(obj, Cls)` is `True` if obj is an instance of Cls or any subclass (a tuple of classes means "any of these"). `is` compares identity (the very same object), `==` compares value. Polymorphism means different types respond to the same method call in their own way.',
+  subpointsCovered: ['4.5.3.1', '4.5.3.2', '4.5.3.3'],
+  links: [
+    { title: 'Built-in functions: isinstance()', url: 'https://docs.python.org/3/library/functions.html#isinstance' },
+    { title: 'Tutorial: Inheritance (isinstance and issubclass)', url: 'https://docs.python.org/3/tutorial/classes.html#inheritance' },
+    { title: 'Expressions: identity comparisons', url: 'https://docs.python.org/3/reference/expressions.html#is-not' },
+  ],
+}
+
+## Big idea
+
+Once classes form hierarchies, code often needs to ask two different questions about an object.
+
+- **What kind of object is this?** `isinstance(obj, Cls)` answers it. Because a `Dog` *is a* `Pet`, `isinstance(dog, Pet)` is `True`: the check accepts the class itself **and every subclass**.
+- **Is this the very same object?** The `is` operator answers it. `a is b` is `True` only if both names point to one single object in memory. It is about **identity**. The `==` operator asks something different: do the two objects have equal **values**?
+
+These ideas support **polymorphism** (Greek for "many forms"): code calls the same method on objects of different types, and each type responds in its own way. The caller doesn't need to check types, it only needs the objects to offer compatible behaviour.
+
+## Walkthrough
+
+### `isinstance()` and subclasses
+
+```python
+class Pet:
+    pass
+
+
+class Dog(Pet):
+    pass
+
+
+class Cat(Pet):
+    pass
+
+
+rex = Dog()
+print(isinstance(rex, Dog))
+print(isinstance(rex, Pet))
+print(isinstance(rex, Cat))
+print(isinstance(rex, object))
+print(isinstance(Pet(), Dog))
+```
+
+```output
+True
+True
+False
+True
+False
+```
+
+`rex` is a `Dog`, and a `Dog` is a kind of `Pet` (and everything is an `object`). A plain `Pet` is not a `Dog`: the relation only goes one way.
+
+Pass a tuple of classes to ask "is it any of these?":
+
+```python
+values = [3, "hi", 2.5, [1], True]
+for v in values:
+    print(repr(v), isinstance(v, (int, float)))
+```
+
+```output
+3 True
+'hi' False
+2.5 True
+[1] False
+True True
+```
+
+`True` counts as an `int` because `bool` is a subclass of `int`. This is a famous surprise.
+
+Compare `isinstance()` with `type(obj) == Cls`, which is stricter, it ignores subclasses:
+
+```python
+class Pet:
+    pass
+
+
+class Dog(Pet):
+    pass
+
+
+rex = Dog()
+print(isinstance(rex, Pet), type(rex) == Pet, type(rex) == Dog)
+print(issubclass(Dog, Pet))
+```
+
+```output
+True False True
+True
+```
+
+`issubclass(A, B)` is the matching question about classes instead of instances.
+
+### Identity (`is`) versus equality (`==`)
+
+```python
+a = [1, 2, 3]
+b = [1, 2, 3]
+c = a
+
+print(a == b, a is b)
+print(a == c, a is c)
+print(a is not b)
+```
+
+```output
+True False
+True True
+True
+```
+
+`a` and `b` hold equal contents but are two separate list objects. `c = a` creates no copy, it is a second name for the same object, so `a is c`. `is not` is the negation of `is`.
+
+For your own classes, `==` compares identity unless you define `__eq__`:
+
+```python
+class Point:
+    def __init__(self, x):
+        self.x = x
+
+
+class Money:
+    def __init__(self, cents):
+        self.cents = cents
+
+    def __eq__(self, other):
+        return isinstance(other, Money) and self.cents == other.cents
+
+
+p1, p2 = Point(1), Point(1)
+print(p1 == p2, p1 == p1)
+
+m1, m2 = Money(500), Money(500)
+print(m1 == m2, m1 is m2)
+```
+
+```output
+False True
+True False
+```
+
+The usual use of `is` is the check against `None`, a singleton (only one `None` object exists): `if x is None:`.
+
+Mutating through one name shows up through the other, because it is one object:
+
+```python
+order = ["tea"]
+same = order
+same.append("cake")
+print(order, order is same)
+```
+
+```output
+['tea', 'cake'] True
+```
+
+### Polymorphism
+
+Different classes, same method name, same call:
+
+```python
+class Dog:
+    def speak(self):
+        return "Woof"
+
+
+class Cat:
+    def speak(self):
+        return "Meow"
+
+
+class Robot:
+    def speak(self):
+        return "Beep"
+
+
+for thing in (Dog(), Cat(), Robot()):
+    print(thing.speak())
+```
+
+```output
+Woof
+Meow
+Beep
+```
+
+`Robot` is not related to the other two by inheritance, yet the loop works. The loop only needs each object to have a compatible `speak()`. Polymorphism does not require a shared parent in Python. Inheritance gives you one way to get it, as in lesson [4.5.1](/learn/4.5.1): override the same method in each subclass.
+
+```python
+class Invoice:
+    def total(self):
+        return 100
+
+
+class DiscountedInvoice(Invoice):
+    def total(self):
+        return super().total() - 10
+
+
+def print_total(inv):
+    if isinstance(inv, Invoice):
+        print("total:", inv.total())
+    else:
+        print("not an invoice")
+
+
+print_total(Invoice())
+print_total(DiscountedInvoice())
+print_total("hello")
+```
+
+```output
+total: 100
+total: 90
+not an invoice
+```
+
+`print_total` works with any `Invoice` or subclass without asking which one: the call `inv.total()` picks the right version.
+
+## Predict the output
+
+<Predict>
+
+```python
+class Vehicle:
+    pass
+
+
+class Bike(Vehicle):
+    pass
+
+
+b = Bike()
+print(isinstance(b, Vehicle), isinstance(Vehicle(), Bike), type(b) == Vehicle)
+```
+
+```output
+True False False
+```
+
+</Predict>
+
+<Predict>
+
+```python
+x = [10, 20]
+y = x
+z = list(x)
+print(x is y, x is z, x == z)
+y.append(30)
+print(x, z)
+```
+
+```output
+True False True
+[10, 20, 30] [10, 20]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Cat:
+    def sound(self):
+        return "meow"
+
+
+class Lion(Cat):
+    def sound(self):
+        return "ROAR"
+
+
+print([animal.sound() for animal in (Cat(), Lion())])
+print(isinstance(Lion(), Cat))
+```
+
+```output
+['meow', 'ROAR']
+True
+```
+
+</Predict>
+
+## Common mistakes
+
+**Using `is` to compare values.** `is` on numbers and strings may appear to work, but only by accident of how Python caches objects. Compare values with `==`:
+
+```python
+a = 1000
+b = int("1000")
+print(a == b)
+```
+
+```output
+True
+```
+
+**Writing `isinstance(obj)` with one argument.** It needs both the object and the class:
+
+```python
+isinstance(5)
+```
+
+```error
+TypeError: isinstance expected 2 arguments, got 1
+```
+
+**Swapping the arguments.** `isinstance(int, 5)` is wrong: the object comes first, the class second.
+
+```python
+isinstance(int, 5)
+```
+
+```error
+TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union
+```
+
+**Checking types where polymorphism would do.** Long chains of `if isinstance(...)` that call different methods usually mean the classes should share a method name instead.
+
+## Exam traps
+
+- **`isinstance` includes subclasses**, `type(x) == Cls` does not. And the reverse `isinstance(parent_obj, Child)` is `False`.
+- **`isinstance(True, int)` is `True`.** `bool` inherits from `int`.
+- **`==` versus `is`.** Equal lists built separately are `==` but not `is`. Assignment `c = a` copies the reference, not the object.
+- **Default `==` on your own class is identity.** Without `__eq__`, two objects with identical attributes are not equal.
+- **The class goes second.** `isinstance(obj, Cls)`. A tuple of classes means "any of them".
+- **`is None`** is the idiomatic test for `None`, not `== None`.
+
+## Try it
+
+In the [Playground](/playground) create `Dog`, `Cat` and `Robot` classes (give two of them a common `Pet` parent) that all have a `speak()` method. Put one instance of each in a list, loop over it printing `speak()`, and use `isinstance(x, Pet)` to print which ones are pets. Then make two equal-looking lists and print `==` and `is` for them.
+
+When you're ready, [practise this objective](/practice?objective=4.5.3).

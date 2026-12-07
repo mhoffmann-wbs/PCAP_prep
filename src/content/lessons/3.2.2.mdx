@@ -1,0 +1,240 @@
+export const meta = {
+  objectiveId: '3.2.2',
+  updated: '2026-12-07',
+  tldr: 'The `is...()` methods return `True` only if the string is not empty and every character passes the test. `isdecimal()`, `isdigit()` and `isnumeric()` are three nested levels of "digit-like", `isalpha()` and `isalnum()` cover letters and digits, and `islower()`/`isupper()` look only at the letters. Combine them with `and`, `or`, `not`.',
+  subpointsCovered: ['3.2.2.1', '3.2.2.2', '3.2.2.3'],
+  links: [
+    { title: 'String methods', url: 'https://docs.python.org/3/library/stdtypes.html#string-methods' },
+    { title: 'str.isdecimal()', url: 'https://docs.python.org/3/library/stdtypes.html#str.isdecimal' },
+    { title: 'str.isalnum()', url: 'https://docs.python.org/3/library/stdtypes.html#str.isalnum' },
+  ],
+}
+
+## Big idea
+
+Before using text from a user or a file you often need to **validate** it: is this really a number, a name, an empty line? Strings have a family of yes/no methods, all named `is...()`, that **classify** their content. Each one returns a `bool` and takes no arguments.
+
+Two rules hold for almost all of them:
+
+1. The string must **not be empty**. `"".isdigit()` is `False`, even though "all zero characters are digits" sounds true.
+2. **Every** character must pass. One bad character makes the answer `False`.
+
+They check *categories of characters*, not whether the text is a valid number: `"3.5".isdigit()` is `False` because of the dot, and `"-4".isdigit()` is `False` because of the minus sign.
+
+| Method | `True` if the (non-empty) string... |
+| --- | --- |
+| `isalpha()` | has only letters |
+| `isdecimal()` | has only decimal digits (0-9 and the same digits of other scripts) |
+| `isdigit()` | has only digits (decimal digits plus things like superscript `²`) |
+| `isnumeric()` | has only numeric characters (digits plus fractions like `½`, Roman numerals...) |
+| `isalnum()` | has only letters and/or digits |
+| `isspace()` | has only whitespace (space, tab, newline...) |
+| `islower()` / `isupper()` | has at least one cased letter and all cased letters are lower / upper case |
+
+For the PCEP-level basics see [String methods](https://mhoffmann-wbs.github.io/PCEP_prep/learn/3.5.2).
+
+## Walkthrough
+
+### Letters, digits and combinations
+
+```python
+for text in ["Cake", "Cake2", "2024", "two words", ""]:
+    print(repr(text), text.isalpha(), text.isdigit(), text.isalnum())
+```
+
+```output
+'Cake' True False True
+'Cake2' False False True
+'2024' False True True
+'two words' False False False
+'' False False False
+```
+
+`"Cake2"` is alphanumeric (letters and digits mixed) but neither purely alphabetic nor purely digits. `"two words"` fails all three because of the **space**, which is not a letter or a digit. The empty string fails everything.
+
+### Whitespace
+
+`isspace()` is true when the string has only whitespace characters: spaces, tabs `\t`, newlines `\n`.
+
+```python
+print(" ".isspace(), "\t\n ".isspace(), "".isspace(), " a ".isspace())
+```
+
+```output
+True True False False
+```
+
+A common use is skipping blank lines: `if line.isspace(): continue` (remember that a completely empty string `""` is **not** `isspace()`).
+
+### Case checks
+
+`islower()` and `isupper()` ignore characters that have no case, such as digits, spaces and punctuation, but need at least one letter:
+
+```python
+print("hello world".islower())
+print("Hello".islower())
+print("ROOM 12!".isupper())
+print("1234".isupper(), "1234".islower())
+print("Hello".istitle())
+```
+
+```output
+True
+False
+True
+False False
+True
+```
+
+`"ROOM 12!"` counts as upper case because its only cased letters, `ROOM`, are upper case. `"1234"` has no letters at all, so both checks are `False`. Note that `not s.islower()` does **not** mean "s is upper case": it can also be mixed case or have no letters.
+
+### decimal, digit, numeric: three levels
+
+All three are about digit-like characters, from strict to broad. Each level includes the previous one:
+
+- `isdecimal()`: characters you can use to write a decimal number, like `0`-`9` (and the equivalents in other scripts). Strictest.
+- `isdigit()`: decimals plus other digit characters such as superscripts (`²`).
+- `isnumeric()`: digits plus any character with a numeric meaning, such as fractions (`½`) and Roman numerals (`Ⅳ`). Broadest.
+
+The special characters below are written as `\u` escapes (a code point in hexadecimal) to be unambiguous: `"\u00b2"` is superscript two (²), `"\u00bd"` is the fraction one half (½).
+
+```python
+for ch in ["7", "\u00b2", "\u00bd"]:
+    print(ch.isdecimal(), ch.isdigit(), ch.isnumeric())
+```
+
+```output
+True True True
+False True True
+False False True
+```
+
+So: `7` passes all three; the superscript passes the last two; the fraction passes only `isnumeric()`.
+
+For everyday input checking with ASCII digits, all three agree. None of them accepts `"-3"` or `"3.5"`, since `-` and `.` are not digits. Because `isdecimal()` is the strictest, it is the one that matches what `int()` can parse (apart from signs and surrounding spaces).
+
+### Combining checks in Boolean expressions
+
+Use `and`, `or` and `not` to build real validation rules. Example: a username must be 4 to 10 characters, alphanumeric, and start with a letter:
+
+```python
+def valid_username(name):
+    return 4 <= len(name) <= 10 and name.isalnum() and name[0].isalpha()
+
+for name in ["ann", "bike2go", "2fast4you", "bad name", ""]:
+    print(repr(name), valid_username(name))
+```
+
+```output
+'ann' False
+'bike2go' True
+'2fast4you' False
+'bad name' False
+'' False
+```
+
+The empty string is rejected by the length test first. That matters: `and` stops at the first `False`, so `name[0]` is never evaluated for `""`; with the checks in another order it would raise an `IndexError`.
+
+A rule with `or` and `not`: accept a line of input only if it is not blank and is either a number or a single capital letter:
+
+```python
+def accept(line):
+    return not line.isspace() and (line.isdigit() or (len(line) == 1 and line.isupper()))
+
+for line in ["42", "Q", "q", "  ", "4 2"]:
+    print(repr(line), accept(line))
+```
+
+```output
+'42' True
+'Q' True
+'q' False
+'  ' False
+'4 2' False
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+print("abc".isalpha(), "abc1".isalpha(), "abc1".isalnum(), "a b".isalnum())
+```
+
+```output
+True False True False
+```
+
+</Predict>
+
+<Predict>
+
+```python
+print("Hello World".isupper(), "HELLO 2".isupper(), "".isupper())
+```
+
+```output
+False True False
+```
+
+</Predict>
+
+<Predict>
+
+```python
+text = "  \n"
+print(text.isspace(), text.isalnum(), len(text))
+```
+
+```output
+True False 3
+```
+
+</Predict>
+
+## Common mistakes
+
+**Treating an `is...()` method as a number test.** They test characters, not values: `"-12".isdigit()` and `"3.14".isdigit()` are both `False`, yet both are valid for `float()`/`int()` (the first one for `int()`).
+
+```python
+for text in ["12", "-12", "3.14"]:
+    print(text, text.isdigit())
+```
+
+```output
+12 True
+-12 False
+3.14 False
+```
+
+**Forgetting the empty string.** All of these are `False` for `""`, so validate emptiness separately if you need a clear message.
+
+**Calling a method without brackets.** `"abc".isalpha` is the method object itself, which is always truthy, so an `if` using it always runs:
+
+```python
+if "123".isalpha:
+    print("always runs: the method object is truthy")
+if "123".isalpha():
+    print("never runs")
+```
+
+```output
+always runs: the method object is truthy
+```
+
+**Assuming `not islower()` means upper case.** Digits and punctuation make both `islower()` and `isupper()` false.
+
+## Exam traps
+
+- **Empty string.** Every `is...()` method returns `False` for `""`.
+- **Spaces and punctuation.** `"hello world".isalpha()` and `.isalnum()` are `False`; `"hello world".islower()` is `True`.
+- **Signs and dots.** `"-5".isdigit()` and `"2.5".isdigit()` are `False`.
+- **`isalnum()` includes both.** `"abc".isalnum()` and `"123".isalnum()` are both `True`; it does not require a mix.
+- **Case methods need a letter.** `"123".isupper()` is `False`.
+- **decimal ⊂ digit ⊂ numeric.** `"½".isnumeric()` is `True`, `"½".isdigit()` is `False`.
+
+## Try it
+
+Open the [Playground](/playground) and write `describe(text)` that returns a label: `"empty"` for `""`, `"blank"` for whitespace only, `"number"` for digits only, `"word"` for letters only, `"code"` for letters and digits mixed, `"other"` otherwise. Test it with `""`, `"   "`, `"2024"`, `"Tulip"`, `"R2D2"` and `"hi!"`. Then try `"²"` and `"½"` with `isdecimal()`, `isdigit()` and `isnumeric()`. Continue with [searching strings (3.2.3)](/learn/3.2.3).
+
+When you're ready, [practise this objective](/practice?objective=3.2.2).

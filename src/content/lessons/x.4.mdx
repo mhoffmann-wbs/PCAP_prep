@@ -1,0 +1,331 @@
+export const meta = {
+  objectiveId: 'x.4',
+  updated: '2026-12-07',
+  tldr: 'A leading underscore marks a module name as private by convention. `from module import *` skips such names, and when the module defines `__all__` it imports exactly the names in that list. A module can start with a shebang line and a docstring.',
+  subpointsCovered: ['x.4.1', 'x.4.2', 'x.4.3'],
+  links: [
+    { title: 'The import system: importing * from a package', url: 'https://docs.python.org/3/tutorial/modules.html#importing-from-a-package' },
+    { title: 'Private variables (naming conventions)', url: 'https://docs.python.org/3/tutorial/classes.html#private-variables' },
+    { title: 'Module docstrings', url: 'https://peps.python.org/pep-0257/' },
+  ],
+}
+
+## Big idea
+
+A module is a file full of names: functions, constants, helper variables. Some of them are meant for the outside world, others are only helpers for the module itself. Python has no `private` keyword, so it uses **conventions**:
+
+- A name that starts with **one underscore** (`_cache`, `_helper`) is private *by convention*: "don't rely on this, it may change".
+- `from module import *` skips every name that starts with an underscore.
+- If the module defines a list called `__all__`, then `import *` brings in **exactly** the names in that list and ignores the underscore rule.
+
+A module can also be prepared to run as a script: a **shebang line** on top and a **docstring** that describes the module.
+
+This topic is on PCAP-31-03 (it is not tested separately on PCAP-31-04). It builds on [importing modules](/learn/1.1.1).
+
+## Walkthrough
+
+### Private by convention
+
+Here is a small module with one public and one private name. Both are perfectly normal variables:
+
+<Project>
+
+```file:greeting.py
+_template = "Hello, {}!"
+default_name = "world"
+
+def greet(name=default_name):
+    return _template.format(name)
+```
+
+```python
+import greeting
+
+print(greeting.greet())
+print(greeting._template)
+```
+
+```output
+Hello, world!
+Hello, {}!
+```
+
+</Project>
+
+Nothing stops `greeting._template` from working. The underscore is a **signal to humans**, not a lock. What it does change is `import *`:
+
+<Project>
+
+```file:greeting.py
+_template = "Hello, {}!"
+default_name = "world"
+
+def greet(name=default_name):
+    return _template.format(name)
+```
+
+```python
+from greeting import *
+
+print(default_name)
+print(greet("Mia"))
+print("_template" in dir())
+```
+
+```output
+world
+Hello, Mia!
+False
+```
+
+</Project>
+
+`greet()` still works, because inside `greeting.py` the name `_template` exists. Only the *import into your namespace* skipped it.
+
+### `__all__` decides what `import *` brings in
+
+When a module defines `__all__` (a list of strings), that list is the **public interface** for star imports:
+
+<Project>
+
+```file:shapes.py
+__all__ = ["area", "PI"]
+
+PI = 3.14
+unit = "cm"
+_secret = 42
+
+def area(r):
+    return PI * r * r
+
+def perimeter(r):
+    return 2 * PI * r
+```
+
+```python
+from shapes import *
+
+print(area(2), PI)
+print("perimeter" in dir(), "unit" in dir())
+```
+
+```output
+12.56 3.14
+False False
+```
+
+</Project>
+
+`perimeter` and `unit` have no underscore, but they are not in `__all__`, so `import *` skips them. The reverse also works: a name with an underscore that is listed in `__all__` **is** imported. And names outside `__all__` stay reachable the normal way:
+
+<Project>
+
+```file:shapes.py
+__all__ = ["area", "PI", "_secret"]
+
+PI = 3.14
+unit = "cm"
+_secret = 42
+
+def area(r):
+    return PI * r * r
+```
+
+```python
+import shapes
+from shapes import *
+
+print(_secret)
+print(shapes.unit)
+```
+
+```output
+42
+cm
+```
+
+</Project>
+
+`__all__` only affects `from module import *`. `import shapes` and `from shapes import unit` ignore it.
+
+### Shebang line and module docstring
+
+A module meant to be run directly usually starts like this:
+
+```file:report.py
+#!/usr/bin/env python3
+"""Print a short report line.
+
+Run it directly: python report.py
+"""
+
+def line(title):
+    return "== " + title + " =="
+
+if __name__ == "__main__":
+    print(line("Sales"))
+```
+
+- The first line, `#!/usr/bin/env python3`, is the **shebang**. On Linux and macOS it tells the system which interpreter should run the file when you execute it directly. Python itself treats it as an ordinary comment, so it must be the very first line.
+- The string right after it is the **module docstring**. It is the first statement of the module, and Python stores it in `__doc__`.
+
+<Project>
+
+```file:report.py
+#!/usr/bin/env python3
+"""Print a short report line.
+
+Run it directly: python report.py
+"""
+
+def line(title):
+    return "== " + title + " =="
+
+if __name__ == "__main__":
+    print(line("Sales"))
+```
+
+```python
+import report
+
+print(report.__doc__.splitlines()[0])
+print(report.line("Costs"))
+```
+
+```output
+Print a short report line.
+== Costs ==
+```
+
+</Project>
+
+Because of the `if __name__ == "__main__":` guard, importing the module prints nothing; only running the file itself prints `== Sales ==`.
+
+## Predict the output
+
+<Predict>
+
+```file:box.py
+_width = 3
+height = 4
+
+def volume():
+    return _width * height * 2
+```
+
+```python
+from box import *
+
+print(height, volume())
+print("_width" in dir())
+```
+
+```output
+4 24
+False
+```
+
+</Predict>
+
+<Predict>
+
+```file:menu.py
+__all__ = ["soup"]
+
+soup = "tomato"
+bread = "rye"
+```
+
+```python
+from menu import *
+
+print(soup)
+print("bread" in dir())
+```
+
+```output
+tomato
+False
+```
+
+</Predict>
+
+<Predict>
+
+```file:notes.py
+"""Study notes."""
+
+topic = "modules"
+```
+
+```python
+import notes
+
+print(notes.__doc__)
+```
+
+```output
+Study notes.
+```
+
+</Predict>
+
+## Common mistakes
+
+**Believing an underscore name is inaccessible.** It is only hidden from `import *`. `module._name` works. The same module attribute, in code:
+
+<Project>
+
+```file:greeting.py
+_template = "Hello, {}!"
+```
+
+```python
+from greeting import *
+
+print(_template)
+```
+
+```error
+NameError: name '_template' is not defined
+```
+
+</Project>
+
+**Listing a name in `__all__` that does not exist.** The error appears at the `import *`, not when the module loads:
+
+<Project>
+
+```file:tiny.py
+__all__ = ["present", "missing"]
+
+present = 1
+```
+
+```python
+from tiny import *
+```
+
+```error
+AttributeError: module 'tiny' has no attribute 'missing'
+```
+
+</Project>
+
+**Putting the shebang on line 2** or after the docstring. Then it is just a comment, and the operating system won't use it.
+
+**Expecting `__all__` to block `import tiny`.** It only controls the star form.
+
+## Exam traps
+
+- **`import *` and underscores.** Without `__all__`, names starting with `_` are skipped; everything else (also imported modules and helper functions) is imported.
+- **`__all__` wins.** With `__all__`, exactly its names are imported: public names outside it are skipped, underscore names inside it are imported.
+- **`__all__` is a list of strings**, not of the objects themselves.
+- **The underscore is a convention.** Direct access via `module._name` always works.
+- **Shebang position.** It must be the first line; the docstring is the first statement after it.
+
+## Try it
+
+Use the runnable boxes above as a workbench (change the module file and the import in the same box, then press Run). Take the `shapes.py` module: first remove `__all__` and predict which of `area`, `perimeter`, `PI`, `unit` and `_secret` a star import brings in, then check with `dir()`. Next set `__all__ = ["perimeter"]` and predict again. Finally, open the [Playground](/playground) and run `import math` followed by `print(len(dir(math)) > 0, [n for n in dir(math) if n.startswith('_')])` to see which underscore names even the standard library keeps for itself.
+
+When you're ready, [practise this objective](/practice?objective=x.4).

@@ -1,0 +1,335 @@
+export const meta = {
+  objectiveId: '5.1.2',
+  updated: '2026-12-07',
+  tldr: 'Several `for` clauses in one comprehension nest left to right, like nested loops written in the same order. Put a list comprehension inside another to keep rows (nested result), or use two `for` clauses to flatten. `[*a, *b]` joins lists by unpacking.',
+  subpointsCovered: ['5.1.2.1', '5.1.2.2', '5.1.2.3', '5.1.2.4', '5.1.2.5'],
+  links: [
+    { title: 'Tutorial: Nested list comprehensions', url: 'https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions' },
+    { title: 'Reference: Displays for lists, sets and dictionaries', url: 'https://docs.python.org/3/reference/expressions.html#displays-for-lists-sets-and-dictionaries' },
+  ],
+}
+
+## Big idea
+
+[Lesson 5.1.1](/learn/5.1.1) showed a comprehension with one `for`. Real data is often **nested**: a list of lists (a **multidimensional** collection, such as a grid, a table of rows, or orders that each contain several items). Two tools handle it:
+
+- **Several `for` clauses** in one comprehension. They behave like nested loops, written in the same order, outermost first.
+- **A comprehension inside a comprehension**, which builds a nested result (a list of lists).
+
+Which one you use decides the shape of the result: **flat** (one list of all values) or **nested** (the structure is kept).
+
+## Walkthrough
+
+### Multiple `for` clauses
+
+Every extra `for` is like another loop level inside the previous one. Read the clauses from left to right as you would read indented loops from top to bottom:
+
+```python
+pairs = [(colour, size) for colour in ["red", "blue"] for size in ["S", "M", "L"]]
+print(pairs)
+```
+
+```output
+[('red', 'S'), ('red', 'M'), ('red', 'L'), ('blue', 'S'), ('blue', 'M'), ('blue', 'L')]
+```
+
+The equivalent loops:
+
+```python
+pairs = []
+for colour in ["red", "blue"]:
+    for size in ["S", "M", "L"]:
+        pairs.append((colour, size))
+print(pairs)
+```
+
+```output
+[('red', 'S'), ('red', 'M'), ('red', 'L'), ('blue', 'S'), ('blue', 'M'), ('blue', 'L')]
+```
+
+The **first** `for` is the **outer** loop (changes slowest); the **last** `for` is the innermost (changes fastest). The expression at the front is the loop body.
+
+### Processing nested collections
+
+Suppose you have a table of daily sales, one inner list per shop:
+
+```python
+sales = [
+    [12, 0, 7],
+    [3, 9, 4],
+    [0, 0, 15],
+]
+```
+
+Looping over the outer list gives the rows; looping over a row gives the numbers. To collect every number into **one flat list**, use two `for` clauses, outer first:
+
+```python
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+flat = [n for row in sales for n in row]
+print(flat)
+```
+
+```output
+[12, 0, 7, 3, 9, 4, 0, 0, 15]
+```
+
+Notice the order: `for row in sales` comes first because `row` has to exist before `for n in row` can use it. This is exactly:
+
+```python
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+flat = []
+for row in sales:
+    for n in row:
+        flat.append(n)
+print(flat)
+```
+
+```output
+[12, 0, 7, 3, 9, 4, 0, 0, 15]
+```
+
+### Nested versus flattened results
+
+To **keep the rows**, make the *expression* itself a comprehension. The inner comprehension builds one new row for each pass of the outer one:
+
+```python
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+doubled = [[n * 2 for n in row] for row in sales]
+print(doubled)
+
+totals = [sum(row) for row in sales]
+print(totals)
+```
+
+```output
+[[24, 0, 14], [6, 18, 8], [0, 0, 30]]
+[19, 16, 15]
+```
+
+Compare the two shapes side by side:
+
+```python
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+nested = [[n + 1 for n in row] for row in sales]
+flat = [n + 1 for row in sales for n in row]
+print(len(nested), len(flat))
+```
+
+```output
+3 9
+```
+
+A handy rule: if the comprehension has **one** pair of brackets, the result is flat; a pair of brackets *around the inner part* keeps the rows.
+
+A classic nested example is a transposed table, where rows become columns. Here the outer comprehension walks over column positions and the inner one collects that column from every row:
+
+```python
+grid = [[1, 2, 3], [4, 5, 6]]
+columns = [[row[i] for row in grid] for i in range(3)]
+print(columns)
+```
+
+```output
+[[1, 4], [2, 5], [3, 6]]
+```
+
+### Tracing iteration order and filtering
+
+When you trace a multi-`for` comprehension, rewrite it as loops. Each `if` filter applies at its own position: it is checked after the `for` clause(s) before it, and before the ones after it. A filter at the very end acts on the innermost loop:
+
+```python
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+print([n for row in sales for n in row if n > 0])
+print([n for row in sales if sum(row) > 15 for n in row])
+```
+
+```output
+[12, 7, 3, 9, 4, 15]
+[12, 0, 7, 3, 9, 4]
+```
+
+The first filter tests each number `n`. The second sits between the two `for` clauses, so it tests each whole `row` and skips rows whose total is 15 or less (here the last row, which sums to 15). The second one as loops:
+
+```python
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+result = []
+for row in sales:
+    if sum(row) > 15:
+        for n in row:
+            result.append(n)
+print(result)
+```
+
+```output
+[12, 0, 7, 3, 9, 4]
+```
+
+Order matters for the result too. Swapping the two `for` clauses changes which value varies fastest:
+
+```python
+print([(a, b) for a in "xy" for b in (1, 2)])
+print([(a, b) for b in (1, 2) for a in "xy"])
+```
+
+```output
+[('x', 1), ('x', 2), ('y', 1), ('y', 2)]
+[('x', 1), ('y', 1), ('x', 2), ('y', 2)]
+```
+
+Set and dictionary comprehensions accept multiple `for` clauses in the same way.
+
+### Flattening with unpacking
+
+The `*` operator in a list display **unpacks** an iterable: it spreads its items out as if you had typed them one by one. That joins lists:
+
+```python
+morning = ["tea", "toast"]
+evening = ["soup", "bread"]
+
+print([*morning, *evening])
+print([*morning, "snack", *evening])
+```
+
+```output
+['tea', 'toast', 'soup', 'bread']
+['tea', 'toast', 'snack', 'soup', 'bread']
+```
+
+To flatten a list of lists with unpacking when you know the number of inner lists, unpack each one by position:
+
+```python
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+print([*sales[0], *sales[1], *sales[2]])
+a, b, c = sales
+print([*a, *b, *c])
+```
+
+```output
+[12, 0, 7, 3, 9, 4, 0, 0, 15]
+[12, 0, 7, 3, 9, 4, 0, 0, 15]
+```
+
+This only works when the number of inner lists is fixed and known while writing the code. For any number of rows, the double-`for` comprehension from earlier is the general tool: `[n for row in sales for n in row]`.
+
+You might be tempted to write the unpacking inside the comprehension, as in `[*row for row in sales]`. That is **not valid** in Python 3.14:
+
+```python
+sales = [[1, 2], [3, 4]]
+print([*row for row in sales])
+```
+
+```error
+SyntaxError: iterable unpacking cannot be used in comprehension
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+print([x * y for x in (1, 2, 3) for y in (10, 20)])
+```
+
+```output
+[10, 20, 20, 40, 30, 60]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+table = [[1, 2], [3, 4], [5, 6]]
+print([[v + 10 for v in row] for row in table if row[0] > 1])
+```
+
+```output
+[[13, 14], [15, 16]]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+a, b = [1, 2], [3]
+print([*b, *a, *b])
+```
+
+```output
+[3, 1, 2, 3]
+```
+
+</Predict>
+
+## Common mistakes
+
+**Writing the `for` clauses in the wrong order.** The outer loop must come first, because the inner clause uses its variable:
+
+```python
+sales = [[1, 2], [3, 4]]
+print([n for n in row for row in sales])
+```
+
+```error
+NameError: name 'row' is not defined
+```
+
+**Mixing up flat and nested.** `[n for row in sales for n in row]` is flat, while `[[n for n in row] for row in sales]` just rebuilds the original rows:
+
+```python
+sales = [[1, 2], [3, 4]]
+print([[n for n in row] for row in sales])
+print([n for row in sales for n in row])
+```
+
+```output
+[[1, 2], [3, 4]]
+[1, 2, 3, 4]
+```
+
+**Writing unreadable comprehensions.** Two `for` clauses are usually fine. Three or more, or several filters, are hard to read: use ordinary loops instead.
+
+**Copying with a shallow flat view.** Remember that `[*a, *b]` creates a new outer list, but the items are the same objects. For a list of lists, `[*grid]` copies only the outer list; the inner lists are still shared.
+
+```python
+grid = [[1, 2], [3]]
+copy = [*grid]
+copy[0].append(99)
+print(grid)
+```
+
+```output
+[[1, 2, 99], [3]]
+```
+
+## Exam traps
+
+- **Clause order.** The first `for` is the outermost loop. Swapping two clauses changes the order of the result, and may even cause a `NameError`.
+- **Where the filter sits.** A condition between two `for` clauses filters the outer items; at the end it filters the innermost ones.
+- **Flat or nested?** Look at the brackets around the expression. `[[...] for ...]` produces a list of lists.
+- **Shapes.** Questions often ask for `len()` of the result. For `m` rows of `n` items, a flat comprehension has `m * n` elements, a nested one has `m`.
+- **Unpacking.** `[*a, *b]` is a list; `*` cannot be used on the loop variable in the expression part of a comprehension.
+
+## Try it
+
+Open the [Playground](/playground) and start with this grid:
+
+```text
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+```
+
+1. Flatten it into one list with a double-`for` comprehension.
+2. Build a nested result that squares every number but keeps the three rows.
+3. Flatten only the numbers that are odd, and then only the rows whose first number is greater than 1.
+4. Join two of the rows with `[*grid[0], *grid[2]]`.
+
+Print the result of each step and compare it with the loop version you would have written.
+
+When you're ready, [practise this objective](/practice?objective=5.1.2).

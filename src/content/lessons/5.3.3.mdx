@@ -1,0 +1,372 @@
+export const meta = {
+  objectiveId: '5.3.3',
+  updated: '2026-12-07',
+  tldr: 'A closure is an inner function that keeps access to the names of the enclosing function even after that function has returned. Returning inner functions gives you function factories: each call to the outer function creates a new function with its own captured values.',
+  subpointsCovered: ['5.3.3.1', '5.3.3.2', '5.3.3.3', '5.3.3.4', '5.3.3.5'],
+  links: [
+    { title: 'Tutorial: Python scopes and namespaces', url: 'https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces' },
+    { title: 'Reference: Naming and binding', url: 'https://docs.python.org/3/reference/executionmodel.html#naming-and-binding' },
+    { title: 'Reference: The nonlocal statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-nonlocal-statement' },
+  ],
+}
+
+## Big idea
+
+Normally a function's local variables vanish when the function returns. A **closure** is the exception: an inner function that **remembers** variables from the function around it, even after that outer function has finished.
+
+Three ingredients make a closure:
+
+1. A function defined **inside** another function (a **nested** or **inner** function).
+2. The inner function **uses a name** from the enclosing function (not a parameter or local of its own).
+3. The outer function **returns** the inner function, so it can be used later.
+
+The remembered names are the closure's **captured values**. That lets you build **function factories**: functions that create other, specialised functions. If scope rules are hazy, refresh with [PCEP scope](https://mhoffmann-wbs.github.io/PCEP_prep/learn/4.1.5) first.
+
+## Walkthrough
+
+### Functions inside functions
+
+You can define a function inside another one. The inner function exists only while the outer one runs, unless you return it, and it can read the outer function's variables:
+
+```python
+def report(name):
+    greeting = "Dear " + name
+
+    def line(text):
+        return greeting + ": " + text
+
+    return line("your parcel has shipped")
+
+print(report("Mia"))
+```
+
+```output
+Dear Mia: your parcel has shipped
+```
+
+`line` can see `greeting` because Python looks for a name in the current function first, then in the **enclosing** function, then in the global scope, then in the built-ins. The code outside `report` cannot call `line`, because the name `line` belongs to `report`'s local scope.
+
+### Returning an inner function
+
+Instead of calling the inner function, the outer one can **return** it. Return the function itself, without brackets, as for any object:
+
+```python
+def make_greeter():
+    def hello():
+        return "hello"
+    return hello
+
+greet = make_greeter()
+print(greet())
+print(make_greeter()())
+```
+
+```output
+hello
+hello
+```
+
+`make_greeter()` runs the outer function and gives back `hello`. Calling the result runs the inner function. Together, `make_greeter()()` does both.
+
+### How a closure retains names
+
+Now let the inner function use a variable of the outer one, and return it:
+
+```python
+def make_adder(n):
+    def add(x):
+        return x + n
+    return add
+
+add3 = make_adder(3)
+print(add3(10))
+```
+
+```output
+13
+```
+
+By the time `add3(10)` runs, `make_adder` has long since returned and its parameter `n` should be gone. But `add` still works, because it carries a reference to `n`. That is the closure: the function plus the names it captured. You can even peek at the captured values:
+
+```python
+def make_adder(n):
+    def add(x):
+        return x + n
+    return add
+
+add3 = make_adder(3)
+print(add3.__closure__[0].cell_contents)
+print(add3.__code__.co_freevars)
+```
+
+```output
+3
+('n',)
+```
+
+`co_freevars` lists the **free variables**, the names used inside `add` that come from an enclosing function.
+
+Closures capture the **variable**, not a frozen copy of its value at that moment. If the outer variable changes before the inner function is called, the inner function sees the new value:
+
+```python
+def make_printer():
+    message = "first"
+
+    def show():
+        return message
+
+    message = "second"
+    return show
+
+print(make_printer()())
+```
+
+```output
+second
+```
+
+To let the inner function **change** a captured variable, declare it `nonlocal` (the cousin of `global`, for the enclosing function's scope). Without it, an assignment would create a new local variable instead.
+
+```python
+def make_counter():
+    count = 0
+
+    def tick():
+        nonlocal count
+        count += 1
+        return count
+
+    return tick
+
+a = make_counter()
+print(a(), a(), a())
+```
+
+```output
+1 2 3
+```
+
+### Function factories
+
+Each call of the outer function creates a **fresh** inner function with its **own** captured names, so the results do not interfere:
+
+```python
+def make_counter():
+    count = 0
+
+    def tick():
+        nonlocal count
+        count += 1
+        return count
+
+    return tick
+
+first = make_counter()
+second = make_counter()
+print(first(), first(), second(), first())
+```
+
+```output
+1 2 1 3
+```
+
+A factory that builds a specialised multiplier from one number:
+
+```python
+def multiplier(factor):
+    return lambda x: x * factor
+
+double = multiplier(2)
+triple = multiplier(3)
+print(double(7), triple(7))
+print([double(n) for n in range(4)])
+```
+
+```output
+14 21
+[0, 2, 4, 6]
+```
+
+(A lambda can be the returned inner function; it is a closure too.)
+
+### Practical uses: configuration and specialised behaviour
+
+Closures are handy when you want to configure a function once and use it many times without passing the setting every time:
+
+```python
+def make_formatter(currency, decimals=2):
+    def fmt(amount):
+        return f"{amount:.{decimals}f} {currency}"
+    return fmt
+
+euro = make_formatter("EUR")
+yen = make_formatter("JPY", 0)
+print(euro(4.5), yen(1200))
+```
+
+```output
+4.50 EUR 1200 JPY
+```
+
+```python
+def make_limit_check(limit):
+    def check(weight):
+        return weight <= limit
+    return check
+
+light = make_limit_check(20)
+print(list(filter(light, [5, 25, 18, 21])))
+```
+
+```output
+[5, 18]
+```
+
+The returned function can be passed straight to `filter`, `map` or `sorted(key=...)`, which expect a function that takes a single argument. A closure lets you tie extra settings (a limit, a currency, a prefix) into that one-argument function. Other typical uses: counters and running totals, keeping private state without a class, and simple callbacks.
+
+## Predict the output
+
+<Predict>
+
+```python
+def make_power(exp):
+    def power(base):
+        return base ** exp
+    return power
+
+square = make_power(2)
+cube = make_power(3)
+print(square(4), cube(2))
+```
+
+```output
+16 8
+```
+
+</Predict>
+
+<Predict>
+
+```python
+def make_total():
+    total = 0
+
+    def add(n):
+        nonlocal total
+        total += n
+        return total
+
+    return add
+
+basket = make_total()
+basket(5)
+basket(10)
+print(basket(1))
+```
+
+```output
+16
+```
+
+</Predict>
+
+<Predict>
+
+```python
+funcs = []
+for i in range(3):
+    funcs.append(lambda: i)
+print([f() for f in funcs])
+```
+
+```output
+[2, 2, 2]
+```
+
+</Predict>
+
+## Common mistakes
+
+**Forgetting `nonlocal` when changing a captured variable.** Without it, `count += 1` tries to read a local `count` that was never assigned:
+
+```python
+def make_counter():
+    count = 0
+
+    def tick():
+        count += 1
+        return count
+
+    return tick
+
+make_counter()()
+```
+
+```error
+UnboundLocalError: cannot access local variable 'count' where it is not associated with a value
+```
+
+**Returning the call instead of the function.** `return inner()` returns the inner function's *result*, not a function:
+
+```python
+def outer():
+    def inner():
+        return 1
+    return inner()
+
+f = outer()
+print(f())
+```
+
+```error
+TypeError: 'int' object is not callable
+```
+
+**Creating closures in a loop.** All the lambdas in the Predict example above share the same variable `i`, which ends at 2. To give each function its own value, pass it as a default argument, which is evaluated when the function is defined:
+
+```python
+funcs = []
+for i in range(3):
+    funcs.append(lambda i=i: i)
+print([f() for f in funcs])
+```
+
+```output
+[0, 1, 2]
+```
+
+**Calling the inner function from outside.** Its name is local to the outer function:
+
+```python
+def outer():
+    def inner():
+        return 1
+    return 0
+
+inner()
+```
+
+```error
+NameError: name 'inner' is not defined
+```
+
+## Exam traps
+
+- **Late binding.** A closure sees the variable's value at **call** time. Functions made in a loop all share the loop variable's final value unless you bind it with a default argument.
+- **`nonlocal` versus `global`.** `nonlocal` refers to the nearest enclosing *function* scope; `global` to the module scope.
+- **Fresh state per call.** Two functions from two calls of the factory have separate captured variables.
+- **Return the function, don't call it.** `return inner` versus `return inner()` is a favourite distractor.
+- **Reading is free; assigning needs `nonlocal`.** A captured variable can be read without any declaration, but assigning to it creates a local variable unless declared.
+- **Mutable captured values.** Changing a captured list with `append` does not need `nonlocal`, because that modifies the object and does not rebind the name.
+- **A closure needs an enclosing function.** A nested function that uses no outer names is just a nested function; `__closure__` is `None`.
+
+## Try it
+
+Open the [Playground](/playground) and build a small function factory for recipes:
+
+1. Write `make_scaler(servings)` that returns a function `scale(amount)` giving the amount for that many servings (amount per one serving times `servings`).
+2. Create `for_four = make_scaler(4)` and `for_two = make_scaler(2)` and call them on a few amounts, or pass them to `map()`.
+3. Write `make_counter()` using `nonlocal`, make two counters and show that they count separately.
+4. Remove the `nonlocal` line and read the error you get.
+
+When you're ready, [practise this objective](/practice?objective=5.3.3).

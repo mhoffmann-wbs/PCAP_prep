@@ -1,0 +1,280 @@
+export const meta = {
+  objectiveId: '4.1.2',
+  updated: '2026-12-07',
+  tldr: 'A class is a blueprint, an instance (object) is one thing built from it. Attributes hold state, methods are behavior. A class name refers to the class, a variable like `red` refers to an instance. Instances find shared attributes in their class, and a subclass links to its superclass.',
+  subpointsCovered: ['4.1.2.1', '4.1.2.2', '4.1.2.3', '4.1.2.4', '4.1.2.5'],
+  links: [
+    { title: 'The Python Tutorial: A First Look at Classes', url: 'https://docs.python.org/3/tutorial/classes.html#a-first-look-at-classes' },
+    { title: 'Built-in functions: isinstance() and issubclass()', url: 'https://docs.python.org/3/library/functions.html#isinstance' },
+    { title: 'Data model: Custom classes', url: 'https://docs.python.org/3/reference/datamodel.html#custom-classes' },
+  ],
+}
+
+## Big idea
+
+A **class** is a blueprint: it describes what things of one kind look like and what they can do. An **object**, also called an **instance**, is one concrete thing built from that blueprint. A "Bicycle" class in a bike shop describes frames and gears; each bike on the shop floor is an instance.
+
+Vocabulary you need for the exam:
+
+- **Attribute**: a name attached to a class or an object, such as `color`. The attributes that hold data make up the object's **state** (what it is like right now).
+- **Method**: a function defined inside a class. Methods are the object's **behavior** (what it can do).
+- **Class attribute** belongs to the class and is shared; **instance attribute** belongs to one object.
+- **Superclass** (base class) and **subclass** (derived class): a subclass is built on a superclass and inherits from it.
+
+## Walkthrough
+
+### Defining a class and creating instances
+
+A class is defined with the `class` keyword. Calling the class like a function creates an instance:
+
+```python
+class Bicycle:
+    wheels = 2                      # class attribute
+
+    def __init__(self, color):      # runs when an instance is created
+        self.color = color          # instance attribute
+
+    def ring(self):                 # method: behavior
+        return "ring ring"
+
+red = Bicycle("red")
+blue = Bicycle("blue")
+print(red.color, blue.color)
+print(red.ring())
+```
+
+```output
+red blue
+ring ring
+```
+
+`__init__` is a special method that Python calls right after creating an instance; here it stores the state. It is explained fully in [4.6.1](/learn/4.6.1). The first parameter, `self`, stands for the instance being worked on (more in [4.3.1](/learn/4.3.1)).
+
+### Class versus instance
+
+Two instances of one class are separate objects with their own state, and each one knows its class:
+
+```python
+class Bicycle:
+    wheels = 2
+
+    def __init__(self, color):
+        self.color = color
+
+red = Bicycle("red")
+blue = Bicycle("blue")
+print(red is blue)
+print(type(red))
+print(isinstance(red, Bicycle))
+```
+
+```output
+False
+<class '__main__.Bicycle'>
+True
+```
+
+`isinstance(obj, cls)` asks "is this object an instance of that class (or of a subclass of it)?".
+
+### References to classes and references to objects
+
+A class is itself an object in Python, and a name can refer to it just like to any other value. Do not confuse the two kinds of reference:
+
+```python
+class Bicycle:
+    wheels = 2
+
+    def __init__(self, color):
+        self.color = color
+
+red = Bicycle("red")
+Bike = Bicycle          # another name for the CLASS
+spare = Bike("green")   # calling the class creates an instance
+alias = red             # another name for the same INSTANCE
+
+print(Bike is Bicycle)
+print(alias is red)
+print(spare is red)
+print(spare.color, alias.color)
+```
+
+```output
+True
+True
+False
+green red
+```
+
+`Bike = Bicycle` creates no new bike; it gives the class a second name. `Bike("green")` (with parentheses) creates an instance. `alias = red` copies the reference, not the object, so a change made through `alias` is visible through `red`.
+
+### Class attributes and instance attributes
+
+An attribute set in the class body is a **class attribute**: one value, shared. An attribute set through `self` is an **instance attribute**: each object has its own.
+
+```python
+class Bicycle:
+    wheels = 2
+
+    def __init__(self, color):
+        self.color = color
+
+red = Bicycle("red")
+blue = Bicycle("blue")
+print(red.wheels, blue.wheels, Bicycle.wheels)
+red.color = "pink"
+print(red.color, blue.color)
+```
+
+```output
+2 2 2
+pink blue
+```
+
+Reading `red.wheels` works even though `red` has no `wheels` of its own: Python looks in the instance first, then in its class. Section [4.2.1](/learn/4.2.1) goes deeper.
+
+### Relationships: instance, class, superclass
+
+Every instance is linked to its class, and every class is linked to its superclass (written in parentheses after the class name):
+
+```python
+class Bicycle:
+    wheels = 2
+
+    def __init__(self, color):
+        self.color = color
+
+red = Bicycle("red")
+
+class ElectricBicycle(Bicycle):
+    def ring(self):
+        return "bzzz ring"
+
+e = ElectricBicycle("black")
+print(isinstance(e, ElectricBicycle), isinstance(e, Bicycle))
+print(issubclass(ElectricBicycle, Bicycle), issubclass(Bicycle, ElectricBicycle))
+print(isinstance(red, ElectricBicycle))
+print(e.wheels, e.ring())
+```
+
+```output
+True True
+True False
+False
+2 bzzz ring
+```
+
+Read these as "is-a" relationships. An `ElectricBicycle` instance is also a `Bicycle` instance, but a plain `Bicycle` is not an `ElectricBicycle`. `e.wheels` is found by climbing from the instance to `ElectricBicycle` to `Bicycle`. Inheritance proper starts in [4.5.1](/learn/4.5.1).
+
+## Predict the output
+
+<Predict>
+
+```python
+class Book:
+    shelf = "A1"
+
+    def __init__(self, title):
+        self.title = title
+
+a = Book("Dune")
+b = a
+b.title = "Emma"
+print(a.title, a.shelf)
+```
+
+```output
+Emma A1
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Animal:
+    pass
+
+class Dog(Animal):
+    pass
+
+d = Dog()
+print(isinstance(d, Animal), isinstance(Animal(), Dog))
+print(issubclass(Dog, Animal))
+```
+
+```output
+True False
+True
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Lamp:
+    def __init__(self):
+        self.on = False
+
+x = Lamp()
+y = Lamp()
+x.on = True
+print(x.on, y.on, x is y)
+```
+
+```output
+True False False
+```
+
+</Predict>
+
+## Common mistakes
+
+**Forgetting the parentheses when creating an object.** `Lamp` is the class; `Lamp()` is an instance:
+
+```python
+class Lamp:
+    def __init__(self):
+        self.on = False
+
+lamp = Lamp
+print(lamp.on)
+```
+
+```error
+AttributeError: type object 'Lamp' has no attribute 'on'
+```
+
+`on` is an instance attribute that `__init__` creates, and no instance exists yet, so the class has no `on`.
+
+**Treating a class as an instance.** `Lamp.on = True` changes the class, and `Lamp().on` is a different story. Always ask: does this name refer to the class or to an object?
+
+**Reading an attribute nobody set.** A second instance does not get attributes that were added to a different one:
+
+```python
+class Lamp:
+    pass
+
+a = Lamp()
+a.brightness = 5
+b = Lamp()
+print(b.brightness)
+```
+
+```error
+AttributeError: 'Lamp' object has no attribute 'brightness'
+```
+
+## Exam traps
+
+- **`b = a` does not copy the object.** Both names refer to one instance. Only `Class(...)` makes a new one.
+- **`isinstance` follows inheritance.** An instance of a subclass is also an instance of its superclass, never the reverse.
+- **`type(x)` is the class, `x` is the object.** `type(red)` prints `<class '__main__.Bicycle'>`, not an instance.
+- **Class attribute versus instance attribute.** An attribute assigned through `self` is per object; one in the class body is shared.
+- **Method versus attribute vocabulary.** A method is just a function stored in the class; state is the set of data attributes.
+
+## Try it
+
+Open the [Playground](/playground). Define a class `Recipe` with a class attribute `unit = "g"`, an `__init__` that stores a `name` and an `amount`, and a method `label()` returning something like `"flour: 200 g"`. Create two recipes, print their labels, then create a subclass `Dessert(Recipe)` and check with `isinstance()` and `issubclass()` how an instance of each relates to both classes.
+
+When you're ready, [practise this objective](/practice?objective=4.1.2).

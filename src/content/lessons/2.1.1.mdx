@@ -1,0 +1,271 @@
+export const meta = {
+  objectiveId: '2.1.1',
+  updated: '2026-12-07',
+  tldr: 'Python checks `except` branches top to bottom and runs only the first one that matches, so put specific exception classes before general ones. A tuple catches several types in one branch, and `except ... as e` gives you the exception object, whose `str(e)` and `e.args` carry the message.',
+  subpointsCovered: ['2.1.1.1', '2.1.1.2', '2.1.1.3', '2.1.1.4', '2.1.1.5'],
+  links: [
+    { title: 'Handling exceptions (tutorial)', url: 'https://docs.python.org/3/tutorial/errors.html#handling-exceptions' },
+    { title: 'The try statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-try-statement' },
+    { title: 'Built-in exceptions', url: 'https://docs.python.org/3/library/exceptions.html' },
+  ],
+}
+
+## Big idea
+
+When something goes wrong at run time, Python creates an **exception object** and starts looking for code that handles it. A `try` statement can have several `except` branches, and you already know the basic form from PCEP ([try/except refresher](https://mhoffmann-wbs.github.io/PCEP_prep/learn/4.2.2)). This lesson is about *which branch wins* and *what you can do with the exception itself*:
+
+- Branches are tested **in order, from top to bottom**. The first one whose class matches the exception runs, and all the others are skipped, even if they would match too.
+- A class matches the exception if the exception is an instance of that class **or of one of its subclasses** (lesson [2.1.3](/learn/2.1.3) explains the family tree). So a general class written first can "swallow" a specific one written below it.
+- A **tuple** of classes in one branch handles several types the same way.
+- `as name` binds the exception object to a variable, so you can print it or read its details.
+
+## Walkthrough
+
+### Specific before general
+
+`ZeroDivisionError` is a narrow class; `Exception` is a very broad one that covers almost every error (the family tree is in 2.1.3). The rule is simple: put the narrow class first, the broad class last.
+
+```python
+def share(total, people):
+    try:
+        return total / people
+    except ZeroDivisionError:
+        return "nobody to share with"
+    except Exception:
+        return "something else went wrong"
+
+print(share(12, 4))
+print(share(12, 0))
+print(share(12, "four"))
+```
+
+```output
+3.0
+nobody to share with
+something else went wrong
+```
+
+If you swap the two branches, `except Exception` comes first and catches **everything**, so the `ZeroDivisionError` branch can never run:
+
+```python
+def share(total, people):
+    try:
+        return total / people
+    except Exception:
+        return "something else went wrong"
+    except ZeroDivisionError:
+        return "nobody to share with"
+
+print(share(12, 0))
+```
+
+```output
+something else went wrong
+```
+
+Python does not warn you about this; the dead branch is simply never reached.
+
+### Several types in one branch
+
+When two different errors deserve the same reaction, list their classes in a **tuple** (round brackets, comma-separated). The branch runs if the exception matches any member of the tuple:
+
+```python
+prices = {"flour": "2.50", "eggs": "three"}
+
+def price_of(item):
+    try:
+        return float(prices[item])
+    except (KeyError, ValueError):
+        return 0.0
+
+print(price_of("flour"))
+print(price_of("butter"))
+print(price_of("eggs"))
+```
+
+```output
+2.5
+0.0
+0.0
+```
+
+`"butter"` raises `KeyError` (no such key) and `"eggs"` raises `ValueError` (not a number); both land in the same branch. Always write the brackets; they are the form the exam uses.
+
+### Capturing the exception object with `as`
+
+`except SomeError as e:` stores the exception object in `e`. The name is only a convention (`e`, `err`, `exc`). Printing it shows the message:
+
+```python
+try:
+    int("12 apples")
+except ValueError as e:
+    print("Problem:", e)
+    print(type(e))
+```
+
+```output
+Problem: invalid literal for int() with base 10: '12 apples'
+<class 'ValueError'>
+```
+
+Two details are worth knowing. First, the variable exists **only inside the `except` branch**: Python deletes it when the branch ends. Second, with a tuple the object may be any of the listed types, so `type(e)` tells you which one it was.
+
+### Reading information from the object
+
+Every exception has an `args` attribute: a **tuple** of the arguments it was created with. For most built-in exceptions that is a one-item tuple holding the message. `str(e)` is the message text.
+
+```python
+stock = {"hammer": 4}
+
+try:
+    stock["saw"]
+except KeyError as e:
+    print(str(e))
+    print(e.args)
+    print(type(e).__name__)
+```
+
+```output
+'saw'
+('saw',)
+KeyError
+```
+
+The output shows `'saw'` with quotes, because for `KeyError` the "message" is the missing key itself, and `str()` shows it with `repr`-style quotes. `type(e).__name__` gives the class name as text, handy for logging.
+
+Some exceptions carry extra attributes of their own. `OSError` (which `open()` raises) has `.filename` and `.strerror`:
+
+```python
+try:
+    open("no_such_file.txt")
+except OSError as e:
+    print(e.filename)
+```
+
+```output
+no_such_file.txt
+```
+
+### Which branch handles it?
+
+To analyse a piece of code, go through it like Python does: find the line that raises, note the exception's class, then walk down the `except` branches and stop at the first match.
+
+```python
+def lookup(books, title, copies):
+    try:
+        shelf = books[title]
+        return shelf // copies
+    except KeyError:
+        return "unknown title"
+    except (ZeroDivisionError, TypeError) as e:
+        return f"bad copies: {type(e).__name__}"
+
+books = {"Dune": 6}
+print(lookup(books, "Emma", 2))
+print(lookup(books, "Dune", 0))
+print(lookup(books, "Dune", None))
+print(lookup(books, "Dune", 3))
+```
+
+```output
+unknown title
+bad copies: ZeroDivisionError
+bad copies: TypeError
+2
+```
+
+The last call raises nothing, so no branch runs at all. If no branch matches, the exception is **unhandled** and keeps travelling up (lesson [2.1.4](/learn/2.1.4)).
+
+## Predict the output
+
+<Predict>
+
+```python
+try:
+    values = [1, 2, 3]
+    print(values[3])
+except ValueError:
+    print("value")
+except LookupError:
+    print("lookup")
+except Exception:
+    print("other")
+```
+
+```output
+lookup
+```
+
+</Predict>
+
+<Predict>
+
+```python
+for text in ["7", "x", ""]:
+    try:
+        print(10 // int(text))
+    except (ValueError, ZeroDivisionError) as e:
+        print(type(e).__name__)
+```
+
+```output
+1
+ValueError
+ValueError
+```
+
+</Predict>
+
+<Predict>
+
+```python
+try:
+    int("abc")
+except ValueError as e:
+    print(len(e.args), e.args[0] == str(e))
+```
+
+```output
+1 True
+```
+
+</Predict>
+
+## Common mistakes
+
+**Putting a general class first.** The specific branch becomes unreachable, and nothing tells you. Always order from most specific to most general.
+
+**Using the variable after the branch.** The name bound by `as` is deleted when the `except` branch ends:
+
+```python
+try:
+    int("x")
+except ValueError as e:
+    pass
+print(e)
+```
+
+```error
+NameError: name 'e' is not defined
+```
+
+If you need the message later, copy it to another variable inside the branch (`problem = str(e)`).
+
+**Forgetting the brackets around several classes.** Write `except (KeyError, ValueError):`. In old Python versions a comma without brackets meant something else entirely, so always use the tuple form.
+
+**Catching everything with a bare `except:`.** It also catches things like `KeyboardInterrupt` and hides real bugs. Prefer a named class, and use `except Exception` only as the last, general branch.
+
+## Exam traps
+
+- **Order beats precision.** The first matching branch runs, not the best-fitting one. A question with `except Exception` above `except ZeroDivisionError` prints the general branch's output.
+- **A tuple needs round brackets.** `except (A, B):` is the form to recognise as "catches both".
+- **Only one branch runs.** Even if two would match, Python never runs both.
+- **`as e` disappears.** Using `e` after the `try` statement raises `NameError`.
+- **`str(e)` vs `e.args`.** `str(e)` is text, `e.args` is a tuple. For a `KeyError` the text includes the quotes: `'saw'`.
+- **No match means no handling.** If no branch matches, the exception is not caught and the program stops (unless an outer `try` handles it).
+
+## Try it
+
+Open the [Playground](/playground) and write a function `parse_amount(text)` that returns `float(text)` for valid input. Handle `ValueError` and `TypeError` in **one** branch with a tuple, using `as e` to print the exception's class name and `e.args`. Call it with `"4.5"`, `"abc"` and `None`. Then add a second branch for `Exception` first, and watch your specific branch stop running. Move it below to fix it.
+
+When you're ready, [practise this objective](/practice?objective=2.1.1).

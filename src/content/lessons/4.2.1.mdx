@@ -1,0 +1,289 @@
+export const meta = {
+  objectiveId: '4.2.1',
+  updated: '2026-12-07',
+  tldr: 'Class variables are written in the class body and shared by all instances; instance variables are created through `self` and belong to one object. Reading looks at the instance first, then the class. Assigning through an instance creates or changes an instance variable and hides the class variable of the same name, it never changes the shared one.',
+  subpointsCovered: ['4.2.1.1', '4.2.1.2', '4.2.1.3', '4.2.1.4', '4.2.1.5'],
+  links: [
+    { title: 'The Python Tutorial: Class and Instance Variables', url: 'https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables' },
+    { title: 'The Python Tutorial: Python Scopes and Namespaces', url: 'https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces' },
+  ],
+}
+
+## Big idea
+
+Data in a class lives in one of two places:
+
+- A **class variable** is assigned directly in the class body. There is exactly one, shared by the class and all its instances. Use it for facts that are the same for everything of that kind (a default, a counter, a unit).
+- An **instance variable** is assigned through `self` (usually in `__init__`). Every instance has its own copy. Use it for data that differs from object to object (a name, a balance).
+
+Reading `obj.x` follows a search order: first the instance, then its class (and then the superclasses, see [4.4.1](/learn/4.4.1)). Writing `obj.x = value` is different: it **always** writes to the instance. That one rule explains most exam questions in this area.
+
+## Walkthrough
+
+### Declaring both kinds
+
+```python
+class Shelter:
+    country = "Ireland"             # class variable: shared
+
+    def __init__(self, name):
+        self.name = name            # instance variables: one per object
+        self.animals = 0
+
+north = Shelter("North Paws")
+south = Shelter("South Paws")
+print(north.name, south.name)
+print(north.country, south.country, Shelter.country)
+```
+
+```output
+North Paws South Paws
+Ireland Ireland Ireland
+```
+
+The three `country` reads all find the same single value stored in the class. The `name` values differ because each object stores its own.
+
+### Reading: instance first, then class
+
+```python
+class Shelter:
+    country = "Ireland"
+
+    def __init__(self, name):
+        self.name = name
+        self.animals = 0
+
+north = Shelter("North Paws")
+south = Shelter("South Paws")
+print(north.animals)
+north.animals = 3
+print(north.animals, south.animals)
+```
+
+```output
+0
+3 0
+```
+
+Changing an instance variable on one object leaves the others alone. That is "instance-specific data".
+
+### Updating shared data
+
+To change a class variable for everyone, assign through the **class**:
+
+```python
+class Shelter:
+    country = "Ireland"
+
+    def __init__(self, name):
+        self.name = name
+        self.animals = 0
+
+north = Shelter("North Paws")
+south = Shelter("South Paws")
+Shelter.country = "Scotland"
+print(north.country, south.country)
+```
+
+```output
+Scotland Scotland
+```
+
+A typical use of a class variable is a counter that all instances update together:
+
+```python
+class Ticket:
+    issued = 0
+
+    def __init__(self):
+        Ticket.issued += 1
+        self.number = Ticket.issued
+
+t1 = Ticket()
+t2 = Ticket()
+t3 = Ticket()
+print(t1.number, t2.number, t3.number, Ticket.issued)
+```
+
+```output
+1 2 3 3
+```
+
+Each ticket keeps its own `number` (instance variable) while `issued` (class variable) counts all of them.
+
+### Hiding: an instance variable shadows the class variable
+
+If you assign through an **instance**, you do not change the class variable. Python creates a new instance variable with the same name, and it now **hides** (shadows) the class one for that object:
+
+```python
+class Printer:
+    paper = "A4"
+
+p1 = Printer()
+p2 = Printer()
+p1.paper = "Letter"
+print(p1.paper, p2.paper, Printer.paper)
+```
+
+```output
+Letter A4 A4
+```
+
+Only `p1` is affected; `p2` and the class still show `A4`. If you change the class later, `p2` follows but `p1` doesn't, because its own value hides the class one:
+
+```python
+class Printer:
+    paper = "A4"
+
+p1 = Printer()
+p2 = Printer()
+p1.paper = "Letter"
+Printer.paper = "A3"
+print(p1.paper, p2.paper)
+del p1.paper
+print(p1.paper)
+```
+
+```output
+Letter A3
+A3
+```
+
+Deleting the instance variable removes the shadow, and the class variable shows through again.
+
+### Beware of shared mutable class variables
+
+`obj.x += 1` on an immutable value (a number or string) is a read followed by an assignment to the instance, so it shadows. But a **mutable** class variable such as a list is shared and modified in place:
+
+```python
+class Playlist:
+    songs = []                     # shared by every instance!
+
+    def add(self, song):
+        self.songs.append(song)
+
+mine = Playlist()
+yours = Playlist()
+mine.add("Jazz")
+print(yours.songs)
+```
+
+```output
+['Jazz']
+```
+
+`append` changes the one shared list; no assignment happens, so no instance variable is created. When every object needs its own list, create it in `__init__` with `self.songs = []`.
+
+## Predict the output
+
+<Predict>
+
+```python
+class Counter:
+    total = 0
+
+    def __init__(self):
+        self.total += 1
+
+a = Counter()
+b = Counter()
+print(a.total, b.total, Counter.total)
+```
+
+```output
+1 1 0
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Bike:
+    wheels = 2
+
+x = Bike()
+y = Bike()
+Bike.wheels = 3
+x.wheels = 4
+print(x.wheels, y.wheels)
+```
+
+```output
+4 3
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Cart:
+    items = []
+
+    def __init__(self, owner):
+        self.owner = owner
+
+a = Cart("Ann")
+b = Cart("Bo")
+a.items.append("tea")
+b.items = ["milk"]
+print(a.items, b.items, Cart.items)
+```
+
+```output
+['tea'] ['milk'] ['tea']
+```
+
+</Predict>
+
+## Common mistakes
+
+**Reading an instance variable that was never created.** Instance variables exist only after something assigns them:
+
+```python
+class Account:
+    def __init__(self):
+        self.balance = 0
+
+acc = Account()
+print(acc.owner)
+```
+
+```error
+AttributeError: 'Account' object has no attribute 'owner'
+```
+
+**Using a bare name instead of `self.name`.** Inside a method, `balance = 0` creates a local variable that disappears when the method returns. The object's state needs `self.balance`.
+
+**Expecting the class to change.** `obj.x = 5` never changes `Class.x`. Use `Class.x = 5` when you mean everyone.
+
+**Forgetting the class name when reading a class variable inside a method.** Writing just `issued` instead of `Ticket.issued` (or `self.issued`) raises a `NameError`, because class-body names are not in a method's scope:
+
+```python
+class Ticket:
+    issued = 0
+
+    def count(self):
+        return issued
+
+print(Ticket().count())
+```
+
+```error
+NameError: name 'issued' is not defined
+```
+
+## Exam traps
+
+- **`self.total += 1` on a class variable** reads the class value (0), adds 1 and stores the result in the **instance**. The class variable stays 0, as the first Predict shows.
+- **Assignment through an instance never reaches the class.** Assignment through the class changes what every non-shadowing instance reads.
+- **Order of events matters.** A shadowing instance variable ignores later class changes; an instance without one follows them.
+- **Mutable class variables are shared**, and `append`/`extend` modify them without shadowing. Reassigning (`b.items = [...]`) creates an instance variable instead.
+- **Trace carefully, line by line.** Write down the class value and each instance's own values after every statement.
+
+## Try it
+
+Open the [Playground](/playground). Build a class `Invoice` with a class variable `tax_rate = 0.2` and instance variables `number` and `net`. Create two invoices and print `net * (1 + tax_rate)` through `self.tax_rate`. Then set `tax_rate = 0.0` on one instance only, print both again, and finally change `Invoice.tax_rate` and predict which invoice reacts before running it.
+
+When you're ready, [practise this objective](/practice?objective=4.2.1).

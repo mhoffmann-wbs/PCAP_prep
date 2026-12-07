@@ -1,0 +1,305 @@
+export const meta = {
+  objectiveId: '6.1.2',
+  updated: '2026-12-07',
+  tldr: 'Syntax errors stop the program before it runs, runtime errors raise an exception while it runs, and logic errors give wrong results without any message. Read a traceback from the bottom up, add diagnostic `print()` calls or step through the code to watch the values, fix the root cause, and rerun your tests.',
+  subpointsCovered: ['6.1.2.1', '6.1.2.2', '6.1.2.3', '6.1.2.4', '6.1.2.5'],
+  links: [
+    { title: 'Errors and Exceptions (tutorial)', url: 'https://docs.python.org/3/tutorial/errors.html' },
+    { title: 'Built-in exceptions', url: 'https://docs.python.org/3/library/exceptions.html' },
+    { title: 'traceback module', url: 'https://docs.python.org/3/library/traceback.html' },
+  ],
+}
+
+## Big idea
+
+A **defect** (a bug) is a mistake in the program that makes it behave differently from what you intended. **Debugging** is the detective work of finding the cause and removing it. The cause is often not where the symptom shows up, so the skill is to *observe* what really happens instead of guessing.
+
+Defects come in three kinds, and the kind tells you how to look for it:
+
+- A **syntax error**: the code breaks the grammar of Python. Python refuses to run the program at all and points at the problem.
+- A **runtime error**: the code is valid, but something goes wrong while it runs (dividing by zero, a missing file, a wrong type). Python raises an exception and prints a traceback.
+- A **logic error**: the program runs to the end without any message but gives a wrong answer, because the idea or the formula is wrong. These are the hardest, because nothing tells you something is wrong.
+
+The debugging loop: **reproduce** the problem, **observe** (read the message, print values, step through), **find** the root cause, **fix** it, then **rerun** your tests (lesson [6.1.1](/learn/6.1.1)) to confirm the fix and to be sure nothing else broke.
+
+## Walkthrough
+
+### Syntax errors
+
+Python checks the whole file's grammar before running a single line, so a syntax error means nothing ran, not even the lines above it:
+
+```python
+print("start")
+if 3 > 2
+    print("yes")
+```
+
+```error
+SyntaxError: expected ':'
+```
+
+The message names the problem (a missing colon) and the traceback shows the line. Typical causes: missing colon, unclosed bracket or quote, wrong keyword spelling, `=` where `==` was meant in a condition, and inconsistent indentation (`IndentationError` is a kind of syntax error). Remember that the real cause can be on the line **before** the one reported: an unclosed parenthesis makes Python complain about the next line.
+
+### Runtime errors and tracebacks
+
+When an exception is not handled, Python prints a **traceback**: the chain of function calls that led to it. Read it from the **bottom up**:
+
+1. The **last line** is the exception type and message: *what* went wrong.
+2. The line above it is where it was raised: *where*.
+3. The lines further up are the calls that led there (most recent call last): *how we got there*.
+
+```python
+def average(values):
+    return sum(values) / len(values)
+
+def report(scores):
+    print("Average:", average(scores))
+
+report([])
+```
+
+```error
+ZeroDivisionError: division by zero
+```
+
+The full traceback (shown in the Playground when you run this) lists three frames: the call `report([])` at module level, the call to `average(scores)` inside `report`, and the failing line inside `average`. The last line says `ZeroDivisionError`; the frame above it shows the exact expression. The traceback tells you *where it crashed*, but the real defect may be higher up: here, `report` should probably refuse an empty list. The common exception types and their usual cause:
+
+| Exception | Usual cause |
+| --- | --- |
+| `NameError` | a variable or function name is misspelled or not defined yet |
+| `TypeError` | an operation on the wrong type, or a wrong number of arguments |
+| `ValueError` | the right type with an unusable value, such as `int("abc")` |
+| `IndexError` / `KeyError` | an index or key that is not there |
+| `AttributeError` | the object has no such attribute or method |
+| `ZeroDivisionError` | dividing by zero |
+
+```python
+prices = {"tea": 3, "cake": 5}
+print(prices["coffee"])
+```
+
+```error
+KeyError: 'coffee'
+```
+
+### Logic errors
+
+The program below runs without any error and prints a wrong result. It is meant to give the average of the three exam scores:
+
+```python
+scores = [70, 80, 90]
+total = 0
+for s in scores:
+    total += s
+average = total / len(scores) + 1
+print(average)
+```
+
+```output
+81.0
+```
+
+Nothing crashed, so no traceback helps. You find these by **comparing actual and expected results**: you know the average should be 80, so something in the formula adds one. Tests (a case with a known answer) are the best way to spot logic errors early. Common culprits are off-by-one errors in ranges, `>` versus `>=`, wrong operator precedence, variables that are never updated, and a loop that processes the wrong range.
+
+### Diagnostic output
+
+The simplest tool is a temporary `print()` that shows what the program really does, for instance the value of a variable, which branch ran, or that a function was reached at all. Label your prints so you can tell them apart:
+
+```python
+def apply_discount(price, percent):
+    print("DEBUG price:", price, "percent:", percent)
+    discounted = price - price * percent
+    print("DEBUG discounted:", discounted)
+    return discounted
+
+print(apply_discount(80, 25))
+```
+
+```output
+DEBUG price: 80 percent: 25
+DEBUG discounted: -1920
+-1920
+```
+
+The trace shows the culprit: `percent` is `25`, but the formula expects a fraction like `0.25`. Either convert (`percent / 100`) or change the input. Other helpful things to print: `type(x)`, `len(x)`, the loop counter, and `repr(x)` (which shows hidden things such as a trailing `"\n"` or spaces). Print to `sys.stderr` if you want your debug lines separate from normal output. Remove the debug prints when you are done.
+
+### Tracing step by step
+
+A **trace** means following the program one line at a time and writing down how each variable changes, like a human interpreter. You can do it on paper with a table, or let a tool do it. This app has one: the **Step-through page** at [/step](/step) runs your code line by line and shows the variables of every frame and the output so far, so you can see exactly where a value goes wrong. Professional tools are called **debuggers**: you set a **breakpoint** (a line where execution pauses), then step through and inspect variables. Python has a built-in one, `pdb`, and every code editor has one built in. Both work like the Step-through page.
+
+A trace of a small loop by hand (`total` and `i` after each pass):
+
+```python
+total = 0
+for i in range(1, 4):
+    total += i
+    print("i =", i, "total =", total)
+print("final", total)
+```
+
+```output
+i = 1 total = 1
+i = 2 total = 3
+i = 3 total = 6
+final 6
+```
+
+### Inspecting values, expressions, calls and control flow
+
+While debugging, ask four questions and answer them by printing or stepping:
+
+- **Variables**: what is the value *and type* right now? A string `"5"` and an integer `5` print alike.
+- **Expressions**: what does each part of a complicated expression evaluate to? Split it into smaller steps stored in variables.
+- **Function calls**: were the arguments what I expected, and what was returned? A function that forgets `return` hands back `None`.
+- **Control flow**: did the `if` branch run, how many times did the loop run, did it stop too early?
+
+```python
+def classify(age):
+    if age > 18:
+        return "adult"
+    elif age == 18:
+        return "just adult"
+    return "minor"
+
+for age in (17, 18, 19):
+    print(age, classify(age))
+```
+
+```output
+17 minor
+18 just adult
+19 adult
+```
+
+If the specification says 18 counts as adult, the output for `18` shows the control flow is wrong: the `==` branch is separate and gives a different answer. Only by running the **boundary value** do you see it.
+
+### Fixing and verifying
+
+Fix the **root cause**, not just the symptom: wrapping the earlier division in `try`/`except` would silence the `ZeroDivisionError` but leave the logic broken. After fixing:
+
+1. rerun the exact input that failed,
+2. rerun the other tests, to catch a regression,
+3. keep the failing case as a new test, so the bug cannot return unnoticed.
+
+```python
+def average(values):
+    if not values:
+        return 0
+    return sum(values) / len(values)
+
+assert average([70, 80, 90]) == 80
+assert average([]) == 0
+print("fixed, tests pass")
+```
+
+```output
+fixed, tests pass
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+def mystery(n):
+    result = 0
+    for i in range(n):
+        result += i
+    return result
+
+print(mystery(4))
+```
+
+```output
+6
+```
+
+</Predict>
+
+<Predict>
+
+```python
+data = [3, 0, 2]
+for x in data:
+    try:
+        print(6 / x)
+    except ZeroDivisionError:
+        print("skip")
+```
+
+```output
+2.0
+skip
+3.0
+```
+
+</Predict>
+
+<Predict>
+
+```python
+count = 0
+for n in range(1, 10):
+    if n % 3 == 0:
+        count += 1
+print("DEBUG count:", count)
+print(count)
+```
+
+```output
+DEBUG count: 3
+3
+```
+
+</Predict>
+
+## Common mistakes
+
+**Reading the traceback from the top and stopping.** Start with the last line, then look at the line above it. Only then read upward for context.
+
+**Misspelled names.**
+
+```python
+total = 10
+print(totl)
+```
+
+```error
+NameError: name 'totl' is not defined
+```
+
+**Mixing types.** `input()` and files return strings:
+
+```python
+age = "17"
+print(age + 1)
+```
+
+```error
+TypeError: can only concatenate str (not "int") to str
+```
+
+**Changing several things at once.** If you change three things and the bug disappears, you do not know which change fixed it, or whether you created a new bug. Change one thing, rerun.
+
+**Guessing instead of looking.** Add a `print()` or step through, and check your assumption about the value.
+
+**Hiding the error.** A bare `except:` or `except: pass` makes the symptom vanish and the defect stay.
+
+**Leaving debug prints in.** They clutter the output and can break a program whose output is checked.
+
+## Exam traps
+
+- **Three kinds, three signs.** A SyntaxError appears before anything runs; a runtime error gives an exception while running; a logic error gives no message, only a wrong result.
+- **A syntax error stops the whole file.** Lines before the error do not run.
+- **The last line of a traceback names the exception;** the line above it shows where it happened.
+- **`IndentationError` is a syntax error.** So is a missing closing bracket, reported at a later line.
+- **Handling an exception is not fixing the bug.**
+- **After a fix, rerun the tests** and keep a test for the bug.
+- **Diagnostic output is not the final output.** Remove it or send it to `sys.stderr`.
+- **`NameError` for a typo, `TypeError` for wrong type, `ValueError` for wrong value:** many questions are simply "which exception?".
+
+## Try it
+
+Open the [Playground](/playground) and type this program with a bug of each kind, one at a time: a missing colon after `if`, then `print(10 / 0)`, then a function `average(a, b)` that returns `a + b / 2`. For each, say which kind it is, read the message, fix it, and prove the fix with an `assert`. Then paste the logic-error version into the [Step-through page](/step) and watch the values of `a` and `b` to see why the result is wrong.
+
+When you're ready, [practise this objective](/practice?objective=6.1.2).

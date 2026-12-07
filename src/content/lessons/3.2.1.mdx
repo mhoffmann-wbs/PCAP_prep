@@ -1,0 +1,273 @@
+export const meta = {
+  objectiveId: '3.2.1',
+  updated: '2026-12-07',
+  tldr: 'Strings are immutable: no operation changes one, every slice, concatenation, repetition or method call returns a new string. Strings compare with `==` and `<`, `>` by code points, so case matters and uppercase letters sort before lowercase ones; ordering goes character by character.',
+  subpointsCovered: ['3.2.1.1', '3.2.1.2', '3.2.1.3', '3.2.1.4', '3.2.1.5'],
+  links: [
+    { title: 'Text sequence type: str', url: 'https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str' },
+    { title: 'String methods', url: 'https://docs.python.org/3/library/stdtypes.html#string-methods' },
+    { title: 'Comparisons', url: 'https://docs.python.org/3/reference/expressions.html#comparisons' },
+  ],
+}
+
+## Big idea
+
+A string is **immutable**: once created, its characters can never be changed. Anything that looks like a change actually builds a **new** string object, and the old one stays as it was (until nothing refers to it any more). This affects every operation you use on strings:
+
+- **Assignment** `b = a` makes both names refer to the same string; since neither can change it, that is safe.
+- **Slicing** `s[1:4]`, **concatenation** `a + b`, **repetition** `s * 3` and **method calls** like `s.upper()` each return a new string and leave `s` unchanged.
+- To "change" a string you rebind the name: `s = s.upper()`.
+
+The second half is **comparison**. Strings are compared with `==`, `!=`, `<`, `<=`, `>`, `>=`. Equality needs the same characters in the same order. The relational operators use **lexicographical order** ("dictionary order"): compare the first characters, and only if they are equal move on to the next pair. Each character is compared by its **Unicode code point** (see [3.1.1](/learn/3.1.1)), which is why uppercase and lowercase letters behave differently.
+
+If you need a refresher on string basics, see the PCEP lesson [String methods](https://mhoffmann-wbs.github.io/PCEP_prep/learn/3.5.2).
+
+## Walkthrough
+
+### Immutability: no in-place change
+
+Trying to assign to a position fails:
+
+```python
+word = "cat"
+try:
+    word[0] = "b"
+except TypeError as e:
+    print(e)
+```
+
+```output
+'str' object does not support item assignment
+```
+
+A method call does not change the string either. It returns a new one, and if you ignore the result, nothing seems to happen:
+
+```python
+name = "Ada"
+name.upper()
+print(name)
+name = name.upper()
+print(name)
+```
+
+```output
+Ada
+ADA
+```
+
+The first `upper()` created `"ADA"` and threw it away. The second line rebinds `name` to the new string.
+
+### Tracing operations that create new strings
+
+You can see the separate objects with `id()` (an object's identity) or with the `is` operator. Don't print the id numbers themselves; compare them:
+
+```python
+a = "bike"
+b = a
+c = a + "s"
+print(b is a)
+print(c is a)
+print(a, c)
+```
+
+```output
+True
+False
+bike bikes
+```
+
+`b = a` copies the reference, so `b is a`. The concatenation made a new string `"bikes"` and `a` still holds `"bike"`.
+
+Here is a longer trace. Follow each line and note that every step produces a fresh value:
+
+```python
+s = "tea"
+t = s + " time"
+u = t[0:3] * 2
+v = u.replace("tea", "milk")
+print(s)
+print(t)
+print(u)
+print(v)
+```
+
+```output
+tea
+tea time
+teatea
+milkmilk
+```
+
+`s` is untouched by all of it. `u` is `"tea"` repeated twice; `replace` swaps every `tea` for `milk` and returns a new string, while `u` still reads `teatea`.
+
+Combining operations gives a chain; work from the inside out, or left to right for methods:
+
+```python
+print("  Hello World ".strip().lower().split()[0][::-1])
+```
+
+```output
+olleh
+```
+
+(`strip()` removes outer spaces, `lower()` lowercases, `split()` makes a list of two words, `[0]` takes the first, `[::-1]` reverses it.)
+
+### Comparing strings
+
+`==` is `True` only if both strings have exactly the same characters, so case and spaces count:
+
+```python
+print("Rice" == "Rice")
+print("Rice" == "rice")
+print("rice" == "rice ")
+print("rice" != "RICE")
+```
+
+```output
+True
+False
+False
+True
+```
+
+### Lexicographical ordering and code points
+
+For `<`, `>`, `<=`, `>=`, Python compares character by character from the left, using code points, and the first difference decides. If one string is the start of the other, the shorter one is smaller.
+
+```python
+print("apple" < "banana")
+print("apple" < "apricot")
+print("app" < "apple")
+print("apple" < "Apple")
+print(ord("a"), ord("A"))
+```
+
+```output
+True
+True
+True
+False
+97 65
+```
+
+`"apple" < "apricot"`: `a`=`a`, `p`=`p`, then `p` (112) vs `r` (114), so `True`. `"apple" < "Apple"` is `False` because lowercase `a` (97) is *greater* than uppercase `A` (65). Every uppercase letter is smaller than every lowercase one, so `"Zebra" < "ant"` is `True`.
+
+Digits are strings too, and they are compared as characters, not numbers:
+
+```python
+print("10" < "9", int("10") < int("9"))
+print("Z" < "a", "a" < "B")
+```
+
+```output
+True False
+True False
+```
+
+`"1"` (49) comes before `"9"` (57), so `"10" < "9"`. To compare numerically, convert with `int()` first. To compare **ignoring case**, make both sides the same case: `a.lower() == b.lower()`.
+
+### Combining everything
+
+```python
+words = ["pear", "Apple", "fig", "apple"]
+print(sorted(words))
+print(sorted(words, key=str.lower))
+print("fig" * 2 > "fi" + "g")
+```
+
+```output
+['Apple', 'apple', 'fig', 'pear']
+['Apple', 'apple', 'fig', 'pear']
+True
+```
+
+`sorted()` uses the same ordering as `<`, so `"Apple"` (capital) sorts first. In the second line, the case-insensitive key puts equal-lowercase words next to each other and keeps their original relative order. And `"fig" * 2` is `"figfig"`, which is greater than `"fig"` because `"fig"` is its start.
+
+## Predict the output
+
+<Predict>
+
+```python
+s = "level"
+t = s.upper()
+s = s + "!"
+print(s, t)
+```
+
+```output
+level! LEVEL
+```
+
+</Predict>
+
+<Predict>
+
+```python
+print("Python" < "python", "abc" < "abd", "a" * 3 == "aaa")
+```
+
+```output
+True True True
+```
+
+</Predict>
+
+<Predict>
+
+```python
+x = "ab"
+y = x * 2
+x += "c"
+print(x, y, y[1:3])
+```
+
+```output
+abc abab ba
+```
+
+</Predict>
+
+## Common mistakes
+
+**Expecting a method to change the string.** `s.strip()` on its own line does nothing visible; assign the result.
+
+**Item assignment.** `s[0] = "X"` raises a `TypeError`; build a new string instead, such as `"X" + s[1:]`.
+
+```python
+s = "hello"
+s[0] = "J"
+```
+
+```error
+TypeError: 'str' object does not support item assignment
+```
+
+**Comparing a number with a string.** `==` quietly gives `False`, but `<` raises:
+
+```python
+print(5 == "5")
+print(5 < "5")
+```
+
+```error
+TypeError: '<' not supported between instances of 'int' and 'str'
+```
+
+(The first line prints `False` before the error appears; only the error is shown here.)
+
+**Forgetting case.** `"Yes" == "yes"` is `False`. Normalise with `lower()` first.
+
+## Exam traps
+
+- **Ignored return value.** `s.upper()` without assignment leaves `s` unchanged; a typical question prints `s` afterwards.
+- **Uppercase sorts first.** `"B" < "a"` is `True`, and `sorted(["b", "A", "a", "B"])` gives `['A', 'B', 'a', 'b']`.
+- **Strings of digits compare as text.** `"100" < "20"` is `True`.
+- **Prefix rule.** `"abc" < "abcd"` is `True`: the shorter prefix is smaller.
+- **Slicing never fails.** `"abc"[5:10]` is `""`, a new empty string, not an error; only indexing out of range raises.
+- **`+=` creates a new string** and rebinds the name; it does not modify the old object.
+
+## Try it
+
+Open the [Playground](/playground) and write a small program with a title such as `"The quiet Garden"`. Create new strings from it with a slice, `*`, `+` and three methods, printing the original after each step to prove it never changed. Then compare `"Garden" < "garden"`, `"a" < "B"` and `"9" < "10"` and explain each result with `ord()`. For code points, revisit [3.1.1](/learn/3.1.1); for checking what a string contains, continue with [3.2.2](/learn/3.2.2).
+
+When you're ready, [practise this objective](/practice?objective=3.2.1).

@@ -1,0 +1,321 @@
+export const meta = {
+  objectiveId: '5.4.3',
+  updated: '2026-12-07',
+  tldr: 'A `pathlib.Path` object represents a file or folder path. Combine paths with `/`, check `is_absolute()`, list a folder with `iterdir()`, and read or write whole files with `read_text()`, `write_text()`, `read_bytes()` and `write_bytes()`.',
+  subpointsCovered: ['5.4.3.1', '5.4.3.2', '5.4.3.3', '5.4.3.4', '5.4.3.5'],
+  links: [
+    { title: 'pathlib: Object-oriented filesystem paths', url: 'https://docs.python.org/3/library/pathlib.html' },
+    { title: 'Path.iterdir()', url: 'https://docs.python.org/3/library/pathlib.html#pathlib.Path.iterdir' },
+    { title: 'Path.read_text() and write_text()', url: 'https://docs.python.org/3/library/pathlib.html#pathlib.Path.read_text' },
+  ],
+}
+
+## Big idea
+
+So far you have passed file locations around as plain strings such as `"logs/monday.txt"`. That works, but strings know nothing about paths: gluing them together by hand with `+` and `"/"` is easy to get wrong, and Windows and macOS use different separators.
+
+The `pathlib` module in the standard library offers a better way: a **`Path` object** that represents a location on disk. A `Path` knows how to join itself with other parts, how to split off its name and extension, whether it is absolute, and it can read, write and list things directly. Creating a `Path` does not touch the disk; the file or folder does not even have to exist until you ask the path to do something with it.
+
+## Walkthrough
+
+### Creating and combining paths
+
+Import `Path` and build one from a string. The `/` operator joins a path with another part, so you never type a separator yourself:
+
+```python
+from pathlib import Path
+
+base = Path("photos")
+p = base / "2026" / "beach.jpg"
+print(p)
+print(type(p).__name__ == "PosixPath" or type(p).__name__ == "WindowsPath")
+print(p.name, p.suffix, p.stem)
+print(p.parent)
+print(p.parts)
+```
+
+```output
+photos/2026/beach.jpg
+True
+beach.jpg .jpg beach
+photos/2026
+('photos', '2026', 'beach.jpg')
+```
+
+Passing several parts to `Path(...)` is the same as using `/`, and `with_suffix()`, `with_name()` and `/ ".."` build related paths:
+
+```python
+from pathlib import Path
+
+p = Path("photos") / "2026" / "beach.jpg"
+print(Path("photos", "2026", "beach.jpg") == p)
+print(p.with_suffix(".png"))
+print(p.with_name("sunset.jpg"))
+print(p / ".." / "index.html")
+```
+
+```output
+True
+photos/2026/beach.png
+photos/2026/sunset.jpg
+photos/2026/beach.jpg/../index.html
+```
+
+Useful parts: `.name` (last component), `.stem` (name without the extension), `.suffix` (the extension, with the dot), `.parent` (the folder containing it) and `.parts` (a tuple of all components). A `Path` is immutable: methods such as `with_suffix()` return a **new** path. Paths print with the separator of the system you run on; the examples here show the forward-slash form.
+
+### Relative and absolute paths
+
+An **absolute path** starts at the root of the filesystem (`/home/ana/notes.txt`, or `C:\Users\ana\notes.txt` on Windows) and means the same wherever the program runs. A **relative path** is interpreted from the **current working directory**, the folder the program runs in, so it can mean different files in different places.
+
+```python
+from pathlib import Path
+
+rel = Path("notes") / "todo.txt"
+root = Path("/") / "data" / "todo.txt"
+print(rel.is_absolute(), root.is_absolute())
+print(Path.cwd().is_absolute())
+print((Path.cwd() / rel).is_absolute())
+```
+
+```output
+False True
+True
+True
+```
+
+`Path.cwd()` returns the current working directory as an absolute path (what it prints depends on your machine, so the example only checks `is_absolute()`). `Path.home()` returns your home folder, and `p.resolve()` turns a relative path into an absolute one. Joining with `/` is special in one case: if the right-hand part is absolute, it replaces everything on the left:
+
+```python
+from pathlib import Path
+
+print(Path("photos") / "/tmp/x.txt")
+```
+
+```output
+/tmp/x.txt
+```
+
+### Checking and creating
+
+These methods ask the disk and return `True` or `False`: `exists()`, `is_file()`, `is_dir()`. Folders are created with `mkdir()`; `parents=True` creates missing parents too and `exist_ok=True` stops it complaining if the folder is already there.
+
+```python
+from pathlib import Path
+
+folder = Path("recipes") / "soups"
+print(folder.exists())
+folder.mkdir(parents=True, exist_ok=True)
+print(folder.exists(), folder.is_dir(), folder.is_file())
+folder.mkdir(parents=True, exist_ok=True)
+print("second mkdir was fine")
+```
+
+```output
+False
+True True False
+second mkdir was fine
+```
+
+### Listing a folder with `iterdir()`
+
+`iterdir()` yields a `Path` for each entry inside a folder (files and sub-folders, not their contents). **The order is not guaranteed**, so use `sorted()` whenever the order matters. The yielded paths include the folder, so use `.name` for just the file name:
+
+<Project>
+
+```file:logs/monday.txt
+rain
+```
+
+```file:logs/tuesday.txt
+sun
+```
+
+```file:logs/archive/old.txt
+fog
+```
+
+```python
+from pathlib import Path
+
+logs = Path("logs")
+for entry in sorted(logs.iterdir()):
+    kind = "folder" if entry.is_dir() else "file"
+    print(entry.name, kind)
+
+texts = [p.name for p in sorted(logs.iterdir()) if p.suffix == ".txt"]
+print(texts)
+```
+
+```output
+archive folder
+monday.txt file
+tuesday.txt file
+['monday.txt', 'tuesday.txt']
+```
+
+</Project>
+
+`iterdir()` is not recursive: `old.txt` inside `archive` does not appear. If the folder does not exist, iterating raises `FileNotFoundError`.
+
+### Reading and writing text
+
+`write_text()` creates or overwrites a file with a string; `read_text()` returns the whole file as a string. Both open and close the file for you, so no `with` is needed:
+
+```python
+from pathlib import Path
+
+diary = Path("diary.txt")
+count = diary.write_text("Dear diary,\nIt rained.\n")
+print(count)
+text = diary.read_text()
+print(text.splitlines())
+print(diary.read_text(encoding="utf-8") == text)
+```
+
+```output
+23
+['Dear diary,', 'It rained.']
+True
+```
+
+`write_text()` returns the number of characters written and always **overwrites**. To append you still need `with diary.open("a") as f:`, because `Path.open()` works like the built-in `open()`. Both methods accept an `encoding` argument; passing `"utf-8"` explicitly keeps the program independent of the machine's default.
+
+### Reading and writing bytes
+
+`write_bytes()` and `read_bytes()` are the binary twins, using `bytes`:
+
+```python
+from pathlib import Path
+
+pixel = Path("pixel.bin")
+print(pixel.write_bytes(b"\x89PNG\r\n"))
+data = pixel.read_bytes()
+print(data, data[:4])
+print(pixel.stat().st_size)
+```
+
+```output
+6
+b'\x89PNG\r\n' b'\x89PNG'
+6
+```
+
+`stat().st_size` is the file size in bytes. Using the wrong pair does not crash, but gives the wrong type: `read_text()` on a binary file decodes it (and may raise `UnicodeDecodeError`), `read_bytes()` on text gives `bytes`.
+
+## Predict the output
+
+<Predict>
+
+```python
+from pathlib import Path
+
+p = Path("data") / "reports" / "2026.csv"
+print(p.parent.name, p.stem, p.suffix)
+print(p.is_absolute())
+```
+
+```output
+reports 2026 .csv
+False
+```
+
+</Predict>
+
+<Predict>
+
+```file:box/a.txt
+x
+```
+
+```file:box/b.log
+y
+```
+
+```python
+from pathlib import Path
+
+names = sorted(p.name for p in Path("box").iterdir())
+print(names)
+print(len([p for p in Path("box").iterdir() if p.suffix == ".txt"]))
+```
+
+```output
+['a.txt', 'b.log']
+1
+```
+
+</Predict>
+
+<Predict>
+
+```python
+from pathlib import Path
+
+f = Path("t.txt")
+f.write_text("first")
+f.write_text("second")
+print(f.read_text())
+```
+
+```output
+second
+```
+
+</Predict>
+
+## Common mistakes
+
+**Adding strings and paths with `+`.** Use `/`:
+
+```python
+from pathlib import Path
+
+print(Path("a") + "b")
+```
+
+```error
+TypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'
+```
+
+**Joining two plain strings with `/`.** Only a `Path` on the left (or right) knows what `/` means, so `"a" / "b"` fails. Start with `Path("a") / "b"`.
+
+**Expecting `write_text()` to append.** Every call replaces the file.
+
+**Writing `bytes` with `write_text()`, or `str` with `write_bytes()`.**
+
+```python
+from pathlib import Path
+
+Path("x.bin").write_bytes("text")
+```
+
+```error
+TypeError: memoryview: a bytes-like object is required, not 'str'
+```
+
+**Forgetting that creating a `Path` creates nothing.** `Path("new") / "file.txt"` does not make the folder; call `mkdir()` first, or `write_text()` raises `FileNotFoundError`.
+
+**Relying on `iterdir()` order.** The same program can list files differently on another system. Sort the result.
+
+## Exam traps
+
+- **Immutability.** `p.with_suffix(".png")` returns a new path; `p` itself is unchanged unless you reassign.
+- **`.suffix` includes the dot** (`".txt"`); `.stem` does not include it.
+- **`/` with an absolute right-hand side** throws away the left part.
+- **`iterdir()` is one level deep and unordered**, and yields `Path` objects, not strings.
+- **`write_text()` / `write_bytes()` overwrite.** They behave like mode `"w"` / `"wb"`.
+- **`read_text()` returns `str`, `read_bytes()` returns `bytes`.** Pick the pair that matches the file.
+- **`Path.cwd()`** is where the program runs, not where the script file lives.
+- **`exists()` is `True` for files and folders;** use `is_file()` or `is_dir()` to tell them apart.
+
+## Try it
+
+Open the [Playground](/playground) and, using only `pathlib`:
+
+1. create the folder `garden/notes` with `mkdir(parents=True, exist_ok=True)`,
+2. write two or three `.txt` files and one `.bin` file into it with `write_text()` and `write_bytes()`,
+3. list the folder with `sorted(folder.iterdir())` and print each `name`, `suffix` and size,
+4. read one text file back with `read_text()` and print its lines,
+5. print `folder.is_absolute()` and `folder.resolve().is_absolute()`.
+
+When you're ready, [practise this objective](/practice?objective=5.4.3).

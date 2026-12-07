@@ -1,0 +1,287 @@
+export const meta = {
+  objectiveId: '2.2.1',
+  updated: '2026-12-07',
+  tldr: 'A custom exception is a class that inherits from `Exception` (or from a more specific exception class). Give it a clear name, pass useful information to it, and group related ones under a shared base class so callers can catch either the specific case or the whole family.',
+  subpointsCovered: ['2.2.1.1', '2.2.1.2', '2.2.1.3', '2.2.1.4'],
+  links: [
+    { title: 'User-defined exceptions', url: 'https://docs.python.org/3/tutorial/errors.html#user-defined-exceptions' },
+    { title: 'Exception hierarchy', url: 'https://docs.python.org/3/library/exceptions.html#exception-hierarchy' },
+    { title: 'Classes: inheritance', url: 'https://docs.python.org/3/tutorial/classes.html#inheritance' },
+  ],
+}
+
+## Big idea
+
+The built-in exceptions describe general problems (`ValueError`, `KeyError`). Your program has its own problems: "the invoice was already paid", "the bike is not in stock". A **custom exception** is a class you write to name such a condition. Callers can then catch exactly that problem and nothing else.
+
+A custom exception is just a class that **inherits** from an existing exception class ([2.1.3](/learn/2.1.3) covers the hierarchy). The simplest one has no body at all:
+
+```text
+class OutOfStock(Exception):
+    pass
+```
+
+Because it inherits from `Exception`, everything from the earlier lessons works with it: `raise` ([2.1.4](/learn/2.1.4)), `except ... as e`, `args` and handler order ([2.1.1](/learn/2.1.1)).
+
+## Walkthrough
+
+### Define, raise, handle
+
+Inherit from `Exception` unless a more specific built-in parent fits better (for example `ValueError` for "bad value" problems). Do not inherit from `BaseException` directly: a plain `except Exception` would then miss your exception.
+
+```python
+class OutOfStock(Exception):
+    pass
+
+stock = {"helmet": 2, "bell": 0}
+
+def sell(item):
+    if stock.get(item, 0) == 0:
+        raise OutOfStock(item)
+    stock[item] -= 1
+    return f"sold one {item}"
+
+for item in ["helmet", "bell"]:
+    try:
+        print(sell(item))
+    except OutOfStock as e:
+        print("cannot sell", e)
+```
+
+```output
+sold one helmet
+cannot sell bell
+```
+
+The argument given to `OutOfStock(item)` is stored in `e.args` and printed by `print(e)`, exactly like for built-in exceptions.
+
+### Useful information in the exception
+
+An exception that only says "something failed" is little help. Two ways to include details:
+
+**1. Pass a good message.** Often that is all you need:
+
+```python
+class InvalidAge(ValueError):
+    pass
+
+def set_age(age):
+    if age < 0:
+        raise InvalidAge(f"age cannot be negative: {age}")
+    return age
+
+try:
+    set_age(-5)
+except InvalidAge as e:
+    print(e)
+    print(e.args)
+```
+
+```output
+age cannot be negative: -5
+('age cannot be negative: -5',)
+```
+
+**2. Store data as attributes** by writing your own `__init__`. Call `super().__init__(...)` (the parent class's initialiser) with the message so `args` and `str(e)` keep working, then add your own attributes:
+
+```python
+class InsufficientFunds(Exception):
+    def __init__(self, balance, needed):
+        super().__init__(f"balance {balance}, needed {needed}")
+        self.balance = balance
+        self.needed = needed
+
+def pay(balance, price):
+    if price > balance:
+        raise InsufficientFunds(balance, price)
+    return balance - price
+
+try:
+    pay(20, 35)
+except InsufficientFunds as e:
+    print(e)
+    print("missing:", e.needed - e.balance)
+    print(e.args)
+```
+
+```output
+balance 20, needed 35
+missing: 15
+('balance 20, needed 35',)
+```
+
+The handler can now compute with `e.needed` and `e.balance` instead of parsing a message. Note `e.args` holds what was passed to `super().__init__`, not the arguments of your own `__init__`.
+
+### Organising exceptions into a hierarchy
+
+Related problems can share a **base exception** of your own, with the specific ones inheriting from it. A caller then chooses: catch one specific case, or catch the whole family with the base class (the superclass-handler rule from 2.1.3).
+
+```python
+class LibraryError(Exception):
+    """Base class for all errors of the library program."""
+
+class BookNotFound(LibraryError):
+    pass
+
+class BookAlreadyBorrowed(LibraryError):
+    pass
+
+catalog = {"Dune": "free", "Emma": "borrowed"}
+
+def borrow(title):
+    if title not in catalog:
+        raise BookNotFound(title)
+    if catalog[title] == "borrowed":
+        raise BookAlreadyBorrowed(title)
+    catalog[title] = "borrowed"
+    return "enjoy " + title
+
+for title in ["Dune", "Emma", "Ulysses"]:
+    try:
+        print(borrow(title))
+    except BookAlreadyBorrowed as e:
+        print("wait for it:", e)
+    except LibraryError as e:
+        print("library problem:", type(e).__name__, e)
+```
+
+```output
+enjoy Dune
+wait for it: Emma
+library problem: BookNotFound Ulysses
+```
+
+The specific branch comes first; `LibraryError` catches every other member of the family. The text inside the triple quotes is a **docstring**, a description of the class; it replaces the need for `pass`.
+
+You can inspect the family like any other tree:
+
+```python
+class LibraryError(Exception):
+    pass
+
+class BookNotFound(LibraryError):
+    pass
+
+print(BookNotFound.__bases__[0].__name__)
+print(issubclass(BookNotFound, Exception))
+print(issubclass(LibraryError, BookNotFound))
+```
+
+```output
+LibraryError
+True
+False
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+class PriceError(Exception):
+    pass
+
+try:
+    raise PriceError("too high", 99)
+except PriceError as e:
+    print(e.args)
+```
+
+```output
+('too high', 99)
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class ShopError(Exception):
+    pass
+
+class SoldOut(ShopError):
+    pass
+
+try:
+    raise SoldOut("cake")
+except ValueError:
+    print("value")
+except ShopError as e:
+    print("shop:", e)
+```
+
+```output
+shop: cake
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class TooMany(Exception):
+    def __init__(self, count):
+        super().__init__("limit is 5")
+        self.count = count
+
+try:
+    raise TooMany(8)
+except TooMany as e:
+    print(e, e.count, e.args)
+```
+
+```output
+limit is 5 8 ('limit is 5',)
+```
+
+</Predict>
+
+## Common mistakes
+
+**Forgetting `super().__init__()` in a custom `__init__`.** Your attributes work, but the message you meant to give the exception is never set; `str(e)` just shows the raw constructor arguments:
+
+```python
+class Broken(Exception):
+    def __init__(self, code):
+        self.code = code
+
+e = Broken(404)
+print(e.code, str(e))
+```
+
+```output
+404 404
+```
+
+Add `super().__init__(f"error code {code}")` to get a readable message.
+
+**Inheriting from the wrong class.** A class that does not inherit from `BaseException` cannot be raised at all:
+
+```python
+class NotAnError:
+    pass
+
+raise NotAnError()
+```
+
+```error
+TypeError: exceptions must derive from BaseException
+```
+
+**Inheriting directly from `BaseException`.** Then `except Exception` does not catch it. Use `Exception` or a subclass.
+
+**Putting the base class first in the `except` branches.** `except LibraryError` above `except BookNotFound` makes the second branch unreachable.
+
+## Exam traps
+
+- **Which class to inherit from.** `class MyError(Exception):` is the standard answer.
+- **A base class catches the family.** `except LibraryError` handles `BookNotFound` too, but `except BookNotFound` does not handle a plain `LibraryError`.
+- **`args` after a custom `__init__`.** `args` contains what was passed to `super().__init__`; without that call it holds the arguments of the constructor call.
+- **`pass` or a docstring is a complete class body.** No other code is needed for a working exception.
+- **Order of branches** still decides which handler runs: specific first.
+
+## Try it
+
+Open the [Playground](/playground) and model a pet shelter: define `ShelterError(Exception)`, then `PetNotFound` and `PetAlreadyAdopted` inheriting from it. Write `adopt(name)` that raises them, with the pet's name in the message. Handle `PetAlreadyAdopted` in its own branch and everything else with `ShelterError`. Then give `PetNotFound` an `__init__` that stores a `name` attribute and calls `super().__init__`.
+
+When you're ready, [practise this objective](/practice?objective=2.2.1).

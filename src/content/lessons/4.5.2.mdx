@@ -1,0 +1,422 @@
+export const meta = {
+  objectiveId: '4.5.2',
+  updated: '2026-12-07',
+  tldr: 'A class can list several bases: `class C(A, B):`. Python searches them in the method resolution order (`C.__mro__`): the class itself, then its bases left to right, with every class appearing before its own parents. In a diamond the shared base comes last, and `super()` means "next class in the MRO", which makes cooperative designs work.',
+  subpointsCovered: ['4.5.2.1', '4.5.2.2', '4.5.2.3', '4.5.2.4', '4.5.2.5'],
+  links: [
+    { title: 'Tutorial: Multiple Inheritance', url: 'https://docs.python.org/3/tutorial/classes.html#multiple-inheritance' },
+    { title: 'Built-in functions: super()', url: 'https://docs.python.org/3/library/functions.html#super' },
+    { title: 'The Python 2.3 Method Resolution Order (howto)', url: 'https://docs.python.org/3/howto/mro.html' },
+  ],
+}
+
+## Big idea
+
+**Multiple inheritance** means a class has more than one direct parent. A smart speaker is both an audio player and a voice assistant, so it can inherit from both:
+
+```text
+class SmartSpeaker(AudioPlayer, VoiceAssistant):
+    ...
+```
+
+The new question is: if both parents define a method with the same name, which one wins? Python answers with the **method resolution order** (**MRO**): a single, fixed list of classes that Python searches, in order, whenever you look up an attribute or method. The first class in the list that has the name provides it.
+
+You can always see the list:
+
+```text
+ClassName.__mro__      # a tuple of classes
+ClassName.mro()        # the same as a list
+```
+
+The rules, simplified:
+
+1. A class comes before its parents.
+2. Parents appear in the order you wrote them, left to right.
+3. Every class appears only once, and each class appears before its own parents (so `object` is always last).
+
+A **diamond** is the classic special shape: two classes inherit from the same base, and a fourth class inherits from both of those. Drawn out it looks like a diamond, and the shared base would be reachable by two paths. The MRO sorts that out so the shared base is visited exactly once.
+
+## Walkthrough
+
+### Defining a class with several bases
+
+```python
+class AudioPlayer:
+    def play(self):
+        return "playing audio"
+
+
+class VoiceAssistant:
+    def listen(self):
+        return "listening"
+
+
+class SmartSpeaker(AudioPlayer, VoiceAssistant):
+    pass
+
+
+s = SmartSpeaker()
+print(s.play(), "/", s.listen())
+print(SmartSpeaker.__bases__)
+```
+
+```output
+playing audio / listening
+(<class '__main__.AudioPlayer'>, <class '__main__.VoiceAssistant'>)
+```
+
+`SmartSpeaker` has both sets of methods. `__bases__` shows the direct parents in the order written.
+
+### Same method name in two parents: the MRO decides
+
+```python
+class Tablet:
+    def charge(self):
+        return "USB-C charging"
+
+
+class Phone:
+    def charge(self):
+        return "wireless charging"
+
+
+class Hybrid(Tablet, Phone):
+    pass
+
+
+class Hybrid2(Phone, Tablet):
+    pass
+
+
+print(Hybrid().charge())
+print(Hybrid2().charge())
+print([c.__name__ for c in Hybrid.__mro__])
+print([c.__name__ for c in Hybrid2.__mro__])
+```
+
+```output
+USB-C charging
+wireless charging
+['Hybrid', 'Tablet', 'Phone', 'object']
+['Hybrid2', 'Phone', 'Tablet', 'object']
+```
+
+Python searches `Hybrid`, then `Tablet` (finds `charge`, stops). `Phone.charge` is never reached. Swapping the order of the bases swaps the winner. **The order in the parentheses matters.**
+
+### The diamond
+
+```python
+class Device:
+    def info(self):
+        return "Device"
+
+
+class Camera(Device):
+    def info(self):
+        return "Camera"
+
+
+class Speaker(Device):
+    def info(self):
+        return "Speaker"
+
+
+class Doorbell(Camera, Speaker):
+    pass
+
+
+print([c.__name__ for c in Doorbell.__mro__])
+print(Doorbell().info())
+```
+
+```output
+['Doorbell', 'Camera', 'Speaker', 'Device', 'object']
+Camera
+```
+
+The shape is `Doorbell` at the bottom, `Camera` and `Speaker` on the sides, `Device` at the top. Notice that `Device` sits **after both** `Camera` and `Speaker` in the MRO: a shared parent must not be searched before every class that inherits from it. If only `Speaker` had an `info`, `Doorbell().info()` would find `Speaker.info`, not `Device.info`, because `Speaker` comes first.
+
+### Tracing with `super()`: "next in the MRO"
+
+`super()` does **not** mean "my parent". It means "the next class after the current one in the MRO of the object's class". In a diamond, that can be a sibling! Trace this by printing:
+
+```python
+class Device:
+    def start(self):
+        print("Device.start")
+
+
+class Camera(Device):
+    def start(self):
+        print("Camera.start")
+        super().start()
+
+
+class Speaker(Device):
+    def start(self):
+        print("Speaker.start")
+        super().start()
+
+
+class Doorbell(Camera, Speaker):
+    def start(self):
+        print("Doorbell.start")
+        super().start()
+
+
+Doorbell().start()
+print([c.__name__ for c in Doorbell.__mro__])
+```
+
+```output
+Doorbell.start
+Camera.start
+Speaker.start
+Device.start
+['Doorbell', 'Camera', 'Speaker', 'Device', 'object']
+```
+
+Step by step, following the MRO `Doorbell, Camera, Speaker, Device`:
+
+1. `Doorbell.start` prints, then `super()` means "next after `Doorbell`", which is `Camera`.
+2. `Camera.start` prints, then `super()` means "next after `Camera`" in **the MRO of `Doorbell`**, which is `Speaker`, even though `Speaker` is not `Camera`'s parent.
+3. `Speaker.start` prints, then its `super()` is `Device`.
+4. `Device.start` prints and does not call `super()`, so the chain ends.
+
+Every class ran exactly once. This is a **cooperative** design: each class calls `super()` and trusts the MRO to pick the next one. If `Camera.start` had called `Device.start(self)` directly, `Speaker.start` would have been skipped.
+
+### Cooperative `super()` with arguments
+
+When the chain passes through classes that don't know each other, a common pattern is to accept `**kwargs` and pass them on. Each class takes what it needs and forwards the rest:
+
+```python
+class Base:
+    def __init__(self, **kwargs):
+        print("Base.__init__", kwargs)
+        super().__init__()
+
+
+class Named(Base):
+    def __init__(self, name, **kwargs):
+        print("Named.__init__", name)
+        super().__init__(**kwargs)
+        self.name = name
+
+
+class Priced(Base):
+    def __init__(self, price, **kwargs):
+        print("Priced.__init__", price)
+        super().__init__(**kwargs)
+        self.price = price
+
+
+class Recipe(Named, Priced):
+    pass
+
+
+r = Recipe(name="soup", price=4)
+print(r.name, r.price)
+print([c.__name__ for c in Recipe.__mro__])
+```
+
+```output
+Named.__init__ soup
+Priced.__init__ 4
+Base.__init__ {}
+soup 4
+['Recipe', 'Named', 'Priced', 'Base', 'object']
+```
+
+`Named` passes `price=4` along in `kwargs`; the next class in the MRO, `Priced`, picks it up. `Base` ends the chain by calling `super().__init__()` with no arguments, which reaches `object`. The `self.name = name` line runs only after the chain returns, which is why the prints appear in this order.
+
+### When there is no valid order
+
+If the rules cannot be satisfied, Python refuses to create the class:
+
+```python
+class A:
+    pass
+
+
+class B(A):
+    pass
+
+
+class C(A, B):
+    pass
+```
+
+```error
+TypeError: Cannot create a consistent method resolution order (MRO) for bases A, B
+```
+
+`C(A, B)` demands that `A` come before `B`, but `B` inherits from `A`, so `B` must come before `A`. The two requirements contradict each other. Writing `C(B, A)` is fine.
+
+## Predict the output
+
+<Predict>
+
+```python
+class A:
+    def who(self):
+        return "A"
+
+
+class B(A):
+    pass
+
+
+class C(A):
+    def who(self):
+        return "C"
+
+
+class D(B, C):
+    pass
+
+
+print(D().who())
+print([c.__name__ for c in D.__mro__])
+```
+
+```output
+C
+['D', 'B', 'C', 'A', 'object']
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Top:
+    def go(self):
+        print("Top")
+
+
+class Left(Top):
+    def go(self):
+        print("Left")
+        super().go()
+
+
+class Right(Top):
+    def go(self):
+        print("Right")
+        super().go()
+
+
+class Bottom(Left, Right):
+    pass
+
+
+Bottom().go()
+```
+
+```output
+Left
+Right
+Top
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class X:
+    def f(self):
+        return "X"
+
+
+class Y:
+    def f(self):
+        return "Y"
+
+
+class Z(Y, X):
+    def f(self):
+        return "Z" + super().f()
+
+
+print(Z().f())
+```
+
+```output
+ZY
+```
+
+</Predict>
+
+## Common mistakes
+
+**Assuming `super()` always means the direct parent.** In a diamond it can mean a sibling, as in the `Doorbell` trace.
+
+**Calling a parent by name in a diamond.** `Device.start(self)` inside `Camera` skips `Speaker`. Use `super()` in every class of a cooperative hierarchy.
+
+**Listing a base before its own subclass.** This is the contradiction shown above:
+
+```python
+class Vehicle:
+    pass
+
+
+class Car(Vehicle):
+    pass
+
+
+class HybridCar(Vehicle, Car):
+    pass
+```
+
+```error
+TypeError: Cannot create a consistent method resolution order (MRO) for bases Vehicle, Car
+```
+
+**Forgetting to forward arguments.** If one class in the chain doesn't accept `**kwargs` and pass them on, the next class never gets its data:
+
+```python
+class Base:
+    def __init__(self):
+        pass
+
+
+class Named(Base):
+    def __init__(self, name):
+        super().__init__()   # forwards nothing
+        self.name = name
+
+
+class Priced(Base):
+    def __init__(self, price):
+        super().__init__()
+        self.price = price
+
+
+class Item(Named, Priced):
+    pass
+
+
+Item("pen")
+```
+
+```error
+TypeError: Priced.__init__() missing 1 required positional argument: 'price'
+```
+
+`Named.__init__` calls `super().__init__()`, and the next class in the MRO of `Item` is `Priced`, not `Base`. `Priced` needs a `price` that nobody forwarded. Compare with the `**kwargs` version in the walkthrough.
+
+## Exam traps
+
+- **Left to right.** `class D(B, C)` searches `B` before `C`. Swapping the bases changes which method wins.
+- **The diamond's top comes last.** In `D(B, C)` with `B(A)` and `C(A)`, the MRO is `D, B, C, A, object`. `A.method` is used only if neither `B` nor `C` defines it.
+- **`super()` follows the MRO of `type(self)`**, not the class where it is written. The same method can chain differently for a subclass.
+- **A class without `super()` ends the chain.** Classes later in the MRO are skipped.
+- **`object` is always last.**
+- **Inconsistent bases raise `TypeError`** when the class statement runs, not when you create an instance.
+
+## Try it
+
+In the [Playground](/playground) build the `Device`, `Camera`, `Speaker`, `Doorbell` diamond. First print `Doorbell.__mro__` and predict the order of the printed lines for `Doorbell().start()`. Then remove `super().start()` from `Camera` and see which prints disappear. Finally try `class Bad(Device, Camera)` and read the error.
+
+When you're ready, [practise this objective](/practice?objective=4.5.2).

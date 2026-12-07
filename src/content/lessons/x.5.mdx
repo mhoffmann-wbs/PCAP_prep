@@ -1,0 +1,200 @@
+export const meta = {
+  objectiveId: 'x.5',
+  updated: '2026-12-07',
+  tldr: '`assert condition, message` does nothing when the condition is true and raises `AssertionError` (with the optional message) when it is false. Use it to check your own assumptions while developing, not to validate user input.',
+  subpointsCovered: ['x.5.1', 'x.5.2', 'x.5.3'],
+  links: [
+    { title: 'The assert statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement' },
+    { title: 'AssertionError', url: 'https://docs.python.org/3/library/exceptions.html#AssertionError' },
+  ],
+}
+
+## Big idea
+
+An **assertion** is a sanity check you write into your code: "at this point, this must be true". If it is true, the program carries on and nothing is printed. If it is false, Python raises an `AssertionError` and the program stops (unless you handle it), so the bug shows up where the wrong assumption was made, not three functions later.
+
+This topic is on PCAP-31-03 (it is not tested separately on PCAP-31-04). It builds on [exception handling](/learn/2.1.1).
+
+## Walkthrough
+
+### Syntax: a condition and an optional message
+
+```text
+assert condition
+assert condition, message
+```
+
+`assert` is a **statement**, not a function: no parentheses are needed. The condition is evaluated like in an `if`; any falsy value (`False`, `0`, `""`, `[]`, `None`) counts as failure.
+
+```python
+def average(values):
+    assert len(values) > 0, "need at least one value"
+    return sum(values) / len(values)
+
+print(average([4, 6]))
+```
+
+```output
+5.0
+```
+
+With an empty list the assertion fails, and the message becomes the text of the error:
+
+```python
+def average(values):
+    assert len(values) > 0, "need at least one value"
+    return sum(values) / len(values)
+
+print(average([]))
+```
+
+```error
+AssertionError: need at least one value
+```
+
+Without a message you only get `AssertionError` with nothing after it:
+
+```python
+assert 1 > 2
+```
+
+```error
+AssertionError
+```
+
+### A failed assertion raises `AssertionError`
+
+`AssertionError` is an ordinary exception class, so you can catch it. The message you gave is its argument:
+
+```python
+try:
+    assert 1 > 2, "one is not bigger"
+except AssertionError as err:
+    print("caught:", err)
+```
+
+```output
+caught: one is not bigger
+```
+
+The message expression is only evaluated if the assertion fails. That is why you can put an f-string with the offending value there:
+
+```python
+price = -5
+try:
+    assert price >= 0, f"price must not be negative, got {price}"
+except AssertionError as err:
+    print(err)
+```
+
+```output
+price must not be negative, got -5
+```
+
+### When to use assertions
+
+Assertions are for **programmer errors**: conditions that should be impossible if your code is right (a list that your own function guarantees non-empty, a total that must equal the sum of its parts).
+
+They are **not** for checking data that comes from outside, such as user input or file content, because Python can be started with the `-O` option, which **removes all `assert` statements**. A check that vanishes must never be the only protection. For input use `if` plus `raise ValueError(...)`:
+
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError("age cannot be negative")
+    return age
+
+print(set_age(30))
+```
+
+```output
+30
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+try:
+    assert 2 + 2 == 5, "math is broken"
+except AssertionError as err:
+    print(err)
+print("after")
+```
+
+```output
+math is broken
+after
+```
+
+</Predict>
+
+<Predict>
+
+```python
+items = []
+
+try:
+    assert items
+    print("has items")
+except AssertionError:
+    print("empty")
+```
+
+```output
+empty
+```
+
+</Predict>
+
+<Predict>
+
+```python
+total = 0
+for n in range(1, 4):
+    assert n < 10
+    total += n
+print(total)
+```
+
+```output
+6
+```
+
+</Predict>
+
+## Common mistakes
+
+**Writing the message in the condition's parentheses.** `assert (condition, "message")` is a non-empty tuple, which is always truthy, so it **never fails** (modern Python even prints a `SyntaxWarning`). Use a comma after the condition, not inside parentheses.
+
+**Using `assert` to validate input.** Under `python -O` the check disappears. Raise `ValueError` instead.
+
+**Putting code with side effects into an assertion**, such as `assert items.pop() == 3`. With `-O` the `pop()` would not run at all.
+
+**Expecting the message without handling it.** An uncaught failure ends the program with a traceback:
+
+```python
+stock = 0
+assert stock > 0, "out of stock"
+print("shipping")
+```
+
+```error
+AssertionError: out of stock
+```
+
+Nothing after the failed line runs, so `shipping` is not printed.
+
+## Exam traps
+
+- **True condition: nothing happens.** No output, no return value, execution continues.
+- **The exception is `AssertionError`**, not `AssertError` or `ValueError`.
+- **Falsy values fail**, including `0`, `""` and `[]`; the condition does not have to be a comparison.
+- **The message is optional** and is the second operand after a comma.
+- **Assertions can be switched off** with `-O`, which is why they are for debugging assumptions, not for input validation.
+
+## Try it
+
+In the [Playground](/playground), write a function `to_percent(part, whole)` that asserts `whole > 0` with a helpful message. Call it with valid values, then with `whole = 0` and read the error. Finally, wrap the failing call in `try`/`except AssertionError` and print the message.
+
+When you're ready, [practise this objective](/practice?objective=x.5).

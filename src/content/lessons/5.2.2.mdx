@@ -1,0 +1,292 @@
+export const meta = {
+  objectiveId: '5.2.2',
+  updated: '2026-12-07',
+  tldr: 'A loop can have an `else` block that runs once when the loop ends normally (the condition became false, or the items ran out) and is skipped when the loop is left with `break`. It is the natural place for "not found" logic after a search.',
+  subpointsCovered: ['5.2.2.1', '5.2.2.2', '5.2.2.3', '5.2.2.4'],
+  links: [
+    { title: 'Tutorial: break, continue and else on loops', url: 'https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements-and-else-clauses-on-loops' },
+    { title: 'Reference: The while statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-while-statement' },
+    { title: 'Reference: The for statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-for-statement' },
+  ],
+}
+
+## Big idea
+
+In Python, `while` and `for` loops may be followed by an `else` block. The name is confusing, because it has nothing to do with `if`. A better way to read it is **"no break"**: the `else` block runs when the loop finishes **without** being interrupted by `break`.
+
+```text
+loop header:
+    body (may contain break)
+else:
+    runs once, only if the loop was not left by break
+```
+
+So there are exactly two ways a loop can end:
+
+1. **Normally**: a `while` condition becomes false, or a `for` loop runs out of items. Then the `else` block runs.
+2. **Through `break`**: the loop stops at once, and the `else` block is **skipped**.
+
+If you need a refresher on loops and `break`, see [PCEP loops](https://mhoffmann-wbs.github.io/PCEP_prep/learn/2.2.2).
+
+## Walkthrough
+
+### `for-else`
+
+Here the loop searches a shelf for a book. The `else` belongs to the `for`, because it is written at the same indentation as `for`:
+
+```python
+shelf = ["Dune", "Emma", "Ulysses"]
+wanted = "Emma"
+
+for title in shelf:
+    if title == wanted:
+        print("found", title)
+        break
+else:
+    print("not on the shelf")
+```
+
+```output
+found Emma
+```
+
+The book was found, `break` ended the loop, and the `else` block did not run. Now search for a book that is not there:
+
+```python
+shelf = ["Dune", "Emma", "Ulysses"]
+wanted = "Hamlet"
+
+for title in shelf:
+    if title == wanted:
+        print("found", title)
+        break
+else:
+    print("not on the shelf")
+```
+
+```output
+not on the shelf
+```
+
+The loop ran through every title without a `break`, so `else` ran. The `else` is the "search failed" branch, and there is no need for a flag variable such as `found = False`.
+
+### `while-else`
+
+`while` works the same way. The `else` runs when the condition becomes false, and not when `break` ends the loop:
+
+```python
+tries = 0
+while tries < 3:
+    print("attempt", tries + 1)
+    tries += 1
+else:
+    print("all attempts used")
+```
+
+```output
+attempt 1
+attempt 2
+attempt 3
+all attempts used
+```
+
+Now the same loop with a `break`:
+
+```python
+tries = 0
+secret_found = False
+while tries < 3:
+    tries += 1
+    if tries == 2:
+        secret_found = True
+        break
+else:
+    print("all attempts used")
+print("tries:", tries, "found:", secret_found)
+```
+
+```output
+tries: 2 found: True
+```
+
+### When exactly does `else` run?
+
+The rule in one sentence: **the `else` block runs when the loop ends because the loop is finished, and it does not run when the loop ends because of `break`.** Some details that surprise people:
+
+- An **empty** sequence counts as a loop that finished at once, so `else` runs. A `while` whose condition is false from the start does the same.
+- `continue` does **not** prevent the `else` block. It only skips to the next iteration.
+- `return` inside the loop leaves the whole function, so the `else` block does not run (nor anything after it). An exception also skips it.
+- The `else` block runs **once**, after the last iteration, not after each pass.
+
+```python
+for n in []:
+    print("never printed")
+else:
+    print("empty source: else still runs")
+
+for n in range(3):
+    if n == 1:
+        continue
+    print("n =", n)
+else:
+    print("continue does not stop else")
+```
+
+```output
+empty source: else still runs
+n = 0
+n = 2
+continue does not stop else
+```
+
+### Choosing appropriate use cases
+
+Loop `else` fits best when a loop is **searching** for something and you want different behaviour for "found" and "not found". Typical cases:
+
+- Looking up an item in a collection and reporting if it is missing.
+- Checking that *no* element breaks a rule (for example, finding whether a number is prime: if no divisor makes the loop `break`, it is prime).
+- Retrying something a fixed number of times and doing something if every attempt failed.
+
+```python
+def is_prime(n):
+    if n < 2:
+        return False
+    for d in range(2, n):
+        if n % d == 0:
+            break
+    else:
+        return True
+    return False
+
+print([n for n in range(10) if is_prime(n)])
+```
+
+```output
+[2, 3, 5, 7]
+```
+
+When a loop does not search and has no `break`, the `else` block adds nothing: its code would run anyway if you wrote it right after the loop. In that case, leave `else` out, because it only confuses readers. A plain `return` or a flag variable is often clearer too, especially for readers who do not know this feature.
+
+```python
+total = 0
+for n in [4, 5, 6]:
+    total += n
+else:
+    print("same as printing after the loop:", total)
+print("same as the line above:", total)
+```
+
+```output
+same as printing after the loop: 15
+same as the line above: 15
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+for n in range(1, 4):
+    if n == 5:
+        break
+else:
+    print("no break")
+print("end")
+```
+
+```output
+no break
+end
+```
+
+</Predict>
+
+<Predict>
+
+```python
+n = 10
+while n > 0:
+    n -= 4
+    if n == 2:
+        break
+else:
+    print("else")
+print(n)
+```
+
+```output
+2
+```
+
+</Predict>
+
+<Predict>
+
+```python
+def first_negative(values):
+    for v in values:
+        if v < 0:
+            break
+    else:
+        return "none"
+    return v
+
+print(first_negative([3, -1, 8]), first_negative([3, 8]))
+```
+
+```output
+-1 none
+```
+
+</Predict>
+
+## Common mistakes
+
+**Thinking `else` runs when the loop did not run.** It runs when the loop was **not broken**. An empty loop is not broken.
+
+**Indenting `else` under the `if` instead of the loop.** The `else` then belongs to the `if`, and it runs on every item that fails the test:
+
+```python
+for n in [1, 2, 3]:
+    if n == 2:
+        print("two")
+        break
+    else:
+        print("not two:", n)
+```
+
+```output
+not two: 1
+two
+```
+
+Move `else` back to the indentation of `for` and it becomes the loop's `else`, which runs only if no `break` happened.
+
+**Using `else` without any `break`.** It is legal but pointless, as the last example above showed.
+
+**A misspelled or misplaced `else`.** An `else` with no matching `if`, `for`, `while` or `try` before it is a syntax error:
+
+```python
+print("start")
+else:
+    print("oops")
+```
+
+```error
+SyntaxError: invalid syntax
+```
+
+## Exam traps
+
+- **`break` skips `else`; everything else does not.** Normal end, an empty sequence, a false condition from the start and `continue` all lead to `else`.
+- **Indentation decides the owner.** `else` aligned with `for` or `while` belongs to the loop; aligned with an inner `if`, it belongs to that `if`.
+- **`else` runs once.** It does not repeat for each iteration.
+- **Variables after the loop.** A `for` variable keeps its last value after the loop (and stays unset if the loop never ran). Questions combine this with `else`.
+- **`return` and exceptions.** They leave the function, so the `else` block does not run.
+- **Not a keyword for "otherwise".** Read it as "no break" and the puzzles become simple.
+
+## Try it
+
+Open the [Playground](/playground) and write a loop that checks a list of parcel weights against a limit of 20 kg. If any parcel is over the limit, print which one and `break`. Use `else` to print "all parcels are fine" only when none exceeded the limit. Run it with a list that has an overweight parcel and one that does not. Then rewrite it without `else`, using a flag variable, and decide which version you find clearer.
+
+When you're ready, [practise this objective](/practice?objective=5.2.2).

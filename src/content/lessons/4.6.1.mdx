@@ -1,0 +1,343 @@
+export const meta = {
+  objectiveId: '4.6.1',
+  updated: '2026-12-07',
+  tldr: 'Calling `Cls(args)` creates an object and then runs `__init__(self, args)` on it to set up its attributes. `__init__` can take required and optional (default) parameters and must return nothing. A subclass that defines `__init__` must call `super().__init__(...)` itself, or the parent part is never set up.',
+  subpointsCovered: ['4.6.1.1', '4.6.1.2', '4.6.1.3', '4.6.1.4', '4.6.1.5'],
+  links: [
+    { title: 'Tutorial: Class and instance variables, and __init__', url: 'https://docs.python.org/3/tutorial/classes.html#class-objects' },
+    { title: 'Data model: object.__init__', url: 'https://docs.python.org/3/reference/datamodel.html#object.__init__' },
+    { title: 'Built-in functions: super()', url: 'https://docs.python.org/3/library/functions.html#super' },
+  ],
+}
+
+## Big idea
+
+A new object starts empty. The **initializer**, a method named `__init__`, gives it its starting state. When you write `Dog("Rex")`, Python does two things: it creates a blank `Dog` object, then calls `Dog.__init__(that_object, "Rex")`. The first parameter, `self`, is the new object; the rest are the arguments you passed.
+
+Inside `__init__` you normally **assign instance attributes**: `self.name = name`. The initializer is a regular function, so its parameters can be required or have **default values** that make them optional. It should not return anything (it returns `None`).
+
+With inheritance there is one extra duty: if a subclass writes its own `__init__`, Python does **not** call the parent's automatically. The subclass must call it explicitly with `super().__init__(...)`, so the parent part of the object gets set up too.
+
+## Walkthrough
+
+### Defining `__init__` and assigning attributes
+
+```python
+class Recipe:
+    def __init__(self, title, servings):
+        self.title = title
+        self.servings = servings
+
+    def scaled(self, factor):
+        return self.servings * factor
+
+
+soup = Recipe("Tomato soup", 4)
+print(soup.title, soup.servings)
+print(soup.scaled(2))
+print(soup.__dict__)
+```
+
+```output
+Tomato soup 4
+8
+{'title': 'Tomato soup', 'servings': 4}
+```
+
+Each object gets its own attributes, stored in `__dict__` (see [4.2.2](/learn/4.2.2)). The arguments in `Recipe(...)` match the parameters after `self`, by position or by name.
+
+### Default values for optional data
+
+Give a parameter a default and callers may leave it out. Parameters without a default must come first:
+
+```python
+class Recipe:
+    def __init__(self, title, servings=2, vegetarian=False):
+        self.title = title
+        self.servings = servings
+        self.vegetarian = vegetarian
+
+
+a = Recipe("Omelette")
+b = Recipe("Curry", 6)
+c = Recipe("Salad", vegetarian=True)
+print(a.servings, a.vegetarian)
+print(b.servings, b.vegetarian)
+print(c.servings, c.vegetarian)
+```
+
+```output
+2 False
+6 False
+2 True
+```
+
+### Calling the parent with `super().__init__()`
+
+A subclass that adds its own attributes usually wants the parent's setup too. Call `super().__init__()` with whatever arguments the parent's initializer expects:
+
+```python
+class Appliance:
+    def __init__(self, name, watts):
+        self.name = name
+        self.watts = watts
+
+
+class Heater(Appliance):
+    def __init__(self, name, watts, room):
+        super().__init__(name, watts)
+        self.room = room
+
+
+h = Heater("Boost", 2000, "hall")
+print(h.__dict__)
+```
+
+```output
+{'name': 'Boost', 'watts': 2000, 'room': 'hall'}
+```
+
+The order of the attributes in `__dict__` shows the order they were assigned: the parent's first, because `super().__init__` ran first. Forget the call and the parent's attributes simply don't exist:
+
+```python
+class Appliance:
+    def __init__(self, name, watts):
+        self.name = name
+        self.watts = watts
+
+
+class Heater(Appliance):
+    def __init__(self, name, watts, room):
+        self.room = room   # no super().__init__ call
+
+
+h = Heater("Boost", 2000, "hall")
+print(h.__dict__)
+```
+
+```output
+{'room': 'hall'}
+```
+
+If the subclass does **not** define `__init__` at all, the inherited one is used directly:
+
+```python
+class Appliance:
+    def __init__(self, name):
+        self.name = name
+
+
+class Lamp(Appliance):
+    pass
+
+
+print(Lamp("Desk").name)
+```
+
+```output
+Desk
+```
+
+### Tracing initialization through a hierarchy
+
+Add prints to see the order. Creating an object calls the most specific `__init__`; each `super().__init__` call moves one level up, and the statements after it run on the way back down:
+
+```python
+class Vehicle:
+    def __init__(self, name):
+        print("Vehicle init start")
+        self.name = name
+        print("Vehicle init end")
+
+
+class Car(Vehicle):
+    def __init__(self, name, doors):
+        print("Car init start")
+        super().__init__(name)
+        self.doors = doors
+        print("Car init end")
+
+
+class SportsCar(Car):
+    def __init__(self, name, doors, top_speed):
+        print("SportsCar init start")
+        super().__init__(name, doors)
+        self.top_speed = top_speed
+        print("SportsCar init end")
+
+
+s = SportsCar("Flash", 2, 300)
+print(s.__dict__)
+```
+
+```output
+SportsCar init start
+Car init start
+Vehicle init start
+Vehicle init end
+Car init end
+SportsCar init end
+{'name': 'Flash', 'doors': 2, 'top_speed': 300}
+```
+
+Read it like a stack: start lines go down the chain, end lines come back up. The attributes are set in the order `name`, `doors`, `top_speed`.
+
+## Predict the output
+
+<Predict>
+
+```python
+class A:
+    def __init__(self):
+        print("A")
+
+
+class B(A):
+    def __init__(self):
+        print("B")
+        super().__init__()
+
+
+class C(B):
+    def __init__(self):
+        super().__init__()
+        print("C")
+
+
+C()
+```
+
+```output
+B
+A
+C
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Pet:
+    def __init__(self, name, age=1):
+        self.name = name
+        self.age = age
+
+
+class Dog(Pet):
+    pass
+
+
+d = Dog("Rex")
+print(d.name, d.age)
+print(Dog("Max", 5).age)
+```
+
+```output
+Rex 1
+5
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Base:
+    def __init__(self):
+        self.x = 1
+
+
+class Child(Base):
+    def __init__(self):
+        self.y = 2
+
+
+c = Child()
+print(hasattr(c, "x"), hasattr(c, "y"))
+```
+
+```output
+False True
+```
+
+</Predict>
+
+## Common mistakes
+
+**Missing arguments.** Every parameter without a default must be supplied:
+
+```python
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+
+Dog()
+```
+
+```error
+TypeError: Dog.__init__() missing 1 required positional argument: 'name'
+```
+
+**Too many arguments.**
+
+```python
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+
+Dog("Rex", 3)
+```
+
+```error
+TypeError: Dog.__init__() takes 2 positional arguments but 3 were given
+```
+
+**Forgetting `self.`.** `name = name` inside `__init__` only sets a local variable and the object stays empty:
+
+```python
+class Dog:
+    def __init__(self, name):
+        name = name
+
+
+print(Dog("Rex").__dict__)
+```
+
+```output
+{}
+```
+
+**Returning a value from `__init__`.** It must return `None`:
+
+```python
+class Dog:
+    def __init__(self):
+        return 5
+
+
+Dog()
+```
+
+```error
+TypeError: __init__() should return None, not 'int'
+```
+
+**Forgetting `super().__init__()`** in a subclass `__init__` (shown above): attributes assigned by the parent are missing, and later use gives `AttributeError`.
+
+## Exam traps
+
+- **Overriding `__init__` replaces the parent's**, it does not extend it. No `super().__init__()` call means the parent's lines never run.
+- **Order of prints.** Code before `super().__init__()` runs before the parent's, code after it runs after.
+- **A subclass with no `__init__`** inherits the parent's, so you pass the parent's arguments.
+- **`self` is not passed by you.** `Dog("Rex")` has one argument but `__init__(self, name)` has two parameters.
+- **`__init__` returning a value** raises `TypeError`.
+- **Defaults come last.** `def __init__(self, a=1, b)` is a `SyntaxError`.
+
+## Try it
+
+In the [Playground](/playground) write `Vehicle(name)`, `Car(Vehicle)` with an extra `doors` parameter that defaults to 4, and `Truck(Car)` with an extra `load`. Add a `print` at the start and end of every `__init__` and create a `Truck`. Predict the order of the prints first, then compare. Finally remove one `super().__init__()` call and print the instance's `__dict__` to see what is missing.
+
+When you're ready, [practise this objective](/practice?objective=4.6.1).

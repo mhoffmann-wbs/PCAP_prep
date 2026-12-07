@@ -1,0 +1,311 @@
+export const meta = {
+  objectiveId: '4.4.2',
+  updated: '2026-12-07',
+  tldr: 'Functions, classes and modules carry metadata about themselves. `__name__` is the name used in the definition, `__module__` is the module a class (or function) was defined in (`"__main__"` for a script), and `__bases__` is a tuple of a class\'s direct superclasses.',
+  subpointsCovered: ['4.4.2.1', '4.4.2.2', '4.4.2.3', '4.4.2.4'],
+  links: [
+    { title: 'Data model: Custom classes', url: 'https://docs.python.org/3/reference/datamodel.html#custom-classes' },
+    { title: 'Data model: Special attributes of classes', url: 'https://docs.python.org/3/reference/datamodel.html#type.__name__' },
+    { title: 'Built-in functions: type()', url: 'https://docs.python.org/3/library/functions.html#type' },
+  ],
+}
+
+## Big idea
+
+Classes and functions are objects, and Python stores facts about them in special attributes whose names start and end with two underscores. Three of them are enough for the exam:
+
+- `__name__`: the **definition name** of a function, class or module, as a string. It is the name written after `def` or `class`, not the name of a variable that happens to refer to it.
+- `__module__`: the name of the **module in which a class (or function) was defined**. In code you run directly as a script this is `"__main__"`; for a class defined in an imported module such as `shop` it is `"shop"`.
+- `__bases__`: a **tuple** with the **direct** base classes (superclasses) of a class.
+
+Reading this metadata is how you analyze class relationships without reading the source.
+
+## Walkthrough
+
+### `__name__`
+
+```python
+def pack():
+    pass
+
+class Parcel:
+    pass
+
+print(pack.__name__)
+print(Parcel.__name__)
+print(type(Parcel.__name__))
+```
+
+```output
+pack
+Parcel
+<class 'str'>
+```
+
+The name belongs to the definition. Another variable referring to the same class does not change it:
+
+```python
+class Parcel:
+    pass
+
+Box = Parcel
+print(Box.__name__)
+print(Box is Parcel)
+```
+
+```output
+Parcel
+True
+```
+
+`__name__` is an attribute of the class, not of its instances. It is how a printed class gets its text: `print(Parcel)` shows `<class '__main__.Parcel'>`, built from `__module__` and `__name__`. To get the class name from an object, go through its class:
+
+```python
+class Parcel:
+    pass
+
+item = Parcel()
+print(type(item).__name__)
+print(hasattr(item, "__name__"))
+```
+
+```output
+Parcel
+False
+```
+
+A **module** also has a `__name__`. For an imported module it is the module's name:
+
+```python
+import math
+print(math.__name__)
+```
+
+```output
+math
+```
+
+For the file you run directly, `__name__` is `"__main__"`. That is why the well-known `if __name__ == "__main__":` check tells a script apart from an imported module (modules are covered in section 5).
+
+### `__module__`
+
+```python
+def pack():
+    pass
+
+class Parcel:
+    pass
+
+print(Parcel.__module__)
+print(pack.__module__)
+print(Parcel().__module__)
+```
+
+```output
+__main__
+__main__
+__main__
+```
+
+Instances can read `__module__` too, because the lookup goes from the instance to its class. Here everything is defined in `__main__`; for a class imported from a file `shop.py` you would see `shop`. Built-in classes report where they live:
+
+```python
+print(int.__module__, ValueError.__module__)
+```
+
+```output
+builtins builtins
+```
+
+### `__bases__`
+
+`__bases__` is a tuple of the **direct** superclasses, in the order written in the class header:
+
+```python
+class Vehicle:
+    pass
+
+class Engine:
+    pass
+
+class Car(Vehicle):
+    pass
+
+class Hybrid(Car, Engine):
+    pass
+
+print(Vehicle.__bases__)
+print(Car.__bases__)
+print(Hybrid.__bases__)
+print([b.__name__ for b in Hybrid.__bases__])
+```
+
+```output
+(<class 'object'>,)
+(<class '__main__.Vehicle'>,)
+(<class '__main__.Car'>, <class '__main__.Engine'>)
+['Car', 'Engine']
+```
+
+A class without an explicit superclass has `object` as its base, because every class in Python inherits from `object`. `Hybrid.__bases__` lists only `Car` and `Engine`; `Vehicle` is a grandparent and does not appear. To see the whole chain, follow `__bases__` upwards:
+
+```python
+class Vehicle:
+    pass
+
+class Engine:
+    pass
+
+class Car(Vehicle):
+    pass
+
+class Hybrid(Car, Engine):
+    pass
+
+cls = Hybrid
+while cls is not object:
+    print(cls.__name__, "<-", [b.__name__ for b in cls.__bases__])
+    cls = cls.__bases__[0]
+```
+
+```output
+Hybrid <- ['Car', 'Engine']
+Car <- ['Vehicle']
+Vehicle <- ['object']
+```
+
+`__bases__` belongs to classes, not to instances. Multiple bases are covered in [4.5.3](/learn/4.5.3).
+
+### Interpreting metadata together
+
+Put the three attributes together to describe a class without opening its source:
+
+```python
+class Vehicle:
+    pass
+
+class Engine:
+    pass
+
+class Car(Vehicle):
+    pass
+
+class Hybrid(Car, Engine):
+    pass
+
+def describe(cls):
+    parents = ", ".join(b.__name__ for b in cls.__bases__)
+    return cls.__module__ + "." + cls.__name__ + " extends " + parents
+
+print(describe(Car))
+print(describe(Hybrid))
+```
+
+```output
+__main__.Car extends Vehicle
+__main__.Hybrid extends Car, Engine
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+class Tool:
+    pass
+
+class Hammer(Tool):
+    pass
+
+Mallet = Hammer
+print(Mallet.__name__, Hammer.__bases__[0].__name__)
+```
+
+```output
+Hammer Tool
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Shape:
+    pass
+
+s = Shape()
+print(type(s).__name__, Shape.__module__)
+print(len(Shape.__bases__))
+```
+
+```output
+Shape __main__
+1
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class A:
+    pass
+
+class B(A):
+    pass
+
+class C(B):
+    pass
+
+print(C.__bases__ == (B,), A in C.__bases__)
+```
+
+```output
+True False
+```
+
+</Predict>
+
+## Common mistakes
+
+**Reading `__name__` from an instance.** Instances don't have it; use `type(obj).__name__`:
+
+```python
+class Parcel:
+    pass
+
+print(Parcel().__name__)
+```
+
+```error
+AttributeError: 'Parcel' object has no attribute '__name__'. Did you mean: '__ne__'?
+```
+
+**Reading `__bases__` from an instance.** It exists on classes only:
+
+```python
+class Parcel:
+    pass
+
+print(Parcel().__bases__)
+```
+
+```error
+AttributeError: 'Parcel' object has no attribute '__bases__'. Did you mean: '__class__'?
+```
+
+**Expecting `__bases__` to list every ancestor.** It holds only the direct parents, as a tuple (a single parent still gives a tuple such as `(Car,)`).
+
+## Exam traps
+
+- **`__name__` is the definition name**, so `Box = Parcel` followed by `Box.__name__` gives `'Parcel'`.
+- **`__module__` is `"__main__"`** for classes defined in the running script; an imported class reports its module's name.
+- **`__bases__` is a tuple of classes, not strings,** and contains direct superclasses only. A class without an explicit parent has `(object,)`.
+- **`__name__` and `__bases__` live on classes.** Through an instance use `type(obj).__name__` or `type(obj).__bases__`.
+- **Printing a class** shows `<class 'module.Name'>`, built from `__module__` and `__name__`.
+
+## Try it
+
+Open the [Playground](/playground). Define a small hierarchy such as `Appliance`, `Kettle(Appliance)` and `SmartKettle(Kettle)`. Print `__name__`, `__module__` and `__bases__` of each class, then write a loop that walks from `SmartKettle` up to `object` and prints each class name. Finally print `type(SmartKettle()).__name__`.
+
+When you're ready, [practise this objective](/practice?objective=4.4.2).

@@ -1,0 +1,237 @@
+export const meta = {
+  objectiveId: 'x.8',
+  updated: '2026-12-07',
+  tldr: '`open()` returns a stream that you must `close()` yourself when you do not use `with`. A failed `open()` raises an `OSError` (or a subclass) whose `errno` attribute holds the error number; compare it with constants such as `errno.ENOENT` and `errno.EEXIST`, never with a literal number.',
+  subpointsCovered: ['x.8.1', 'x.8.2', 'x.8.3'],
+  links: [
+    { title: 'Built-in function open()', url: 'https://docs.python.org/3/library/functions.html#open' },
+    { title: 'errno: Standard errno system symbols', url: 'https://docs.python.org/3/library/errno.html' },
+    { title: 'OSError', url: 'https://docs.python.org/3/library/exceptions.html#OSError' },
+  ],
+}
+
+## Big idea
+
+Working with a file means opening a **stream**: a connection between your program and the file. `open()` creates it and `close()` ends it. Closing matters because it releases the file and makes sure written data really reaches the disk.
+
+Things go wrong in ways you can't control: the file doesn't exist, the folder is missing, you have no permission. Python reports all of these as `OSError` (and its subclasses such as `FileNotFoundError`). The exception carries a number, `errno`, that says *which* problem occurred. The `errno` module gives those numbers readable names.
+
+This topic is on PCAP-31-03 (it is not tested separately on PCAP-31-04; there the `with` statement and file basics are covered in [lesson 5.4.2](/learn/5.4.2)). For the file basics see also the [PCEP lesson on files](https://mhoffmann-wbs.github.io/PCEP_prep/learn/5.1.1).
+
+## Walkthrough
+
+### `open()` and `close()`
+
+`open(name, mode)` returns a stream object. The attribute `closed` tells you its state:
+
+```python
+f = open("note.txt", "w")
+print(f.closed)
+f.write("hello\n")
+f.close()
+print(f.closed)
+```
+
+```output
+False
+True
+```
+
+Written data may stay in a buffer until the stream is closed (or flushed), so a forgotten `close()` can leave a file incomplete. Reading works the same way:
+
+```python
+f = open("note.txt", "w")
+f.write("first\nsecond\n")
+f.close()
+
+f = open("note.txt")
+print(f.read())
+f.close()
+```
+
+```output
+first
+second
+
+```
+
+(The empty last line is the newline at the end of the file, plus the one `print()` adds.)
+
+Calling `close()` twice is harmless, but using a closed stream is an error:
+
+```python
+f = open("note.txt", "w")
+f.close()
+f.write("late")
+```
+
+```error
+ValueError: I/O operation on closed file.
+```
+
+If an exception happens between `open()` and `close()`, the `close()` never runs. That is why you wrap the work in `try` / `finally`, or use `with`:
+
+```python
+f = open("note.txt", "w")
+try:
+    f.write("safe\n")
+finally:
+    f.close()
+print(f.closed)
+```
+
+```output
+True
+```
+
+### The `errno` attribute
+
+When `open()` fails, the `OSError` has an attribute `errno` (an integer), plus `strerror` (a text) and `filename`:
+
+```python
+try:
+    open("missing.txt")
+except OSError as err:
+    print(type(err).__name__)
+    print(isinstance(err.errno, int))
+    print(err.strerror)
+    print(err.filename)
+```
+
+```output
+FileNotFoundError
+True
+No such file or directory
+missing.txt
+```
+
+`FileNotFoundError` is a subclass of `OSError`, so `except OSError` catches it. Python picks the subclass from the error number: you get `FileNotFoundError` for "no such file", `FileExistsError` when something already exists, `PermissionError` for denied access, `IsADirectoryError` when you try to open a directory as a file.
+
+### Comparing with the `errno` constants
+
+The numbers differ between operating systems, so never write `err.errno == 2`. The `errno` module has named constants whose values are right for the machine the code runs on:
+
+| Constant | Meaning |
+| --- | --- |
+| `errno.ENOENT` | no such file or directory |
+| `errno.EEXIST` | file exists |
+| `errno.EACCES` | permission denied |
+| `errno.EISDIR` | is a directory |
+
+```python
+import errno
+
+try:
+    open("missing.txt")
+except OSError as err:
+    print(err.errno == errno.ENOENT, err.errno == errno.EEXIST)
+```
+
+```output
+True False
+```
+
+This is how you react differently to different problems. Opening with mode `"x"` creates a file only if it does not exist yet:
+
+```python
+import errno
+
+for attempt in range(2):
+    try:
+        f = open("once.txt", "x")
+        f.close()
+        print("created")
+    except OSError as err:
+        if err.errno == errno.EEXIST:
+            print("already there")
+        else:
+            raise
+```
+
+```output
+created
+already there
+```
+
+`errno.errorcode` maps a number back to its name, so `errno.errorcode[errno.ENOENT]` is `'ENOENT'`.
+
+## Predict the output
+
+<Predict>
+
+```python
+import errno
+
+try:
+    open("ghost.txt")
+except OSError as err:
+    print(err.errno == errno.ENOENT)
+```
+
+```output
+True
+```
+
+</Predict>
+
+<Predict>
+
+```python
+f = open("log.txt", "w")
+f.write("a")
+print(f.closed)
+f.close()
+print(f.closed)
+```
+
+```output
+False
+True
+```
+
+</Predict>
+
+<Predict>
+
+```python
+import errno
+
+try:
+    open("data.txt")
+except FileNotFoundError as err:
+    print("FNF", err.errno == errno.EEXIST)
+except OSError:
+    print("other")
+```
+
+```output
+FNF False
+```
+
+</Predict>
+
+## Common mistakes
+
+**Forgetting `close()`.** The file stays open and buffered data may not be written yet. Use `try` / `finally` or `with`.
+
+**Comparing with a literal number.** `err.errno == 2` happens to work on Linux and macOS, but not everywhere (it is not even true in the browser-based Python of this app). Use `errno.ENOENT`.
+
+**Writing to a closed stream.** See above: `ValueError: I/O operation on closed file.`
+
+**Catching too narrowly or too broadly.** `except FileNotFoundError` misses a `PermissionError`; a bare `except:` hides everything. `except OSError` plus a check of `err.errno` is the precise way to treat one case specially and re-`raise` the rest.
+
+**Using `errno` without importing it.** The constants live in the `errno` module, `import errno` first; the exception's own `err.errno` attribute needs no import.
+
+## Exam traps
+
+- **`err.errno` vs. `errno.ENOENT`.** The first is the number from the exception, the second a constant from the module; the comparison between them is the idiom.
+- **The exception class.** A missing file raises `FileNotFoundError`, which is also an `OSError`. `except OSError` catches both.
+- **`open()` does not close anything.** The stream stays open until `close()` (or until the program ends).
+- **Mode `"w"` truncates**, mode `"a"` appends, mode `"x"` raises `FileExistsError` if the file exists.
+- **Never claim a number.** Questions compare against the constant names, not against 2, 17 or 13.
+
+## Try it
+
+In the [Playground](/playground), open a file called `todo.txt` for writing, write one line, close it and print `closed`. Then try to open `nothing.txt` for reading in a `try` / `except OSError` block and print "missing" only when `err.errno == errno.ENOENT`. Add a second `open("todo.txt", "x")` and make it print "exists" for `errno.EEXIST`.
+
+When you're ready, [practise this objective](/practice?objective=x.8).

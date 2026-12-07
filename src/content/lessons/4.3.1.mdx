@@ -1,0 +1,303 @@
+export const meta = {
+  objectiveId: '4.3.1',
+  updated: '2026-12-07',
+  tldr: 'An instance method is a function in a class whose first parameter, named `self` by convention, receives the object. `obj.method(a)` is translated by Python into `Class.method(obj, a)`. Methods read and change state through `self`, take further arguments like any function, and `__str__()` defines what `print(obj)` shows.',
+  subpointsCovered: ['4.3.1.1', '4.3.1.2', '4.3.1.3', '4.3.1.4', '4.3.1.5', '4.3.1.6'],
+  links: [
+    { title: 'The Python Tutorial: Method Objects', url: 'https://docs.python.org/3/tutorial/classes.html#method-objects' },
+    { title: 'Data model: object.__str__', url: 'https://docs.python.org/3/reference/datamodel.html#object.__str__' },
+  ],
+}
+
+## Big idea
+
+A **method** is a function defined inside a class. An **instance method** works on one particular object, so it needs a way to refer to that object. Python solves this with a rule: when you call a method through an object, Python passes the object automatically as the **first argument**. The method receives it in its first parameter, which by strong convention is named `self`.
+
+```text
+obj.method(a, b)   is the same as   Class.method(obj, a, b)
+```
+
+Through `self`, a method can read the object's state (`self.balance`) and change it (`self.balance = ...`). Beyond the pass-through of `self`, methods behave like any other function: they can take more parameters, have defaults, and return values. A special method called `__str__()` lets you decide how an object looks when printed.
+
+## Walkthrough
+
+### Declaring a method with `self`
+
+```python
+class Thermostat:
+    def __init__(self, target):
+        self.target = target
+
+    def warmer(self, degrees):
+        self.target += degrees
+
+    def report(self):
+        return "Target is " + str(self.target)
+
+t = Thermostat(20)
+t.warmer(2)
+print(t.report())
+```
+
+```output
+Target is 22
+```
+
+Every method lists `self` first. `warmer(self, degrees)` is called as `t.warmer(2)`: you write one argument, but the method has two parameters, because Python supplies `t` as `self`.
+
+`self` is only a name. The exam and all real code use `self`, but Python would accept another name. It is the **position** (first parameter) that matters.
+
+### Accessing and modifying state through `self`
+
+Different objects of the same class are independent, because each method call receives a different `self`:
+
+```python
+class Thermostat:
+    def __init__(self, target):
+        self.target = target
+
+    def warmer(self, degrees):
+        self.target += degrees
+
+    def report(self):
+        return "Target is " + str(self.target)
+
+cool = Thermostat(18)
+warm = Thermostat(24)
+cool.warmer(1)
+print(cool.report())
+print(warm.report())
+```
+
+```output
+Target is 19
+Target is 24
+```
+
+A method can also call another method of the same object with `self.other_method()`:
+
+```python
+class Recipe:
+    def __init__(self, servings):
+        self.servings = servings
+
+    def flour(self):
+        return 100 * self.servings
+
+    def describe(self):
+        return str(self.servings) + " servings need " + str(self.flour()) + " g"
+
+print(Recipe(3).describe())
+```
+
+```output
+3 servings need 300 g
+```
+
+### How Python supplies the instance
+
+Calling through the class shows what happens behind the scenes. You pass the instance yourself:
+
+```python
+class Thermostat:
+    def __init__(self, target):
+        self.target = target
+
+    def warmer(self, degrees):
+        self.target += degrees
+
+t = Thermostat(20)
+Thermostat.warmer(t, 5)
+print(t.target)
+t.warmer(5)
+print(t.target)
+```
+
+```output
+25
+30
+```
+
+Both calls do the same. `t.warmer(5)` is the convenient form: Python looks up `warmer` in the class and inserts `t` as the first argument.
+
+### Extra arguments, defaults and return values
+
+```python
+class Invoice:
+    def __init__(self):
+        self.total = 0
+
+    def add(self, price, quantity=1):
+        self.total += price * quantity
+        return self.total
+
+bill = Invoice()
+bill.add(5)
+print(bill.add(2, quantity=10))
+```
+
+```output
+25
+```
+
+### `__str__()`: a human-readable representation
+
+By default, `print(obj)` shows a technical text such as `<__main__.Invoice object at 0x...>`, which is useless to a reader (and different each run). Define `__str__()` to return a readable string; `print()` and `str()` use it:
+
+```python
+class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    def __str__(self):
+        return self.title + " by " + self.author
+
+b = Book("Emma", "Jane Austen")
+print(b)
+print(str(b))
+print("Now reading: " + str(b))
+```
+
+```output
+Emma by Jane Austen
+Emma by Jane Austen
+Now reading: Emma by Jane Austen
+```
+
+`__str__()` must **return** a string (not print it) and takes only `self`. Defining it **overrides** the default version that every class inherits from `object`.
+
+## Predict the output
+
+<Predict>
+
+```python
+class Tank:
+    def __init__(self):
+        self.level = 0
+
+    def fill(self, litres):
+        self.level += litres
+
+a = Tank()
+b = Tank()
+a.fill(10)
+b.fill(3)
+a.fill(5)
+print(a.level, b.level)
+```
+
+```output
+15 3
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Pet:
+    def __init__(self, name):
+        self.name = name
+
+    def __str__(self):
+        return "Pet:" + self.name
+
+pets = [Pet("Rex"), Pet("Tom")]
+print(pets[0])
+print(str(pets[1]) + "!")
+print(len(pets))
+```
+
+```output
+Pet:Rex
+Pet:Tom!
+2
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Door:
+    def __init__(self):
+        self.open = False
+
+    def toggle(self):
+        self.open = not self.open
+        return self
+
+d = Door()
+d.toggle().toggle().toggle()
+print(d.open)
+```
+
+```output
+True
+```
+
+</Predict>
+
+## Common mistakes
+
+**Leaving out `self` in the definition.** The automatic instance argument then has no parameter to land in:
+
+```python
+class Dog:
+    def bark():
+        return "woof"
+
+print(Dog().bark())
+```
+
+```error
+TypeError: Dog.bark() takes 0 positional arguments but 1 was given
+```
+
+**Passing the wrong number of arguments.** `self` is not counted by you, but everything else is:
+
+```python
+class Invoice:
+    def add(self, price, quantity):
+        return price * quantity
+
+print(Invoice().add(5))
+```
+
+```error
+TypeError: Invoice.add() missing 1 required positional argument: 'quantity'
+```
+
+**Forgetting `self.` inside the method.** `total += 1` refers to a local name, not the attribute:
+
+```python
+class Counter:
+    def __init__(self):
+        self.total = 0
+
+    def tick(self):
+        total += 1
+
+Counter().tick()
+```
+
+```error
+UnboundLocalError: cannot access local variable 'total' where it is not associated with a value
+```
+
+**Printing instead of returning in `__str__`.** If `__str__()` returns nothing, `print(obj)` raises `TypeError: __str__ returned non-string (type NoneType)`.
+
+## Exam traps
+
+- **"takes 0 positional arguments but 1 was given"** means the method was defined without `self` and called through an instance. Count: the instance is always argument number one.
+- **Calling through the class needs the instance:** `Thermostat.warmer(t, 5)`. `Thermostat.warmer(5)` raises a `TypeError` for a missing argument.
+- **`self` is a convention.** The first parameter receives the object whatever it is called, but answers using `self` are the right ones.
+- **`print(obj)` uses `__str__`; a list of objects does not.** Printing a whole list shows each element with `repr()`, so your `__str__` text does not appear there.
+- **A method without `return` returns `None`.** Printing its result prints `None`.
+
+## Try it
+
+Open the [Playground](/playground). Write a class `Bottle` with `capacity` and `level` attributes, a method `pour(self, amount)` that lowers the level (not below 0) and returns the amount really poured, and a `__str__()` that returns text such as `"Bottle: 40/100 ml"`. Call `pour()` through the object and once through the class (`Bottle.pour(b, 10)`), then print the bottle. Finally delete `self` from `pour` and read the error message.
+
+When you're ready, [practise this objective](/practice?objective=4.3.1).

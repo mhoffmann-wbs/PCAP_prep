@@ -1,0 +1,344 @@
+export const meta = {
+  objectiveId: '5.2.1',
+  updated: '2026-12-07',
+  tldr: '`match value:` compares a value against `case` patterns from top to bottom and runs the first one that fits. Patterns can be literals, `|` alternatives, names that capture, sequences and more; `case _:` is the default. Unlike `if`/`elif`, patterns describe shapes and can bind names.',
+  subpointsCovered: ['5.2.1.1', '5.2.1.2', '5.2.1.3', '5.2.1.4'],
+  links: [
+    { title: 'Tutorial: match statements', url: 'https://docs.python.org/3/tutorial/controlflow.html#match-statements' },
+    { title: 'Reference: The match statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-match-statement' },
+    { title: 'PEP 636: Structural pattern matching tutorial', url: 'https://peps.python.org/pep-0636/' },
+  ],
+}
+
+## Big idea
+
+An `if`/`elif`/`else` chain asks a series of yes/no questions. **Structural pattern matching**, written with `match` and `case`, instead takes one value and checks it against a list of **patterns**: descriptions of what the value should look like. The first pattern that fits wins, and its block runs.
+
+```text
+match subject:          # the value to examine
+    case pattern_1:     # first alternative
+        ...
+    case pattern_2:     # tried only if pattern_1 did not fit
+        ...
+    case _:             # default: fits anything
+        ...
+```
+
+This is available in Python 3.10 and newer. It is most useful when the value has a *shape* you want to pick apart (a command split into words, a point as a pair of numbers), because a pattern can both check the shape and give names to the parts.
+
+## Walkthrough
+
+### The `match` statement and `case` clauses
+
+The simplest patterns are **literals**: numbers, strings, `None`, `True` and `False`. A literal pattern fits when the subject is equal to it.
+
+```python
+status = 404
+
+match status:
+    case 200:
+        print("OK")
+    case 404:
+        print("Not found")
+    case 500:
+        print("Server error")
+```
+
+```output
+Not found
+```
+
+The `case` clauses are tried **from top to bottom**, and only the **first** one that fits runs. There is no fall-through to the next case and no `break` is needed.
+
+To accept several values in one clause, join patterns with `|` (read it as "or"):
+
+```python
+day = "sat"
+
+match day:
+    case "sat" | "sun":
+        print("weekend")
+    case "mon" | "tue" | "wed" | "thu" | "fri":
+        print("weekday")
+```
+
+```output
+weekend
+```
+
+### The default case
+
+If no pattern fits and there is no default, `match` simply does nothing. To handle "everything else", add `case _:`. The underscore is the **wildcard**: it fits any value and binds no name. Put it **last**, because it fits everything and would hide the cases below it.
+
+```python
+def describe(code):
+    match code:
+        case 0:
+            return "off"
+        case 1:
+            return "on"
+        case _:
+            return "unknown"
+
+print(describe(1), describe(0), describe(7))
+```
+
+```output
+on off unknown
+```
+
+### Patterns that capture
+
+A bare name in a pattern is not compared against an existing variable. It **captures**: it fits any value and binds the name to it for use inside that case block.
+
+```python
+reply = "blue"
+
+match reply:
+    case "red":
+        print("stop")
+    case other:
+        print("got", other)
+```
+
+```output
+got blue
+```
+
+A capture pattern fits everything, just like `_`, so, like `_`, it can only be the last case. (Python even reports a `SyntaxError` if you put a pattern after it.)
+
+**Sequence patterns** look like lists or tuples and fit a sequence of the matching length. Names inside capture the items; a name with `*` captures the rest as a list:
+
+```python
+def handle(command):
+    match command:
+        case ["go", direction]:
+            print("moving", direction)
+        case ["take", item, *more]:
+            print("taking", item, "and", len(more), "more")
+        case []:
+            print("empty command")
+        case _:
+            print("unknown command")
+
+handle(["go", "north"])
+handle(["take", "key", "map", "lamp"])
+handle([])
+handle(["dance"])
+```
+
+```output
+moving north
+taking key and 2 more
+empty command
+unknown command
+```
+
+A **guard** adds an `if` after the pattern. The case fits only if the pattern fits **and** the guard is true:
+
+```python
+def classify(point):
+    match point:
+        case (0, 0):
+            return "origin"
+        case (x, 0):
+            return f"on the x axis at {x}"
+        case (x, y) if x == y:
+            return "on the diagonal"
+        case (x, y):
+            return f"at {x}, {y}"
+
+for p in [(0, 0), (3, 0), (2, 2), (1, 5)]:
+    print(classify(p))
+```
+
+```output
+origin
+on the x axis at 3
+on the diagonal
+at 1, 5
+```
+
+Mapping patterns (dictionaries) work too: `case {"type": "book", "title": t}:` fits any dictionary that has those keys and binds `t`. Extra keys are allowed. Class patterns exist as well, but they are beyond what this objective needs.
+
+```python
+order = {"type": "book", "title": "Emma", "qty": 2}
+
+match order:
+    case {"type": "book", "title": t}:
+        print("book:", t)
+    case {"type": "pen"}:
+        print("a pen")
+```
+
+```output
+book: Emma
+```
+
+### How `match-case` differs from `if-elif-else`
+
+They overlap, but they are not the same tool.
+
+```python
+def sign_if(n):
+    if n == 0:
+        return "zero"
+    elif n > 0:
+        return "positive"
+    else:
+        return "negative"
+
+def sign_match(n):
+    match n:
+        case 0:
+            return "zero"
+        case n if n > 0:
+            return "positive"
+        case _:
+            return "negative"
+
+print(sign_if(5), sign_match(5), sign_match(-2))
+```
+
+```output
+positive positive negative
+```
+
+The main differences:
+
+- `if` tests **arbitrary conditions**, so it works with anything that evaluates to true or false. `case` tests a **pattern**: a literal, a shape, or a capture.
+- `match` evaluates the subject **once**; an `if` chain evaluates each condition on its own.
+- A pattern can **destructure** (take apart) a sequence or dictionary and **bind names** in one step. With `if` you would index and compare by hand.
+- A bare name in a `case` **captures** instead of comparing. In an `if`, a name is looked up. To compare against a variable, use a dotted name such as `Color.RED`, or a guard: `case x if x == limit:`.
+- `match` has no automatic fall-through and no `break`, unlike `switch` in some other languages.
+- For a simple range or comparison test such as `n > 10`, an `if` is clearer.
+
+## Predict the output
+
+<Predict>
+
+```python
+x = 3
+match x:
+    case 1 | 2:
+        print("low")
+    case 3 | 4:
+        print("mid")
+    case _:
+        print("high")
+```
+
+```output
+mid
+```
+
+</Predict>
+
+<Predict>
+
+```python
+match [1, 2, 3, 4]:
+    case [a, b]:
+        print("two")
+    case [a, *rest]:
+        print(a, rest)
+```
+
+```output
+1 [2, 3, 4]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+match "7":
+    case 7:
+        print("int")
+    case "7":
+        print("str")
+```
+
+```output
+str
+```
+
+</Predict>
+
+## Common mistakes
+
+**Putting the capture or wildcard first.** It fits everything, so the cases after it could never run, and Python refuses to compile it:
+
+```python
+value = 5
+match value:
+    case other:
+        print("anything")
+    case 5:
+        print("five")
+```
+
+```error
+SyntaxError: name capture 'other' makes remaining patterns unreachable
+```
+
+**Expecting a bare name to compare with a variable.** Here `limit` captures the value instead of comparing with 10, so the first case always runs and its value is overwritten:
+
+```python
+limit = 10
+value = 3
+
+match value:
+    case limit:
+        print("matched, limit is now", limit)
+```
+
+```output
+matched, limit is now 3
+```
+
+**Writing `or` instead of `|`.** Alternatives in a pattern use the pipe:
+
+```python
+code = 2
+match code:
+    case 1 or 2:
+        print("low")
+```
+
+```error
+SyntaxError: invalid syntax
+```
+
+**Forgetting there is no default.** When nothing matches and there is no `case _`, nothing happens and no error is raised.
+
+```python
+match "tea":
+    case "coffee":
+        print("coffee")
+print("done")
+```
+
+```output
+done
+```
+
+## Exam traps
+
+- **First match wins, then the match is over.** Even if later cases would also fit, they never run.
+- **Order of cases.** A general pattern placed before a specific one hides it. `case _` and capture names must be last.
+- **Names capture.** `case x:` always fits and rebinds `x`. Only dotted names and literals are compared by value.
+- **Types matter in literals.** `case 1` fits `1` and `1.0` (they are equal), but never `"1"`.
+- **Sequence length.** `case [a, b]` only fits sequences of exactly two items. Strings are not treated as sequences by `match`, so `case [a, b]` does not fit `"hi"`.
+- **`|` not `or`.** Alternatives use `|` between patterns.
+- **Version.** `match-case` needs Python 3.10 or newer; it is a newer topic, so questions about it expect the modern syntax.
+- **It is not `switch`.** There is no `break` and no fall-through.
+
+## Try it
+
+Open the [Playground](/playground) and write a function `parcel(event)` for a parcel tracker. The event is a list such as `["scan", "Berlin"]`, `["delivered"]` or `["delay", 2]`. Use `match` with sequence patterns to return a sentence for each form, and a `case _` for anything unknown. Add a guard so that `["delay", days]` with more than 3 days returns "very late". Then try rewriting it with `if`/`elif` and notice how much indexing and length-checking the patterns did for you.
+
+For loops with their own `else` branch, see the next lesson, [5.2.2](/learn/5.2.2).
+
+When you're ready, [practise this objective](/practice?objective=5.2.1).

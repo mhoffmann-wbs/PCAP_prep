@@ -1,0 +1,418 @@
+export const meta = {
+  objectiveId: '1.2.2',
+  updated: '2026-12-07',
+  tldr: 'A package is a folder of modules; a regular package contains an `__init__.py` file that runs when the package is imported. Nested folders make nested packages, and you reach their contents with fully qualified dotted names such as `shop.pricing.tax`. Most package import errors come from a missing level in the name or a name the package does not define.',
+  subpointsCovered: ['1.2.2.1', '1.2.2.2', '1.2.2.3', '1.2.2.4', '1.2.2.5'],
+  links: [
+    { title: 'Packages (tutorial)', url: 'https://docs.python.org/3/tutorial/modules.html#packages' },
+    { title: 'The import system: packages', url: 'https://docs.python.org/3/reference/import.html#packages' },
+    { title: 'The import statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-import-statement' },
+  ],
+}
+
+## Big idea
+
+One module is fine for a small program. A bigger program has dozens of modules, and a flat folder with fifty files is hard to navigate. A **package** groups related modules in a folder, the same way you group documents in folders on your computer. It also gives every module a longer, unambiguous name: two packages can both have a module called `utils` without clashing, because one is `shop.utils` and the other is `garden.utils`.
+
+Technically, a **regular package** is:
+
+- a **folder**,
+- containing a file named **`__init__.py`** (it may be empty),
+- plus any number of modules (`.py` files) and further folders (**sub-packages**).
+
+Folders inside folders give **nested packages**. You need to know modules first: see lessons [1.1.1](/learn/1.1.1) and [1.2.1](/learn/1.2.1).
+
+## Walkthrough
+
+### Why group modules into packages
+
+- **Organisation.** Related code lives together: everything about orders in `shop/orders`, everything about stock in `shop/stock`.
+- **Naming.** The package name is a prefix, so module names only have to be unique inside their package.
+- **Reuse and distribution.** A package is one unit you can copy, import or publish as a whole (lesson [1.3.1](/learn/1.3.1)).
+
+### A regular package
+
+Here is a folder `shop` with an `__init__.py` and a module `cart.py`:
+
+```text
+project/
+    main.py
+    shop/
+        __init__.py
+        cart.py
+```
+
+You can import the module with its **qualified name**, package name first, then a dot, then the module:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/cart.py
+def total(prices):
+    return sum(prices)
+```
+
+```python
+import shop.cart
+
+print(shop.cart.total([3, 4, 5]))
+print(type(shop), type(shop.cart))
+```
+
+```output
+12
+<class 'module'> <class 'module'>
+```
+
+</Project>
+
+Both the package `shop` and the module `shop.cart` are module objects. After `import shop.cart` only the top-level name `shop` is bound in your namespace, so you keep writing the full path.
+
+The other import forms work as before, and they let you shorten names:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/cart.py
+def total(prices):
+    return sum(prices)
+
+def count(prices):
+    return len(prices)
+```
+
+```python
+from shop import cart
+from shop.cart import total as add_up
+import shop.cart as c
+
+print(cart.count([1, 2]), add_up([1, 2]), c.total([5]))
+```
+
+```output
+2 3 5
+```
+
+</Project>
+
+### Nested packages
+
+A sub-package is a folder with its own `__init__.py` inside a package. Each level adds one dotted part to the name:
+
+```text
+shop/
+    __init__.py
+    cart.py
+    pricing/
+        __init__.py
+        tax.py
+        discount.py
+```
+
+The **fully qualified name** of `tax.py` is `shop.pricing.tax`, and an object inside it is `shop.pricing.tax.vat(...)`:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/pricing/__init__.py
+```
+
+```file:shop/pricing/tax.py
+RATE = 0.19
+
+def vat(net):
+    return round(net * RATE, 2)
+```
+
+```python
+import shop.pricing.tax
+from shop.pricing import tax
+from shop.pricing.tax import vat
+
+print(shop.pricing.tax.vat(100))
+print(tax.RATE, vat(10))
+print(tax is shop.pricing.tax)
+```
+
+```output
+19.0
+0.19 1.9
+True
+```
+
+</Project>
+
+Every name before the last dot must be a package (a folder); only the last one can be a plain module.
+
+### The role of `__init__.py`
+
+`__init__.py` is the package's own module. Its jobs:
+
+1. **It marks the folder as a regular package.** (Python 3 can also import a folder *without* it, called a *namespace package*, but regular packages with `__init__.py` are the standard and what the exam means.)
+2. **It runs once, the first time the package or anything inside it is imported.** Use it for set-up code.
+3. **Names defined in it become attributes of the package.** That lets you offer a short, friendly interface and hide the internal file layout.
+
+An important detail: importing a package does **not** automatically import its modules. If `__init__.py` is empty, `import shop` gives you `shop` but not `shop.cart`. The `__init__.py` can import them for you:
+
+<Project>
+
+```file:shop/__init__.py
+print("shop is loading")
+from shop.cart import total
+
+VERSION = "1.0"
+```
+
+```file:shop/cart.py
+def total(prices):
+    return sum(prices)
+```
+
+```python
+import shop
+
+print(shop.VERSION)
+print(shop.total([2, 3]))
+print(shop.cart.total([1]))
+```
+
+```output
+shop is loading
+1.0
+5
+1
+```
+
+</Project>
+
+`shop.cart` exists as soon as any import loads it (here the one inside `__init__.py`), and `total` was copied into the package's namespace, so users can write `shop.total` without knowing it lives in `cart.py`.
+
+Inside a package, modules can refer to their neighbours with a **relative import**: a leading dot means "this package", two dots mean "the parent package". `from .cart import total` is the same as `from shop.cart import total` when written inside `shop`. Relative imports only work inside packages, never in the file you run directly.
+
+A package may also define a list `__all__` in its `__init__.py`: the module names that `from shop import *` should import. (Wildcards are discouraged anyway, see lesson 1.1.1.)
+
+### Package import errors
+
+Most errors come from a **wrong structure** or a **wrong qualification**:
+
+- **A level missing from the name:** `import cart` fails when `cart.py` lives in `shop/`. You must write `shop.cart`.
+- **A module that was never imported:** `import shop` with an empty `__init__.py`, then `shop.cart` raises `AttributeError`.
+- **A name that does not exist:** a misspelled module gives `ModuleNotFoundError`; a missing name in `from ... import` gives `ImportError`.
+- **Treating a module as a package:** `import shop.cart.total` fails because `shop.cart` is a module, not a folder.
+- **Using the short name after a dotted import:** after `import shop.cart` the name `cart` doesn't exist.
+
+## Predict the output
+
+<Predict>
+
+```file:zoo/__init__.py
+print("zoo ready")
+```
+
+```file:zoo/cats.py
+print("cats ready")
+NAMES = ["Tom", "Mimi"]
+```
+
+```python
+print("start")
+from zoo import cats
+from zoo.cats import NAMES
+
+print(NAMES[0])
+```
+
+```output
+start
+zoo ready
+cats ready
+Tom
+```
+
+</Predict>
+
+<Predict>
+
+```file:garden/__init__.py
+```
+
+```file:garden/plants/__init__.py
+```
+
+```file:garden/plants/herbs.py
+LIST = ["basil", "mint"]
+```
+
+```python
+import garden.plants.herbs as h
+
+print(h.LIST[-1])
+print("herbs" in dir(), "garden" in dir())
+```
+
+```output
+mint
+False False
+```
+
+</Predict>
+
+<Predict>
+
+```file:lib/__init__.py
+```
+
+```file:lib/books.py
+SHELF = 7
+```
+
+```python
+import lib
+
+try:
+    print(lib.books.SHELF)
+except AttributeError:
+    print("not loaded")
+
+import lib.books
+print(lib.books.SHELF)
+```
+
+```output
+not loaded
+7
+```
+
+</Predict>
+
+## Common mistakes
+
+**Forgetting the package part of the name.** `cart.py` is inside `shop`, so the import must say so:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/cart.py
+ITEMS = 0
+```
+
+```python
+import cart
+```
+
+```error
+ModuleNotFoundError: No module named 'cart'
+```
+
+</Project>
+
+**Using a short name after a dotted import.** `import shop.cart` binds only `shop`:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/cart.py
+ITEMS = 0
+```
+
+```python
+import shop.cart
+
+print(cart.ITEMS)
+```
+
+```error
+NameError: name 'cart' is not defined
+```
+
+</Project>
+
+**Expecting `import package` to load its modules.** With an empty `__init__.py`:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/cart.py
+ITEMS = 0
+```
+
+```python
+import shop
+
+print(shop.cart.ITEMS)
+```
+
+```error
+AttributeError: module 'shop' has no attribute 'cart'
+```
+
+</Project>
+
+**Treating a module as a package.** Only folders can have things inside them:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/cart.py
+ITEMS = 0
+```
+
+```python
+import shop.cart.ITEMS
+```
+
+```error
+ModuleNotFoundError: No module named 'shop.cart.ITEMS'; 'shop.cart' is not a package
+```
+
+</Project>
+
+**A typo in a module of a nested package** gives the full dotted name in the message, which tells you which level is wrong:
+
+<Project>
+
+```file:shop/__init__.py
+```
+
+```file:shop/pricing/__init__.py
+```
+
+```python
+import shop.pricing.taxes
+```
+
+```error
+ModuleNotFoundError: No module named 'shop.pricing.taxes'
+```
+
+</Project>
+
+## Exam traps
+
+- **What does `import a.b.c` bind?** Only `a`. You use `a.b.c.name`.
+- **`from a.b import c` binds only `c`**, not `a` or `b`.
+- **`__init__.py` runs once**, on the first import of the package or of anything inside it, and always *before* the submodule's own code.
+- **Importing a package doesn't import its submodules** unless `__init__.py` does it.
+- **Every name before the last dot must be a package.** `import shop.cart.total` fails when `cart` is a module.
+- **Folder layout vs. names.** Questions show a tree of folders and ask which import line works; count the dots and check each level against the tree.
+- **Relative imports** (`from . import x`, `from .. import y`) work only inside a package.
+
+## Try it
+
+Open the [Playground](/playground). It has one editor, so the program builds the package itself: use `os.makedirs("shop/pricing", exist_ok=True)` and `open(...)` to write `shop/__init__.py` (empty), `shop/pricing/__init__.py` (empty) and `shop/pricing/tax.py` with a function. Call `importlib.invalidate_caches()` and import the function in three different ways (`import shop.pricing.tax`, `from shop.pricing import tax`, `from shop.pricing.tax import ...`). Then make `shop/__init__.py` print a line when it loads and run again: when does the line appear? Last, try `import tax` and read the error.
+
+When you're ready, [practise this objective](/practice?objective=1.2.2).

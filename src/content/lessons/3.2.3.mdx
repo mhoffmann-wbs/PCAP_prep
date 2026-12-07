@@ -1,0 +1,235 @@
+export const meta = {
+  objectiveId: '3.2.3',
+  updated: '2026-12-07',
+  tldr: '`find()` and `rfind()` return an index or `-1`; `index()` and `rindex()` return an index or raise `ValueError`. The `r` versions search from the right, optional start/stop arguments limit the search range, `count()`, `startswith()` and `endswith()` analyse occurrences and boundaries, and `sorted()` returns a list of a string\'s characters in code-point order.',
+  subpointsCovered: ['3.2.3.1', '3.2.3.2', '3.2.3.3', '3.2.3.4', '3.2.3.5'],
+  links: [
+    { title: 'String methods', url: 'https://docs.python.org/3/library/stdtypes.html#string-methods' },
+    { title: 'str.find()', url: 'https://docs.python.org/3/library/stdtypes.html#str.find' },
+    { title: 'sorted()', url: 'https://docs.python.org/3/library/functions.html#sorted' },
+  ],
+}
+
+## Big idea
+
+Often you need to know *where* a piece of text is, *how often* it occurs, or *how* a string begins or ends. Python has a method for each. Remember that a **substring** is any consecutive part of a string (`"ana"` is a substring of `"banana"`) and that string positions are counted from 0.
+
+- `find()`, `rfind()`, `index()`, `rindex()` return **the position** of a substring. The `r` versions search from the **right** and so report the **last** occurrence.
+- `find` and `rfind` return **`-1`** when the substring is missing. `index` and `rindex` raise **`ValueError`** instead.
+- All four accept optional **start** and **stop** arguments that limit the search to a slice, just like slicing: the start is included, the stop is not.
+- `count()`, `startswith()` and `endswith()` answer "how many?" and "does it begin/end with...?".
+- `sorted()` works on any iterable, so it can order the characters of a string. It always returns a **list**.
+
+Strings are immutable ([3.2.1](/learn/3.2.1)), so none of these methods changes the string. If you need a refresher, see the PCEP lesson [String methods](https://mhoffmann-wbs.github.io/PCEP_prep/learn/3.5.2).
+
+## Walkthrough
+
+### `find()`/`index()` and the `r` versions
+
+Both return the position of the **first** match, counting from the left. The `r` versions return the position of the **last** match (the index is still counted from the left):
+
+```python
+text = "banana"
+print(text.find("an"))
+print(text.rfind("an"))
+print(text.index("a"))
+print(text.rindex("a"))
+```
+
+```output
+1
+3
+1
+5
+```
+
+`"an"` occurs at positions 1 and 3. `find` reports the first, `rfind` the last. The position returned is where the substring **starts**.
+
+### When the substring is absent
+
+This is the key difference between the pairs:
+
+```python
+text = "banana"
+print(text.find("x"), text.rfind("x"))
+try:
+    text.index("x")
+except ValueError as e:
+    print("ValueError:", e)
+try:
+    text.rindex("x")
+except ValueError as e:
+    print("ValueError:", e)
+```
+
+```output
+-1 -1
+ValueError: substring not found
+ValueError: substring not found
+```
+
+`-1` is a normal return value, so a careless `text[text.find("x")]` silently uses the **last** character (index -1). Test the result first: `if pos != -1:`. The bare `in` operator (`"x" in text`) is the simplest way when you only need a yes/no answer.
+
+### Limiting the search with start and stop
+
+The optional second and third arguments work like slice bounds: the search covers `text[start:stop]`, but the returned position is still counted from the beginning of the **whole** string.
+
+```python
+path = "a/b/c/d"
+print(path.find("/"))
+print(path.find("/", 2))
+print(path.find("/", 2, 3))
+print(path.rfind("/", 0, 4))
+print(path.index("/", 4))
+```
+
+```output
+1
+3
+-1
+3
+5
+```
+
+The slashes in `"a/b/c/d"` are at positions 1, 3 and 5.
+
+- `find("/")` finds the first one, at 1.
+- `find("/", 2)` starts looking at position 2, skips the slash at 1, and finds the one at 3.
+- `find("/", 2, 3)` searches only position 2 (the letter `b`), so it returns `-1`.
+- `rfind("/", 0, 4)` searches positions 0 to 3 and reports the last slash in that range, at 3.
+- `index("/", 4)` starts at position 4 and finds the slash at 5 (counted from the start of the whole string).
+
+### Counting and boundaries
+
+`count()` counts **non-overlapping** occurrences; `startswith()` and `endswith()` return `True` or `False`. Both accept a **tuple** of alternatives, and `count`, `startswith` and `endswith` also accept optional start/stop arguments.
+
+```python
+word = "banana"
+print(word.count("a"), word.count("an"), word.count("ana"))
+print(word.count("a", 2))
+print("".join(["aaaa"]).count("aa"))
+print(word.startswith("ban"), word.endswith("na"), word.endswith("nan"))
+print("report.pdf".endswith((".pdf", ".docx")))
+print("photo.jpg".startswith("ot", 2))
+```
+
+```output
+3 2 1
+2
+2
+True True False
+True
+True
+```
+
+`"ana"` occurs twice in `"banana"` if you allow overlap (positions 1 and 3), but `count()` does not count overlaps, so the result is 1. In `"aaaa"`, `count("aa")` is 2 (positions 0 and 2). With the start argument, `startswith("ot", 2)` checks whether the text *from position 2* begins with `"ot"`.
+
+An empty substring is found everywhere: `"abc".count("")` is 4 (before each character and at the end), and `"abc".find("")` is 0.
+
+### `sorted()` on a string
+
+`sorted()` takes any iterable and returns a **new list**. For a string, the items are its characters, ordered by code point ([3.1.1](/learn/3.1.1), [3.2.1](/learn/3.2.1)):
+
+```python
+print(sorted("pear"))
+print(sorted("Pear"))
+print(sorted("b a"))
+print("".join(sorted("listen")) == "".join(sorted("silent")))
+print(sorted("cab", reverse=True))
+```
+
+```output
+['a', 'e', 'p', 'r']
+['P', 'a', 'e', 'r']
+[' ', 'a', 'b']
+True
+['c', 'b', 'a']
+```
+
+Uppercase letters come first (65 to 90 before 97 to 122), and the space (32) before both. The result is a list, not a string; use `"".join(...)` to get a string back. The anagram check on line 4 relies on exactly that: two words are anagrams if their sorted letters are equal.
+
+## Predict the output
+
+<Predict>
+
+```python
+s = "level up"
+print(s.find("l"), s.rfind("l"), s.find("z"), s.count("e"))
+```
+
+```output
+0 4 -1 2
+```
+
+</Predict>
+
+<Predict>
+
+```python
+s = "one,two,three"
+first = s.find(",")
+second = s.find(",", first + 1)
+print(first, second, s[second + 1:])
+```
+
+```output
+3 7 three
+```
+
+</Predict>
+
+<Predict>
+
+```python
+print(sorted("dcBA"), "ab".startswith(("x", "a")))
+```
+
+```output
+['A', 'B', 'c', 'd'] True
+```
+
+</Predict>
+
+## Common mistakes
+
+**Using `index()` without handling the error.** When the substring is absent you get a `ValueError`:
+
+```python
+print("harvest".index("z"))
+```
+
+```error
+ValueError: substring not found
+```
+
+**Treating `-1` as a position.** `find()` returns `-1` for "not found", but `-1` is also a valid index. Compare the result with `-1` before using it.
+
+**Expecting a string from `sorted()`.** It returns a list, so `print(sorted("cab"))` shows `['a', 'b', 'c']`, not `abc`.
+
+**Forgetting that stop is excluded.** In `s.find(sub, 0, 3)` only positions 0, 1 and 2 are searched; a match that would need position 3 does not count:
+
+```python
+s = "abcd"
+print(s.find("cd", 0, 3), s.find("cd", 0, 4))
+```
+
+```output
+-1 2
+```
+
+**Expecting `count()` to include overlaps.** `"aaa".count("aa")` is 1.
+
+## Exam traps
+
+- **`find` vs. `index`.** Same position when found; when absent, `find` returns `-1` and `index` raises `ValueError`. Look for which one the code calls.
+- **`rfind`/`rindex` positions.** They search from the right but still return the index counted from the left.
+- **Start and stop narrow the search, not the numbering.** The returned index is relative to the whole string.
+- **`count()` and overlaps.** It counts non-overlapping matches only.
+- **`sorted()` returns a list** of characters, uppercase before lowercase, and does not change the original string.
+- **Tuple argument.** `endswith((".png", ".jpg"))` takes a tuple; passing two separate strings is a mistake (the second argument would be a start index).
+
+## Try it
+
+Open the [Playground](/playground) and take the string `"the cat and the hat and the bat"`. Print where `"the"` first and last occurs, how often it occurs, the position of the second `"and"` (use `find` with a start argument), and whether the text ends with `"bat"`. Then check what happens with `index("dog")` versus `find("dog")`, and test whether `"listen"` and `"silent"` are anagrams with `sorted()`. Before this, see [3.2.2](/learn/3.2.2) for `is...()` checks.
+
+When you're ready, [practise this objective](/practice?objective=3.2.3).

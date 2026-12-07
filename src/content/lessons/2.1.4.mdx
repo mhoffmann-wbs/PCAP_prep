@@ -1,0 +1,275 @@
+export const meta = {
+  objectiveId: '2.1.4',
+  updated: '2026-12-07',
+  tldr: '`raise SomeError("message")` creates and throws an exception. A bare `raise` inside an `except` branch re-throws the exception being handled. An exception nobody handles propagates up through the calling functions, one level at a time, until a handler catches it or the program stops with a traceback.',
+  subpointsCovered: ['2.1.4.1', '2.1.4.2', '2.1.4.3', '2.1.4.4', '2.1.4.5'],
+  links: [
+    { title: 'Raising exceptions (tutorial)', url: 'https://docs.python.org/3/tutorial/errors.html#raising-exceptions' },
+    { title: 'The raise statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement' },
+    { title: 'Built-in exceptions', url: 'https://docs.python.org/3/library/exceptions.html' },
+  ],
+}
+
+## Big idea
+
+Exceptions are not only things that happen *to* your program; your code can **raise** them on purpose when it detects a problem it cannot fix itself ("this invoice amount is negative"). Raising stops the current code and hands control to the nearest matching handler.
+
+Three ideas in this lesson:
+
+1. **`raise`** throws an exception, either a new one you build or one you already hold.
+2. **Re-raising**: inside an `except` branch you can handle part of the problem (log it, clean up) and then pass the same exception on.
+3. **Propagation**: when a function does not handle an exception, it ends immediately and the exception continues in the **caller**, then in the caller's caller, and so on up the **call stack** (the chain of functions currently waiting for each other). If nothing handles it, the program stops and prints a **traceback**.
+
+For the basics of catching, see [2.1.1](/learn/2.1.1); for the `finally` block that runs during propagation, see [2.1.2](/learn/2.1.2).
+
+## Walkthrough
+
+### Raising explicitly
+
+`raise` takes an exception class or, more usually, an instance. Arguments become the exception's `args`, and the first one is the message:
+
+```python
+def withdraw(balance, amount):
+    if amount > balance:
+        raise ValueError("not enough money")
+    return balance - amount
+
+try:
+    withdraw(50, 80)
+except ValueError as e:
+    print("refused:", e)
+```
+
+```output
+refused: not enough money
+```
+
+Choose a built-in class that describes the problem: `ValueError` for a right type but unacceptable value, `TypeError` for the wrong type, `KeyError`/`IndexError` for lookups. Writing `raise ValueError` without brackets also works; Python creates the object with no message.
+
+```python
+try:
+    raise ValueError
+except ValueError as e:
+    print(repr(e), e.args)
+```
+
+```output
+ValueError() ()
+```
+
+### Bare `raise`: re-raising the current exception
+
+A `raise` with nothing after it, inside an `except` branch, re-raises the exception **currently being handled**: same object, same traceback. It is how you say "I did my part, someone else must deal with the rest".
+
+```python
+def parse(text):
+    try:
+        return int(text)
+    except ValueError:
+        print("parse: logging the problem")
+        raise
+
+try:
+    parse("abc")
+except ValueError as e:
+    print("caller got:", e)
+```
+
+```output
+parse: logging the problem
+caller got: invalid literal for int() with base 10: 'abc'
+```
+
+### Re-raising versus raising the captured object
+
+You can also capture the exception with `as e` and write `raise e`. The result looks similar but is not identical:
+
+- Bare `raise` re-raises the active exception, unchanged, with its original traceback pointing to where it first happened.
+- `raise e` raises the same object **as a new raise statement**, so the traceback gets an extra entry for this line. It also works *outside* an `except` branch (while a bare `raise` there fails).
+- `raise OtherError(...)` raises a **different** exception.
+
+```python
+try:
+    try:
+        1 / 0
+    except ZeroDivisionError as e:
+        print("inner handler, passing it on")
+        raise e
+except ZeroDivisionError as outer:
+    print(type(outer).__name__, outer.args)
+```
+
+```output
+inner handler, passing it on
+ZeroDivisionError ('division by zero',)
+```
+
+For program flow the two behave the same: the exception continues upwards. Prefer the bare `raise` when you simply pass it on.
+
+### Propagation through function calls
+
+If a function raises and has no matching handler, the function stops at once (a `finally` block still runs), and the exception appears at the line that **called** the function. This repeats until a handler matches. The prints below show the path:
+
+```python
+def level3():
+    print("level3 start")
+    raise KeyError("boom")
+    print("level3 end")
+
+def level2():
+    print("level2 start")
+    level3()
+    print("level2 end")
+
+def level1():
+    print("level1 start")
+    try:
+        level2()
+    except KeyError as e:
+        print("level1 caught", e.args)
+    print("level1 end")
+
+level1()
+```
+
+```output
+level1 start
+level2 start
+level3 start
+level1 caught ('boom',)
+level1 end
+```
+
+The "end" lines of `level3` and `level2` never print: both functions were abandoned as the exception passed through. Only `level1` had a handler, and after it the normal flow resumes.
+
+When nothing handles the exception, the program stops and Python prints the **traceback**, a list of the calls from the outermost to the one that raised, followed by the exception:
+
+```python
+def check(n):
+    if n < 0:
+        raise ValueError("negative")
+
+def process(n):
+    check(n)
+
+process(-1)
+```
+
+```error
+ValueError: negative
+```
+
+(The full traceback lists `process(-1)`, then `check(n)`, then the `raise` line; the last line is the one that names the exception.)
+
+## Predict the output
+
+<Predict>
+
+```python
+def a():
+    print("a1")
+    b()
+    print("a2")
+
+def b():
+    print("b1")
+    raise TypeError("oops")
+
+try:
+    a()
+except TypeError:
+    print("caught")
+print("done")
+```
+
+```output
+a1
+b1
+caught
+done
+```
+
+</Predict>
+
+<Predict>
+
+```python
+def check(x):
+    try:
+        if x == 0:
+            raise ValueError("zero")
+        return x
+    except ValueError:
+        print("log")
+        raise
+
+for n in [1, 0]:
+    try:
+        print(check(n))
+    except ValueError as e:
+        print("handled", e)
+```
+
+```output
+1
+log
+handled zero
+```
+
+</Predict>
+
+<Predict>
+
+```python
+err = KeyError("k")
+try:
+    raise err
+except KeyError as e:
+    print(e is err)
+```
+
+```output
+True
+```
+
+</Predict>
+
+## Common mistakes
+
+**A bare `raise` with nothing to re-raise.** Outside an `except` branch there is no current exception:
+
+```python
+raise
+```
+
+```error
+RuntimeError: No active exception to reraise
+```
+
+**Raising something that is not an exception.** Only exception classes or objects can be raised:
+
+```python
+raise "something went wrong"
+```
+
+```error
+TypeError: exceptions must derive from BaseException
+```
+
+**Code after a `raise` in the same block.** It never runs, just like code after `return`.
+
+**Catching and silently dropping.** An `except` branch that only does `pass` swallows the problem. If you cannot fix it, log it and re-raise.
+
+## Exam traps
+
+- **Which lines print?** In propagation questions, the lines after the call that raised are skipped in every function the exception passes through.
+- **`finally` during propagation.** It runs in each function on the way up, before the exception moves on.
+- **Bare `raise` vs. `raise e`.** Both pass the exception on; only the bare form re-raises the exact active exception without a new traceback entry, and only it needs an active exception.
+- **Handled means resumed.** After a handler runs, execution continues after the `try` statement in the function that handled it, not at the line that raised.
+- **`raise` needs an exception.** A string or an integer raises `TypeError`.
+
+## Try it
+
+Open the [Playground](/playground) and write three nested functions where the innermost raises `ValueError("bad")`, the middle one prints before and after the call, and the outermost wraps the call in `try`/`except`. Predict the printed lines, run it, then add a `try`/`except ValueError: print("middle logging"); raise` in the middle function and see how the output changes. Afterwards, learn how to define your own exception types in [2.2.1](/learn/2.2.1).
+
+When you're ready, [practise this objective](/practice?objective=2.1.4).

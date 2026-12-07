@@ -1,0 +1,308 @@
+export const meta = {
+  objectiveId: '4.4.1',
+  updated: '2026-12-07',
+  tldr: 'Introspection means a program examines objects and classes while it runs. `hasattr(obj, "name")` tells whether an attribute exists, `getattr(obj, "name", default)` fetches it, and both take the name as a string. Lookup checks the instance, then its class, then the superclasses.',
+  subpointsCovered: ['4.4.1.1', '4.4.1.2', '4.4.1.3', '4.4.1.4'],
+  links: [
+    { title: 'Built-in functions: hasattr()', url: 'https://docs.python.org/3/library/functions.html#hasattr' },
+    { title: 'Built-in functions: getattr()', url: 'https://docs.python.org/3/library/functions.html#getattr' },
+    { title: 'Data model: Customizing attribute access', url: 'https://docs.python.org/3/reference/datamodel.html#customizing-attribute-access' },
+  ],
+}
+
+## Big idea
+
+**Introspection** is a program's ability to look at itself while it runs: "what kind of object is this?", "does it have an attribute called `speed`?", "what does that attribute contain?". It matters when your code receives objects it did not create and must adapt, or when the attribute name is only known at run time (for example, read from a settings file).
+
+The two main tools take the attribute name as a **string**:
+
+- `hasattr(obj, "name")` returns `True` or `False`: does `obj` (or its class chain) provide that attribute?
+- `getattr(obj, "name")` returns the attribute's value, and `getattr(obj, "name", default)` returns `default` instead of raising `AttributeError` when it is missing.
+
+Both work on instances **and** on classes, and both follow the same lookup path as the normal dot syntax.
+
+## Walkthrough
+
+### `hasattr()`: does the attribute exist?
+
+```python
+class Pet:
+    kind = "animal"
+
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+p = Pet("Rex")
+print(hasattr(p, "name"))
+print(hasattr(p, "kind"))
+print(hasattr(p, "speak"))
+print(hasattr(p, "age"))
+print(hasattr(Pet, "kind"), hasattr(Pet, "name"))
+```
+
+```output
+True
+True
+True
+False
+True False
+```
+
+`hasattr` is `True` for instance variables (`name`), class variables (`kind`) and methods (`speak`), since all are attributes. On the **class** `Pet`, `name` is missing because it only comes into existence when an instance is initialized.
+
+The name is a string, so it can come from a variable:
+
+```python
+class Pet:
+    kind = "animal"
+
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+p = Pet("Rex")
+for wanted in ["name", "age", "speak"]:
+    print(wanted, hasattr(p, wanted))
+```
+
+```output
+name True
+age False
+speak True
+```
+
+### `getattr()`: fetch by name
+
+```python
+class Pet:
+    kind = "animal"
+
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+p = Pet("Rex")
+print(getattr(p, "name"))
+print(getattr(p, "age", "unknown"))
+method = getattr(p, "speak")
+print(method())
+```
+
+```output
+Rex
+unknown
+...
+```
+
+`getattr(p, "name")` is the same as `p.name`. The optional third argument is the **default** returned when the attribute is absent. A method fetched this way is ready to call.
+
+Because the name is data, you can loop over attribute names:
+
+```python
+class Pet:
+    kind = "animal"
+
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+p = Pet("Rex")
+fields = ["name", "kind", "color"]
+for f in fields:
+    print(f, "=", getattr(p, f, "-"))
+```
+
+```output
+name = Rex
+kind = animal
+color = -
+```
+
+### Tracing attribute lookup
+
+When you read `obj.attr`, Python searches in this order and stops at the first match:
+
+1. the **instance** (its `__dict__`),
+2. the instance's **class**,
+3. the class's **superclasses**, in order (the exact order rule comes in [4.5.2](/learn/4.5.2)).
+
+`hasattr` and `getattr` use the same search:
+
+```python
+class Animal:
+    legs = 4
+    sound = "..."
+
+class Dog(Animal):
+    sound = "woof"
+
+class Puppy(Dog):
+    pass
+
+rex = Puppy()
+rex.sound = "yip"
+print(rex.sound, Puppy.sound, Dog.sound, Animal.sound)
+print(rex.legs, hasattr(rex, "legs"), "legs" in rex.__dict__)
+del rex.sound
+print(rex.sound)
+```
+
+```output
+yip woof woof ...
+4 True False
+woof
+```
+
+Step by step: `rex.sound` first finds the instance value `"yip"`. `Puppy.sound` is not in `Puppy`, so the search climbs to `Dog` and finds `"woof"`. `rex.legs` is not in the instance, `Puppy` or `Dog`; it is found in `Animal`, but it is not in `rex.__dict__`. After `del rex.sound`, the instance no longer hides the class value, so the lookup finds `"woof"` in `Dog`.
+
+### Other introspection helpers
+
+You already met `type()`, `isinstance()`, `issubclass()` and `__dict__`. `dir(obj)` lists the names of an object's attributes, including inherited ones. Its result is long, so test it with `in` rather than printing it:
+
+```python
+class Animal:
+    legs = 4
+    sound = "..."
+
+class Dog(Animal):
+    sound = "woof"
+
+class Puppy(Dog):
+    pass
+
+rex = Puppy()
+print("legs" in dir(rex), "sound" in dir(rex), "wings" in dir(rex))
+```
+
+```output
+True True False
+```
+
+Unlike `__dict__`, which shows only the object's own variables, `dir()` and `hasattr()` see the whole lookup chain.
+
+## Predict the output
+
+<Predict>
+
+```python
+class Lamp:
+    power = 40
+
+    def __init__(self):
+        self.on = False
+
+lamp = Lamp()
+print(hasattr(lamp, "power"), hasattr(lamp, "on"), hasattr(Lamp, "on"))
+```
+
+```output
+True True False
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class Shop:
+    city = "Leeds"
+
+shop = Shop()
+shop.city = "Bath"
+print(getattr(shop, "city"), getattr(Shop, "city"))
+del shop.city
+print(getattr(shop, "city"), getattr(shop, "owner", "nobody"))
+```
+
+```output
+Bath Leeds
+Leeds nobody
+```
+
+</Predict>
+
+<Predict>
+
+```python
+class A:
+    x = 1
+
+class B(A):
+    y = 2
+
+b = B()
+print([n for n in ("x", "y", "z") if hasattr(b, n)])
+print([n for n in ("x", "y", "z") if n in b.__dict__])
+```
+
+```output
+['x', 'y']
+[]
+```
+
+</Predict>
+
+## Common mistakes
+
+**Passing the name without quotes.** `hasattr(p, name)` looks up a *variable* called `name`; the attribute name must be a string:
+
+```python
+class Pet:
+    pass
+
+p = Pet()
+print(hasattr(p, color))
+```
+
+```error
+NameError: name 'color' is not defined
+```
+
+**Using `getattr` without a default on a missing attribute.** It raises just like the dot syntax:
+
+```python
+class Pet:
+    pass
+
+print(getattr(Pet(), "color"))
+```
+
+```error
+AttributeError: 'Pet' object has no attribute 'color'
+```
+
+**Passing something that is not a string.** The name must be a `str`:
+
+```python
+class Pet:
+    name = "Rex"
+
+print(hasattr(Pet(), 5))
+```
+
+```error
+TypeError: attribute name must be string, not 'int'
+```
+
+## Exam traps
+
+- **`hasattr` sees class variables, methods and inherited names**, so it can be `True` while the name is absent from `obj.__dict__`.
+- **`hasattr(Class, "x")` is `False` for instance variables** that are only created in `__init__`.
+- **`hasattr` returns a bool; `getattr` returns the value** (or the default). A `getattr` without default and without the attribute raises `AttributeError`.
+- **The name must be a string.** `hasattr(obj, x)` and `hasattr(obj, "x")` are different questions.
+- **Lookup order:** instance, then class, then superclasses. The first match wins, and a value in the instance hides one in a class.
+
+## Try it
+
+Open the [Playground](/playground). Create a class `Product` with a class variable `currency = "EUR"` and an `__init__` that stores `name` and `price`. Make a list of field names such as `["name", "price", "currency", "discount"]` and print each one with `getattr(item, field, "n/a")`. Then check `hasattr(Product, "price")` and `hasattr(Product("tea", 3), "price")` and explain the difference.
+
+When you're ready, [practise this objective](/practice?objective=4.4.1).

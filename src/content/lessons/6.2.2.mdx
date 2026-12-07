@@ -1,0 +1,287 @@
+export const meta = {
+  objectiveId: '6.2.2',
+  updated: '2026-12-07',
+  tldr: 'Issues record requirements, defects and decisions. Code review means reading a proposed change and giving specific, constructive feedback; authors respond by explaining or revising. Automated tests, run consistently by continuous integration (CI), back up human review. A change is ready to merge when review concerns are resolved and the checks pass.',
+  subpointsCovered: ['6.2.2.1', '6.2.2.2', '6.2.2.3', '6.2.2.4', '6.2.2.5', '6.2.2.6'],
+  links: [
+    { title: 'The assert statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement' },
+    { title: 'unittest: unit testing framework', url: 'https://docs.python.org/3/library/unittest.html' },
+    { title: 'Documenting code with docstrings', url: 'https://docs.python.org/3/tutorial/controlflow.html#documentation-strings' },
+  ],
+}
+
+## Big idea
+
+Writing code is only part of teamwork. The team also has to agree on what to build, check each other's work, and make sure that combining everyone's changes does not break anything. This lesson covers four tools for that:
+
+- An **issue** is a written record of one piece of work on the shared repository: a bug report, a feature request or a task. It says what is wanted or wrong, and the discussion under it records decisions.
+- A **code review** is when a teammate reads your proposed change (usually in a pull or merge request, see lesson [6.2.1](/learn/6.2.1)) before it is merged, and comments on it.
+- **Automated tests** are programs that check your code for you, the same every time (see lesson [6.1.1](/learn/6.1.1) for unit tests).
+- **Continuous integration (CI)** is a service that runs those tests automatically on a clean machine whenever someone pushes a change or opens a pull request, and reports pass or fail.
+
+Humans are good at judging design and clarity. Machines are good at repeating hundreds of checks without getting tired. A healthy workflow uses both.
+
+## Walkthrough
+
+### Issues and documentation: communicating clearly
+
+A teammate cannot fix what they do not understand. A useful **defect report** (bug issue) contains:
+
+```text
+Title: Average price is wrong for an empty cart
+
+What happens:   average_price([]) crashes with ZeroDivisionError.
+What I expected: it should return 0.0.
+How to reproduce: call average_price([]) in the shopping module.
+Version:        main, commit c90d
+```
+
+Compare that with "Cart broken, pls fix". Good issues state the problem, the expected behaviour, the steps to reproduce and the context. A **feature request or task** states the goal and a clear definition of "done" (for example, "supports prices with cents, has tests, is described in the README").
+
+Issues also record **progress** ("started, working on branch `fix-empty-cart`") and **decisions** ("we return 0.0 rather than raising, because the report page needs a number"). Link the issue from the pull request, so the reason for a change can be found later. Project documentation (a README, docstrings, a short decisions file) works the same way for things that stay true longer: how to run the project, what the functions promise, why a design was chosen.
+
+### Code review: reading a change
+
+Here is a function proposed in a pull request. The author wanted the average of a list of prices:
+
+```python
+def average_price(prices):
+    total = 0
+    for price in prices:
+        total += price
+    return total / len(prices)
+
+print(average_price([2.0, 4.0, 6.0]))
+```
+
+```output
+4.0
+```
+
+It works for the normal case. A reviewer thinks about **edge cases**: empty input, one item, negative numbers. The empty list is the problem:
+
+```python
+def average_price(prices):
+    total = 0
+    for price in prices:
+        total += price
+    return total / len(prices)
+
+print(average_price([]))
+```
+
+```error
+ZeroDivisionError: division by zero
+```
+
+Good review feedback is **specific** (names the line and the problem), **constructive** (suggests a way forward), kind to the person and focused on the code:
+
+```text
+Weak:   "This is bad."
+Better: "average_price([]) raises ZeroDivisionError because len(prices)
+         is 0. Could we return 0.0 for an empty list, as the issue says?
+         A test for that case would help."
+```
+
+A reviewer looks for correctness, edge cases, readability, naming, tests and security, and also says what is good. Questions ("why not use `sum()` here?") are welcome, because they surface decisions.
+
+### Responding to review feedback
+
+As the author you are not being attacked; the review improves the code. For each comment you can:
+
+- **Revise the code** if the comment is right. Push a new commit to the same branch and the request updates.
+- **Explain** if you disagree or the reviewer missed something: "We can't use `sum()` there because the items are dicts, see the issue."
+- **Ask** if you do not understand the comment.
+- **Document the resolution**: reply "Done in commit b72c" or "Won't change, because ...", so the next reader sees what happened.
+
+The revised function, after review:
+
+```python
+def average_price(prices):
+    if not prices:
+        return 0.0
+    return sum(prices) / len(prices)
+
+print(average_price([2.0, 4.0, 6.0]), average_price([]))
+```
+
+```output
+4.0 0.0
+```
+
+### Automated tests protect everyone's changes
+
+With many contributors, nobody can keep every part of the code in mind. A change in one place can quietly break something someone else wrote. An **automated test suite** encodes what the code should do, so any contributor can check in seconds that the old behaviour still works (a **regression check**) and that the new behaviour is right. Tests also document the review decision: after the edge case was found, a test keeps it fixed forever.
+
+### Continuous integration: the same checks for everyone
+
+"It works on my machine" is not enough: your computer may have different Python versions, installed packages or leftover files. **Continuous integration** solves this by running the checks on a fresh, identical environment each time, for every change, automatically. A hosting service shows the result next to the pull request, a green check or a red cross.
+
+A CI job is basically a recipe: install the project, run the tests, maybe run a style checker, and report. The core idea fits in a few lines of Python:
+
+```python
+def average_price(prices):
+    if not prices:
+        return 0.0
+    return sum(prices) / len(prices)
+
+checks = [
+    ("normal list", lambda: average_price([2.0, 4.0]) == 3.0),
+    ("single item", lambda: average_price([5.0]) == 5.0),
+    ("empty list", lambda: average_price([]) == 0.0),
+]
+failed = 0
+for name, check in checks:
+    ok = check()
+    print("PASS" if ok else "FAIL", name)
+    failed += not ok
+print("CI result:", "green" if failed == 0 else "red")
+```
+
+```output
+PASS normal list
+PASS single item
+PASS empty list
+CI result: green
+```
+
+If the function is changed so that the empty case is wrong again, the same run turns red and tells the author before the change reaches `main`:
+
+```python
+def average_price(prices):
+    return sum(prices) / max(len(prices), 1) + 1
+
+checks = [
+    ("normal list", lambda: average_price([2.0, 4.0]) == 3.0),
+    ("empty list", lambda: average_price([]) == 0.0),
+]
+failed = 0
+for name, check in checks:
+    ok = check()
+    print("PASS" if ok else "FAIL", name)
+    failed += not ok
+print("CI result:", "green" if failed == 0 else "red")
+```
+
+```output
+FAIL normal list
+FAIL empty list
+CI result: red
+```
+
+Real CI is configured in a file in the repository, so the checks are versioned like the code. Continuous integration only helps if the tests are good: green means "the tests we wrote pass", not "there are no bugs".
+
+### Is the change ready to merge?
+
+Combine both sources of feedback:
+
+| Review | CI | Decision |
+| --- | --- | --- |
+| Approved, all comments resolved | All checks pass | Merge |
+| Approved | A check fails | Fix first: do not merge a red build |
+| Concerns still open | Checks pass | Resolve the concerns first: passing tests do not prove the design is right |
+| Not yet reviewed | Checks pass | Wait for a review |
+
+A rule of thumb: merge when the issue's requirements are met, the reviewer's concerns have a documented resolution, the tests (including new ones for the change) pass in CI, and the branch is up to date with `main`.
+
+## Predict the output
+
+<Predict>
+
+```python
+def last_word(text):
+    return text.split()[-1]
+
+print(last_word("shared repository"))
+print(last_word("   "))
+```
+
+```error
+IndexError: list index out of range
+```
+
+</Predict>
+
+<Predict>
+
+```python
+def is_leap(year):
+    return year % 4 == 0
+
+results = [(y, is_leap(y)) for y in (2024, 2023, 1900)]
+print(results)
+```
+
+```output
+[(2024, True), (2023, False), (1900, True)]
+```
+
+</Predict>
+
+<Predict>
+
+```python
+checks = {
+    "adds": 2 + 2 == 4,
+    "joins": "a" + "b" == "ab",
+    "rounds": round(2.5) == 3,
+}
+for name, ok in checks.items():
+    print(name, "PASS" if ok else "FAIL")
+print(all(checks.values()))
+```
+
+```output
+adds PASS
+joins PASS
+rounds FAIL
+False
+```
+
+</Predict>
+
+## Common mistakes
+
+**Vague issues.** "It doesn't work" forces the developer to guess. Write what you did, what you expected and what happened.
+
+**Personal or vague review comments.** "Your code is messy" helps nobody. Name the line and suggest something.
+
+**Defensive replies or silent changes.** Answer every comment, either with a change or an explanation. Do not change code and leave the thread unanswered.
+
+**Merging with a red build "because it's a small change".** The check is there because small changes break things. Fix it or discuss it first.
+
+**Trusting green without looking.** If the tests do not cover the changed behaviour, CI passes without proving anything. A reviewer should ask whether a test was added.
+
+**Assuming CI replaces review.** CI finds failing behaviour. It does not tell you whether the design is clear or the requirement was understood.
+
+**Skipping edge cases in tests.** A test failure in practice looks like this:
+
+```python
+def check_average():
+    assert average([1, 2, 3]) == 2
+    assert average([]) == 0
+
+def average(values):
+    return sum(values) / len(values)
+
+check_average()
+```
+
+```error
+ZeroDivisionError: division by zero
+```
+
+## Exam traps
+
+- **The tests pass, but the reviewer asked for a change.** What should the developer do next? Respond to the comment: revise or explain, and get the concern resolved. Passing tests do not override an open review.
+- **CI fails on the pull request, but it works locally.** Do not merge. Find the difference (a Python version, a missing dependency, an untracked file), fix it and push again.
+- **A reviewer writes "bad naming".** Is it good feedback? No. Good feedback is specific and constructive: which name, why it is unclear, what could be better.
+- **A bug is found while implementing another task.** Open a separate issue for it with steps to reproduce, rather than mixing unrelated changes into the current request or only mentioning it in chat.
+- **What does CI guarantee?** That the defined checks ran consistently on a clean environment for each change. It does not guarantee the absence of bugs.
+- **A teammate disagrees with your approach.** Explain your reasoning in the thread, listen, and document the outcome, so the decision is visible later.
+
+## Try it
+
+In the [Playground](/playground), write a small function of your own, for example `longest_word(words)`. Play reviewer: find one edge case it gets wrong (an empty list, ties) and write the review comment you would leave, with the line and a suggestion. Then fix the function, and write a mini CI: a list of `(name, check)` pairs that prints `PASS` or `FAIL` for each and a final `green` or `red`. Finally, write a five-line issue for the bug: title, what happens, what you expected, how to reproduce.
+
+When you're ready, [practise this objective](/practice?objective=6.2.2).

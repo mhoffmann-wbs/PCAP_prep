@@ -1,0 +1,253 @@
+export const meta = {
+  objectiveId: 'x.6',
+  updated: '2026-12-07',
+  tldr: '`split()` cuts a string into a list, `join()` glues a list of strings together (it is called on the separator and raises `TypeError` for non-strings), and `strip()`, `lstrip()` and `rstrip()` remove characters from the ends only. None of them changes the original string.',
+  subpointsCovered: ['x.6.1', 'x.6.2', 'x.6.3', 'x.6.4'],
+  links: [
+    { title: 'str.split()', url: 'https://docs.python.org/3/library/stdtypes.html#str.split' },
+    { title: 'str.join()', url: 'https://docs.python.org/3/library/stdtypes.html#str.join' },
+    { title: 'str.strip()', url: 'https://docs.python.org/3/library/stdtypes.html#str.strip' },
+  ],
+}
+
+## Big idea
+
+Real-world text rarely arrives in the shape you need: a line of comma-separated values, a sentence with stray spaces, a list you want to print as one line. Three string methods do most of that work:
+
+- `split()` turns **one string into a list** of pieces.
+- `join()` turns **a list of strings into one string**.
+- `strip()` (and `lstrip()`, `rstrip()`) removes unwanted characters from the **ends** of a string.
+
+Strings are immutable, so each method returns a *new* value and leaves the original alone.
+
+This topic is on PCAP-31-03 (it is not tested separately on PCAP-31-04). PCEP introduced these methods; see the PCEP lessons on [string methods](https://mhoffmann-wbs.github.io/PCEP_prep/learn/3.5.2) and [strings](https://mhoffmann-wbs.github.io/PCEP_prep/learn/3.5.1). Here you add the details the PCAP exam checks: separators, the `maxsplit` argument, the `strip` character set, the `TypeError` of `join()` and chains of calls.
+
+## Walkthrough
+
+### `split()`
+
+Without an argument, `split()` cuts at **any run of whitespace** and ignores whitespace at the start and end:
+
+```python
+print("a b  c".split())
+print("  a b  c ".split())
+```
+
+```output
+['a', 'b', 'c']
+['a', 'b', 'c']
+```
+
+With a separator it cuts at **each** occurrence of exactly that text, so neighbouring separators produce empty strings:
+
+```python
+print("a,b,,c".split(","))
+print("a  b".split(" "))
+```
+
+```output
+['a', 'b', '', 'c']
+['a', '', 'b']
+```
+
+An optional second argument limits the number of cuts; the rest stays in the last piece:
+
+```python
+print("a,b,c,d".split(",", 2))
+print("".split(), "".split(","))
+```
+
+```output
+['a', 'b', 'c,d']
+[] ['']
+```
+
+An empty string splits into an empty list without a separator, but into a list with one empty string when you give one. An empty separator is an error:
+
+```python
+print("a,b".split(""))
+```
+
+```error
+ValueError: empty separator
+```
+
+### `join()`
+
+`join()` is a method of the **separator**: the text *between* the pieces. The argument is an iterable of strings:
+
+```python
+print(",".join(["a", "b", "c"]))
+print("".join(["x", "y"]))
+print(" ".join("abc"))
+```
+
+```output
+a,b,c
+xy
+a b c
+```
+
+(A string is itself an iterable of one-character strings, as the last line shows.) Every element must be a `str`:
+
+```python
+print(",".join([1, 2, 3]))
+```
+
+```error
+TypeError: sequence item 0: expected str instance, int found
+```
+
+Convert first: `",".join(str(n) for n in numbers)`. `split()` and `join()` are opposites, so a round trip gives back the original:
+
+```python
+parts = "ab,cd".split(",")
+print(parts)
+print(",".join(parts))
+```
+
+```output
+['ab', 'cd']
+ab,cd
+```
+
+### `strip()`, `lstrip()` and `rstrip()`
+
+Without an argument they remove whitespace (spaces, tabs, newlines) from the left, right or both ends. Characters in the **middle** are never touched:
+
+```python
+text = "  hi  "
+print(text.strip(), "|", text.lstrip(), "|", text.rstrip(), "|")
+```
+
+```output
+hi | hi   |   hi |
+```
+
+With an argument, the string is treated as a **set of characters**, not as a prefix or suffix. Python removes characters from the end for as long as they are in that set:
+
+```python
+print("xxhixx".strip("x"))
+print("abcba".strip("ab"))
+print("file.txt".rstrip("txt."))
+```
+
+```output
+hi
+c
+file
+```
+
+The last line is a classic surprise: `rstrip("txt.")` removes every trailing `t`, `x` and `.`, and so would eat the `t` of a name like `report.txt`.
+
+### Chains of method calls
+
+Each method works on the result of the previous one, left to right. To trace a chain, write down the value after every step:
+
+```python
+line = " Ab,Cd , Ef "
+step1 = line.strip()
+step2 = step1.lower()
+step3 = step2.split(",")
+print(step1, step2, step3, sep=" -> ")
+print(line.strip().lower().split(","))
+```
+
+```output
+Ab,Cd , Ef -> ab,cd , ef -> ['ab', 'cd ', ' ef']
+['ab', 'cd ', ' ef']
+```
+
+Note that `strip()` only cleaned the ends of the whole line; the spaces around the commas survive. The original `line` is unchanged. A very common chain cleans up spacing between words:
+
+```python
+print(" ".join("  one   two ".split()))
+```
+
+```output
+one two
+```
+
+## Predict the output
+
+<Predict>
+
+```python
+print("2024-05-17".split("-")[1])
+```
+
+```output
+05
+```
+
+</Predict>
+
+<Predict>
+
+```python
+print("-".join("a b c".split()))
+```
+
+```output
+a-b-c
+```
+
+</Predict>
+
+<Predict>
+
+```python
+print("  data.csv  ".strip().rstrip("v").upper())
+```
+
+```output
+DATA.CS
+```
+
+</Predict>
+
+## Common mistakes
+
+**Calling `join()` on the list.** The separator owns `join()`:
+
+```python
+print(["a", "b"].join(","))
+```
+
+```error
+AttributeError: 'list' object has no attribute 'join'
+```
+
+**Joining numbers.** See above: `TypeError: sequence item 0: expected str instance, int found`.
+
+**Thinking `strip()` changes the variable.** It returns a new string:
+
+```python
+name = "  Eva  "
+name.strip()
+print(repr(name))
+name = name.strip()
+print(repr(name))
+```
+
+```output
+'  Eva  '
+'Eva'
+```
+
+**Using `strip("abc")` as "remove the word abc".** It removes any of the characters `a`, `b`, `c` from the ends, in any order.
+
+## Exam traps
+
+- **`split()` vs. `split(" ")`.** With two spaces in a row the first gives no empty strings, the second does.
+- **`split(",", 1)`** gives at most two pieces.
+- **`join()` result type.** It returns a string; the elements must be strings or you get `TypeError`.
+- **`strip()` touches the ends only**, and its argument is a set of characters.
+- **Method chains evaluate left to right**, and every step returns a new string.
+- **Splitting an empty string**: `"".split()` is `[]`, `"".split(",")` is `['']`.
+
+## Try it
+
+In the [Playground](/playground), take a line such as `"  apple ; pear ;banana  "`. Split it at `;`, strip each piece with a list comprehension, and join the result with `", "`. Then write the whole thing as one chain of calls and compare the results.
+
+When you're ready, [practise this objective](/practice?objective=x.6).

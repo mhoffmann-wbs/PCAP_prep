@@ -1,0 +1,284 @@
+export const meta = {
+  objectiveId: '2.1.2',
+  updated: '2026-12-07',
+  tldr: '`else` runs only when the `try` block finished without an exception; `finally` runs always, whether the exception was handled, unhandled, or never happened, even when the block returns. Order is `try`, `except`, `else`, `finally`.',
+  subpointsCovered: ['2.1.2.1', '2.1.2.2', '2.1.2.3', '2.1.2.4', '2.1.2.5'],
+  links: [
+    { title: 'Handling exceptions (tutorial)', url: 'https://docs.python.org/3/tutorial/errors.html#handling-exceptions' },
+    { title: 'Defining clean-up actions', url: 'https://docs.python.org/3/tutorial/errors.html#defining-clean-up-actions' },
+    { title: 'The try statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-try-statement' },
+  ],
+}
+
+## Big idea
+
+A full `try` statement has up to four parts, and each has exactly one job:
+
+| Part | Job | Runs when |
+| --- | --- | --- |
+| `try` | the risky code | always (it starts first) |
+| `except` | handle a specific error | the `try` block raised a matching exception |
+| `else` | continue with the "good news" code | the `try` block finished with **no** exception |
+| `finally` | clean up | **always**, no matter what happened |
+
+`except` branches come first, then at most one `else`, then at most one `finally`. An `else` needs at least one `except` before it. A `try` needs at least one `except` or a `finally`.
+
+You know `try`/`except` from PCEP ([refresher](https://mhoffmann-wbs.github.io/PCEP_prep/learn/4.2.2)). The two new parts matter most when you must **trace** which lines run, so this lesson uses `print()` calls in every block to show the path.
+
+## Walkthrough
+
+### `else`: the success path
+
+Why not just put the follow-up code at the end of the `try` block? Because any exception raised there would be caught by your `except` branches too, which hides bugs. `else` code is outside the guarded area: it only runs after success, and errors in it are **not** caught by the `except` branches of the same statement.
+
+```python
+def read_age(text):
+    try:
+        age = int(text)
+    except ValueError:
+        print("  except: not a number")
+    else:
+        print("  else: got", age)
+
+read_age("41")
+read_age("forty")
+```
+
+```output
+  else: got 41
+  except: not a number
+```
+
+For `"41"` no exception happens, so `else` runs and `except` is skipped. For `"forty"` it is the other way round. They never both run.
+
+### `finally`: always
+
+`finally` is for clean-up that must happen whatever occurs: closing a file, releasing a lock, printing a final status.
+
+```python
+def divide(a, b):
+    try:
+        print("  try")
+        result = a / b
+    except ZeroDivisionError:
+        print("  except")
+    else:
+        print("  else")
+    finally:
+        print("  finally")
+
+print("case 1")
+divide(8, 2)
+print("case 2")
+divide(8, 0)
+```
+
+```output
+case 1
+  try
+  else
+  finally
+case 2
+  try
+  except
+  finally
+```
+
+Read each case as a path: success is `try` → `else` → `finally`; a handled error is `try` (up to the failing line) → `except` → `finally`.
+
+### Unhandled exceptions and `finally`
+
+If no `except` matches, the exception is **unhandled**: Python runs the `finally` block first, then keeps passing the exception up to the caller (see [2.1.4](/learn/2.1.4)). To show both, we catch it outside:
+
+```python
+def risky():
+    try:
+        print("try")
+        return 10 / 0
+    except TypeError:
+        print("except")
+    else:
+        print("else")
+    finally:
+        print("finally")
+
+try:
+    risky()
+except ZeroDivisionError:
+    print("caught outside")
+```
+
+```output
+try
+finally
+caught outside
+```
+
+The `except TypeError` branch doesn't match, so it is skipped; `else` is skipped because the `try` block did not finish normally; `finally` still runs; then the exception travels on.
+
+### `finally` and `return`
+
+`finally` even runs when the `try` block has already hit a `return`. The value is prepared, then `finally` runs, then the function leaves:
+
+```python
+def order():
+    try:
+        print("try")
+        return "pizza"
+    finally:
+        print("finally")
+
+print(order())
+```
+
+```output
+try
+finally
+pizza
+```
+
+Note the order: `finally` prints **before** the caller prints the returned value.
+
+### Putting it all together
+
+A realistic combination: a recipe lookup that must always report how many attempts were made.
+
+```python
+recipes = {"pancakes": 4, "soup": 0}
+attempts = 0
+
+def servings_per_egg(name, eggs):
+    global attempts
+    attempts += 1
+    try:
+        portions = recipes[name]
+        ratio = portions / eggs
+    except KeyError:
+        print("no recipe for", name)
+        return None
+    except ZeroDivisionError:
+        print("no eggs given")
+        return None
+    else:
+        print("ratio calculated")
+        return ratio
+    finally:
+        print("attempts so far:", attempts)
+
+print(servings_per_egg("pancakes", 2))
+print(servings_per_egg("cake", 2))
+print(servings_per_egg("soup", 0))
+```
+
+```output
+ratio calculated
+attempts so far: 1
+2.0
+no recipe for cake
+attempts so far: 2
+None
+no eggs given
+attempts so far: 3
+None
+```
+
+Every call, including the ones that return from inside `except` or `else`, runs `finally` before handing back its value.
+
+## Predict the output
+
+<Predict>
+
+```python
+try:
+    print("A")
+    x = int("5")
+except ValueError:
+    print("B")
+else:
+    print("C")
+finally:
+    print("D")
+```
+
+```output
+A
+C
+D
+```
+
+</Predict>
+
+<Predict>
+
+```python
+def f():
+    try:
+        return "try"
+    finally:
+        print("cleanup")
+
+print(f())
+```
+
+```output
+cleanup
+try
+```
+
+</Predict>
+
+<Predict>
+
+```python
+try:
+    try:
+        print(1 / 0)
+    except KeyError:
+        print("inner except")
+    finally:
+        print("inner finally")
+except ZeroDivisionError:
+    print("outer except")
+```
+
+```output
+inner finally
+outer except
+```
+
+</Predict>
+
+## Common mistakes
+
+**Putting `else` before `except`, or using `else` without any `except`.** The order is fixed, and `else` belongs to the `except` branches:
+
+```python
+try:
+    print("x")
+else:
+    print("y")
+```
+
+```error
+SyntaxError: expected 'except' or 'finally' block
+```
+
+**Expecting `else` to run after a handled error.** `else` means "no exception happened", not "the program carried on".
+
+**Expecting `except` to catch errors raised in `else` or `finally`.** Those blocks are outside the guarded area, so an exception there is not handled by the same statement's branches.
+
+**Skipping `finally` in your head when an exception is unhandled.** It runs anyway, before the exception moves up.
+
+## Exam traps
+
+- **`else` vs. `finally`.** `else`: only without an exception. `finally`: every time. A question prints letters from all four blocks and asks which appear.
+- **`return` in `try`.** `finally` still runs, and its output appears **before** the returned value is printed by the caller.
+- **Unhandled plus `finally`.** The `finally` output appears, then the traceback; code after the `try` statement does not run.
+- **Only one `except` branch runs**, and `else` is skipped whenever an `except` ran.
+- **Syntax order.** `try`, then `except` branches, then `else`, then `finally`. Any other order is a `SyntaxError`.
+
+## Try it
+
+Open the [Playground](/playground) and write `safe_ratio(a, b)` with `try`, `except ZeroDivisionError`, `else` and `finally`, each containing a `print()` that names the block. Call it with `(6, 3)` and `(6, 0)` and write down the expected output before running. Then add a `return` in the `try` block and see where `finally`'s output lands. See also [custom exceptions (2.2.1)](/learn/2.2.1) for what you can raise yourself.
+
+When you're ready, [practise this objective](/practice?objective=2.1.2).

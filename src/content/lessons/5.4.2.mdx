@@ -1,0 +1,381 @@
+export const meta = {
+  objectiveId: '5.4.2',
+  updated: '2026-12-07',
+  tldr: 'Open files with `with` so they always close. `read()` returns everything, `readline()` one line, `readlines()` a list of lines; `write()` takes `str` in text mode and `bytes` in binary mode. A `bytearray` is a mutable buffer of bytes. Catch `FileNotFoundError`, `FileExistsError` and other `OSError` subclasses when a file operation can fail.',
+  subpointsCovered: ['5.4.2.1', '5.4.2.2', '5.4.2.3', '5.4.2.4', '5.4.2.5'],
+  links: [
+    { title: 'Reading and writing files', url: 'https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files' },
+    { title: 'bytearray', url: 'https://docs.python.org/3/library/stdtypes.html#bytearray' },
+    { title: 'Built-in exceptions: OS exceptions', url: 'https://docs.python.org/3/library/exceptions.html#os-exceptions' },
+  ],
+}
+
+## Big idea
+
+Working with a file has three steps: **open** it in the right mode, **use** it, **close** it. The closing step matters: data you wrote may sit in a buffer until the file is closed, and every open file uses an operating-system resource. If your code crashes between `open()` and `close()`, the file stays open.
+
+The `with` statement removes that risk. It closes the file when the block ends, even if an exception happens inside. Almost every file operation in real code, and on the exam, uses it.
+
+Inside the block you read with `read()`, `readline()` or `readlines()`, and write with `write()`. Text mode deals in `str`, binary mode in `bytes`. For binary data that you want to change in place, Python offers `bytearray`, a **mutable** sequence of bytes (plain `bytes` cannot be modified). And because disks, folders and permissions are outside your program's control, file operations can fail, so you should know the common exceptions. Modes were covered in lesson [5.4.1](/learn/5.4.1); PCEP-level file basics are [here](https://mhoffmann-wbs.github.io/PCEP_prep/learn/5.1.1).
+
+## Walkthrough
+
+### Opening safely with `with`
+
+```python
+with open("diary.txt", "w") as f:
+    f.write("Monday: rain\n")
+    f.write("Tuesday: sun\n")
+
+print(f.closed)
+```
+
+```output
+True
+```
+
+After the block, `f` still exists as a variable but the file is closed. Using it now would raise `ValueError: I/O operation on closed file.` You can open several files in one `with`, separated by commas.
+
+### `read()`, `readline()` and `readlines()`
+
+Each of these starts reading where the previous one stopped, because the handle keeps a position.
+
+- `read()` returns the **rest of the file** as one string. `read(n)` returns at most `n` characters.
+- `readline()` returns **one line**, including its `"\n"`. At the end of the file it returns an empty string `""`.
+- `readlines()` returns a **list** of all remaining lines, each with its `"\n"`.
+
+```python
+with open("shopping.txt", "w") as f:
+    f.write("milk\nbread\neggs\ncheese\n")
+
+with open("shopping.txt") as f:
+    print(repr(f.readline()))
+    print(repr(f.read(3)))
+    print(f.readlines())
+    print(repr(f.readline()))
+```
+
+```output
+'milk\n'
+'bre'
+['ad\n', 'eggs\n', 'cheese\n']
+''
+```
+
+`readline()` took the first line, `read(3)` took three characters, `readlines()` took everything that was left (starting in the middle of `bread`), and the final `readline()` found nothing and returned `""`.
+
+The handle is also an **iterator** over lines, so the usual way to process a file line by line is a `for` loop. Strip the newline when you do not want it:
+
+```python
+with open("shopping.txt", "w") as f:
+    f.write("milk\nbread\neggs\ncheese\n")
+
+with open("shopping.txt") as f:
+    for number, line in enumerate(f, start=1):
+        print(number, line.rstrip("\n"))
+```
+
+```output
+1 milk
+2 bread
+3 eggs
+4 cheese
+```
+
+### Writing with `write()`
+
+`write()` writes exactly what you give it and returns the number of characters (or bytes) written. It does **not** add a newline. `writelines()` writes each string of a list, also without adding newlines.
+
+```python
+with open("grades.txt", "w") as f:
+    count = f.write("Ana 1.7\n")
+    f.write("Ben 2.3\n")
+    f.writelines(["Cem 1.0\n", "Dita 3.0\n"])
+
+print(count)
+with open("grades.txt") as f:
+    print(f.read(), end="")
+```
+
+```output
+8
+Ana 1.7
+Ben 2.3
+Cem 1.0
+Dita 3.0
+```
+
+Only strings can be written in text mode. To write a number, convert it first with `str()` or an f-string.
+
+### Binary files
+
+In binary mode, `read()` returns `bytes` and `write()` needs `bytes`. Think of the first bytes of a PNG picture, or any file you must copy exactly:
+
+```python
+header = bytes([137, 80, 78, 71])
+with open("pic.bin", "wb") as f:
+    print(f.write(header + b"\r\n"))
+
+with open("pic.bin", "rb") as f:
+    first = f.read(4)
+    rest = f.read()
+print(first, rest)
+print(first[1:4].decode("ascii"))
+```
+
+```output
+6
+b'\x89PNG' b'\r\n'
+PNG
+```
+
+Copying a file chunk by chunk is the classic pattern:
+
+```python
+with open("src.bin", "wb") as f:
+    f.write(bytes(range(10)))
+
+with open("src.bin", "rb") as source, open("copy.bin", "wb") as target:
+    while True:
+        chunk = source.read(4)
+        if not chunk:
+            break
+        target.write(chunk)
+
+with open("copy.bin", "rb") as f:
+    print(list(f.read()))
+```
+
+```output
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+
+An empty `bytes` object is false, so `if not chunk` detects the end of the file.
+
+### `bytearray`: a mutable buffer
+
+`bytes` is **immutable**: `data[0] = 1` fails. A `bytearray` holds the same kind of values (integers 0 to 255) but can be changed, extended and shrunk. Use it as a working buffer: fill it, patch it, then write it out.
+
+```python
+buf = bytearray(b"cat")
+buf[0] = 104
+buf.append(115)
+buf.extend(b"!?")
+print(buf, len(buf))
+print(bytes(buf))
+```
+
+```output
+bytearray(b'hats!?') 6
+b'hats!?'
+```
+
+`bytearray(4)` with an integer makes that many zero bytes:
+
+```python
+print(bytearray(4))
+```
+
+```output
+bytearray(b'\x00\x00\x00\x00')
+```
+
+Elements are integers; slices give a new `bytearray`. You can create one from a `bytes` value, a list of integers in `range(256)`, or a size. Files can fill a buffer directly, because `readinto()` reads bytes into an existing `bytearray`:
+
+```python
+with open("sample.bin", "wb") as f:
+    f.write(bytes([10, 20, 30, 40, 50, 60]))
+
+buf = bytearray(4)
+with open("sample.bin", "rb") as f:
+    n = f.readinto(buf)
+print(n, list(buf))
+
+buf[0] = 99
+with open("sample.bin", "wb") as f:
+    f.write(buf)
+with open("sample.bin", "rb") as f:
+    print(list(f.read()))
+```
+
+```output
+4 [10, 20, 30, 40]
+[99, 20, 30, 40]
+```
+
+The `bytearray` was edited in memory, then written back with `write()`, which accepts any bytes-like object. The file now holds four bytes because opening with `"wb"` erased the old six.
+
+### Handling file exceptions
+
+All file errors are subclasses of `OSError`. The ones to know:
+
+| Exception | When |
+| --- | --- |
+| `FileNotFoundError` | reading (`r`) a file or folder that does not exist |
+| `FileExistsError` | `x` mode on an existing file |
+| `IsADirectoryError` | opening a folder as if it were a file |
+| `PermissionError` | the operating system does not allow the access |
+| `UnicodeDecodeError` | text mode cannot decode the bytes with the chosen encoding (a `ValueError`, not an `OSError`) |
+
+Put the `try` around the `with`, and catch the specific exception you can deal with. Error *messages* contain system-specific numbers, so print the exception type and attributes such as `filename`, not the whole message:
+
+```python
+def load(name):
+    try:
+        with open(name) as f:
+            return f.read()
+    except FileNotFoundError as e:
+        print("missing:", e.filename)
+        return ""
+    except OSError as e:
+        print("other problem:", type(e).__name__)
+        return ""
+
+print(repr(load("nothing.txt")))
+```
+
+```output
+missing: nothing.txt
+''
+```
+
+Order the `except` clauses from specific to general: `FileNotFoundError` is a subclass of `OSError`, so putting `OSError` first would hide it. Reading bytes as text with the wrong encoding raises `UnicodeDecodeError`:
+
+```python
+with open("raw.bin", "wb") as f:
+    f.write(b"\xff\xfe")
+
+try:
+    with open("raw.bin", encoding="utf-8") as f:
+        f.read()
+except UnicodeDecodeError as e:
+    print("not valid UTF-8:", e.reason)
+```
+
+```output
+not valid UTF-8: invalid start byte
+```
+
+Use `else` to run code only when the file opened fine, and `finally` for clean-up that must always happen; with `with`, you rarely need `finally` to close files.
+
+## Predict the output
+
+<Predict>
+
+```python
+with open("a.txt", "w") as f:
+    f.write("one\ntwo\nthree\n")
+
+with open("a.txt") as f:
+    f.readline()
+    rest = f.readlines()
+print(rest)
+```
+
+```output
+['two\n', 'three\n']
+```
+
+</Predict>
+
+<Predict>
+
+```python
+buf = bytearray(b"abc")
+buf[1] = buf[1] + 1
+buf += b"!"
+print(buf)
+print(buf[0], len(buf))
+```
+
+```output
+bytearray(b'acc!')
+97 4
+```
+
+</Predict>
+
+<Predict>
+
+```python
+try:
+    with open("never_created.txt") as f:
+        print("opened")
+except FileNotFoundError:
+    print("not found")
+except OSError:
+    print("other")
+finally:
+    print("done")
+```
+
+```output
+not found
+done
+```
+
+</Predict>
+
+## Common mistakes
+
+**Forgetting that `write()` adds no newline.** `f.write("a"); f.write("b")` produces `ab` on one line.
+
+**Reading a file twice and getting nothing.** After `read()` the position is at the end, so a second `read()` returns `""`. Reopen the file or call `f.seek(0)`.
+
+**Using the file after the `with` block.**
+
+```python
+with open("memo.txt", "w") as f:
+    f.write("hi")
+f.write("again")
+```
+
+```error
+ValueError: I/O operation on closed file.
+```
+
+**Modifying `bytes`.**
+
+```python
+data = b"cat"
+data[0] = 104
+```
+
+```error
+TypeError: 'bytes' object does not support item assignment
+```
+
+**Writing a number.**
+
+```python
+with open("count.txt", "w") as f:
+    f.write(42)
+```
+
+```error
+TypeError: write() argument must be str, not int
+```
+
+**Catching too broadly.** A bare `except:` hides typos and bugs as well as file problems. Name the exception you expect.
+
+## Exam traps
+
+- **`readline()` vs. `readlines()`.** The first returns one `str`, the second a `list`. A line from either keeps its `"\n"`.
+- **End of file.** `readline()` and `read()` return `""` (or `b""` in binary mode), they do not raise.
+- **The handle remembers its position.** A `readline()` before `read()` means `read()` starts at line two.
+- **`bytes` vs. `bytearray`.** Only `bytearray` can be changed. Both hold integers 0 to 255, and indexing gives an `int`.
+- **`bytearray(n)`** with an integer makes `n` zero bytes; it is not a list containing `n`.
+- **Exception order.** A handler for `OSError` placed before `FileNotFoundError` catches it first.
+- **`with` closes the file even on an exception**, but it does not catch the exception.
+- **`"w"` before `read()`.** A write-only handle cannot read, and `"w"` has already erased the content.
+
+## Try it
+
+Open the [Playground](/playground) and build a tiny grade calculator:
+
+1. write `scores.txt` with one number per line,
+2. read it back with a `for` loop, convert each line with `float()`, and print the average,
+3. wrap the reading in `try`/`except FileNotFoundError` and test it with a wrong file name,
+4. create a `bytearray` of the numbers' first characters, change one byte, and write it to `scores.bin` with `"wb"`.
+
+When you're ready, [practise this objective](/practice?objective=5.4.2).
