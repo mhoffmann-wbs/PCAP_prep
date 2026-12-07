@@ -167,6 +167,24 @@ print(ShoppingList.__init__.__defaults__)
 (['milk'],)
 ```
 
+Reassigning does not touch the default, but `+=` and `extend` on a list mutate it in place:
+
+```python
+def add(item, items=[]):
+    items += [item]
+    return items
+
+print(add("a"))
+print(add("b"))
+print(add.__defaults__)
+```
+
+```output
+['a']
+['a', 'b']
+(['a', 'b'],)
+```
+
 The fix: use `None` as the default and create a fresh list inside `__init__`:
 
 ```python
@@ -355,7 +373,7 @@ SyntaxError: parameter without a default follows parameter with a default
 
 - **The default is evaluated once**, at function definition, not on each call. Two objects created without the argument share the same list.
 - **Immutable defaults are safe** (`0`, `"C"`, `None`, tuples). Only mutable ones (list, dict, set) are the problem.
-- **Reassigning is not mutating.** With `def f(self, items=[])`, `items = items + [1]` creates a new list and is harmless; `items.append(1)` changes the shared default.
+- **Reassigning is not mutating.** With `def f(self, items=[])`, `items = items + [1]` creates a new list and is harmless, but `items += [1]`, `items.extend(...)` and `items.append(1)` mutate the shared default list.
 - **Keyword order is free, positional order is not.** `Light(brightness=1, name="x")` works, `Light(1, "x")` swaps the values.
 - **Validation errors**: `ValueError` for a bad value, `TypeError` for a bad type. An exception inside `__init__` stops the creation.
 - **The fix is `None`** plus `if x is None: x = []`.

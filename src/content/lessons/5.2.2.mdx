@@ -281,7 +281,41 @@ SyntaxError: invalid syntax
 - **`break` skips `else`; everything else does not.** Normal end, an empty sequence, a false condition from the start and `continue` all lead to `else`.
 - **Indentation decides the owner.** `else` aligned with `for` or `while` belongs to the loop; aligned with an inner `if`, it belongs to that `if`.
 - **`else` runs once.** It does not repeat for each iteration.
-- **Variables after the loop.** A `for` variable keeps its last value after the loop (and stays unset if the loop never ran). Questions combine this with `else`.
+- **Variables after the loop.** A `for` variable keeps its last value after the loop (if the loop never ran, the name is never bound, so using it raises `NameError`, or it keeps an older value if the name existed before). Questions combine this with `else`.
+- **Nested loops.** `break` in an inner loop leaves only the inner loop, so the **outer** loop's `else` still runs if the outer loop itself is never broken.
+
+```python
+for i in range(2):
+    for j in range(3):
+        if j == 1:
+            break
+    else:
+        print("inner else", i)
+else:
+    print("outer else")
+```
+
+```output
+outer else
+```
+
+- **`while True` and `else`.** A `while True:` loop can only end through `break` (or `return`, or an exception), so its `else` never runs.
+
+```python
+n = 0
+while True:
+    n += 1
+    if n == 3:
+        break
+else:
+    print("never printed")
+print(n)
+```
+
+```output
+3
+```
+
 - **`return` and exceptions.** They leave the function, so the `else` block does not run.
 - **Not a keyword for "otherwise".** Read it as "no break" and the puzzles become simple.
 

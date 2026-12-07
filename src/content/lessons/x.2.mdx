@@ -51,7 +51,7 @@ print(round(random.random(), 3), round(random.random(), 3))
 0.324 0.151
 ```
 
-You can rely on the repeating, but not on the specific numbers across Python versions, so the exam asks about *behaviour* ("do both lines print the same?"), not about concrete numbers.
+With an integer seed, `random()` gives the same sequence across Python versions. The results of functions built on top of it, such as `choice()`, `sample()` or `randint()`, are not guaranteed to stay the same between versions, and the exam asks about *behaviour* ("do both lines print the same?"), not about concrete numbers.
 
 ### `choice()`
 
@@ -99,6 +99,29 @@ print(len(numbers), len(set(numbers)))
 ```output
 6 6
 ```
+
+### `randint()` and `choices()`
+
+`random.randint(a, b)` returns an integer `n` with `a <= n <= b`: **both ends are included**, unlike `range()`. `random.choices(seq, k=n)` picks `n` times **with replacement** and always returns a list, so repeats are possible; `choice()` gives one element and `sample()` never repeats a position.
+
+```python
+import random
+
+random.seed(4)
+rolls = [random.randint(1, 6) for _ in range(200)]
+print(min(rolls), max(rolls))
+picked = random.choices("ab", k=5)
+print(type(picked).__name__, len(picked))
+print(len(random.choices([1, 2], k=10)))
+```
+
+```output
+1 6
+list 5
+10
+```
+
+Ten picks from two elements is fine for `choices()`; `sample([1, 2], 10)` would raise `ValueError`.
 
 ### Invalid arguments
 

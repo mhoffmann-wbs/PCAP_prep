@@ -137,7 +137,50 @@ finally
 pizza
 ```
 
-Note the order: `finally` prints **before** the caller prints the returned value.
+Note the order: `finally` prints **before** the caller prints the returned value. A `return` inside `try` also skips `else`, but `finally` still runs:
+
+```python
+def skip_else():
+    try:
+        return "from try"
+    except ValueError:
+        pass
+    else:
+        print("else")
+    finally:
+        print("finally")
+
+print(skip_else())
+```
+
+```output
+finally
+from try
+```
+
+A `return` **in** `finally` is different: it replaces the pending return value and even discards an exception that is still on its way. Python 3.14 emits a `SyntaxWarning` for it (on stderr, so it is not part of the output):
+
+```python
+def swallow():
+    try:
+        raise ValueError("lost")
+    finally:
+        return "swallowed"
+
+def override():
+    try:
+        return "try"
+    finally:
+        return "finally"
+
+print(swallow())
+print(override())
+```
+
+```output
+swallowed
+finally
+```
 
 ### Putting it all together
 
@@ -269,10 +312,29 @@ SyntaxError: expected 'except' or 'finally' block
 
 **Skipping `finally` in your head when an exception is unhandled.** It runs anyway, before the exception moves up.
 
+**Expecting a sibling `except` to catch an error raised in an `except` branch.** Only the `try` block is guarded by the branches of the same statement; an exception raised inside one branch goes to an outer `try`:
+
+```python
+try:
+    try:
+        raise ValueError("a")
+    except ValueError:
+        raise KeyError("b")
+    except KeyError:
+        print("sibling")
+except KeyError as e:
+    print("outer", e)
+```
+
+```output
+outer 'b'
+```
+
 ## Exam traps
 
 - **`else` vs. `finally`.** `else`: only without an exception. `finally`: every time. A question prints letters from all four blocks and asks which appear.
 - **`return` in `try`.** `finally` still runs, and its output appears **before** the returned value is printed by the caller.
+- **`return` in `finally`.** It overrides a `return` from `try` or `except` and silently discards an exception in flight (3.14 warns with a `SyntaxWarning`).
 - **Unhandled plus `finally`.** The `finally` output appears, then the traceback; code after the `try` statement does not run.
 - **Only one `except` branch runs**, and `else` is skipped whenever an `except` ran.
 - **Syntax order.** `try`, then `except` branches, then `else`, then `finally`. Any other order is a `SyntaxError`.

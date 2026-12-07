@@ -161,6 +161,34 @@ print(TaxedInvoice(100).total())
 
 Do not pass `self` to `super().total()`: it is supplied automatically. Writing `Invoice.total(self)` also works, but names the parent explicitly, which breaks if you later change the parent (and is wrong in multiple inheritance, see [4.5.2](/learn/4.5.2)). The use of `super().__init__()` is covered in [4.6.1](/learn/4.6.1).
 
+Zero-argument `super()` only works inside a method defined in a class. The explicit form `super(Child, self).method()` does the same job here:
+
+```python
+class Invoice:
+    def total(self):
+        return 100
+
+class TaxedInvoice(Invoice):
+    def total(self):
+        return super(TaxedInvoice, self).total() * 1.25
+
+print(TaxedInvoice().total())
+```
+
+```output
+125.0
+```
+
+Outside a method, `super()` has no class to start from:
+
+```python
+super().total()
+```
+
+```error
+RuntimeError: super(): no arguments
+```
+
 ### Tracing a call across the hierarchy
 
 To trace, follow the lookup chain and note where `super()` jumps up. Print as you go:
@@ -355,7 +383,7 @@ TimedLogger().log("hi")
 
 ## Exam traps
 
-- **Lookup starts at the object's real class**, not at the class where the calling method was written. A parent method that uses `self.name()` calls the child's override if there is one.
+- **Lookup starts at the object's real class**, not at the class where the calling method was written. A parent method that uses `self.area()` (as `Shape.info` does in the second Predict) calls the child's override if there is one.
 - **`super()` is not "the parent of the object"**; it means "the next class after the current one in the MRO". With single inheritance that is simply the parent.
 - **An override with no `super()` call skips the parent entirely.** Count the prints.
 - **`isinstance(child, Parent)` is `True`**, but `isinstance(parent, Child)` is `False`.

@@ -105,9 +105,9 @@ match reply:
 got blue
 ```
 
-A capture pattern fits everything, just like `_`, so, like `_`, it can only be the last case. (Python even reports a `SyntaxError` if you put a pattern after it.)
+An **unguarded** capture pattern fits everything, just like `_`, so, like `_`, it must be the last case. (Python even reports a `SyntaxError` if you put a pattern after it.) A capture **with a guard**, such as `case n if n > 0:`, does not fit everything, so it can come earlier.
 
-**Sequence patterns** look like lists or tuples and fit a sequence of the matching length. Names inside capture the items; a name with `*` captures the rest as a list:
+**Sequence patterns** look like lists or tuples and fit any sequence of the matching length (a list or a tuple, but not a `str`, `bytes` or `bytearray`). Names inside capture the items; a name with `*` captures the rest as a list:
 
 ```python
 def handle(command):
@@ -159,7 +159,7 @@ on the diagonal
 at 1, 5
 ```
 
-Mapping patterns (dictionaries) work too: `case {"type": "book", "title": t}:` fits any dictionary that has those keys and binds `t`. Extra keys are allowed. Class patterns exist as well, but they are beyond what this objective needs.
+Mapping patterns (dictionaries) work too: `case {"type": "book", "title": t}:` fits any mapping (such as a dictionary) that has those keys and binds `t`. Extra keys are ignored. Class patterns exist as well, but they are beyond what this objective needs.
 
 ```python
 order = {"type": "book", "title": "Emma", "qty": 2}
@@ -173,6 +173,27 @@ match order:
 
 ```output
 book: Emma
+```
+
+Two more pieces of pattern syntax. Alternatives joined with `|` must all bind the **same names** (or none). The **`as` pattern** binds a name to the whole value that a sub-pattern matched:
+
+```python
+def check(v):
+    match v:
+        case [1, 2] as pair:
+            return f"pair {pair}"
+        case [x] | (x, _):
+            return f"x is {x}"
+
+print(check([1, 2]))
+print(check([7]))
+print(check((8, 9)))
+```
+
+```output
+pair [1, 2]
+x is 7
+x is 8
 ```
 
 ### How `match-case` differs from `if-elif-else`
@@ -330,7 +351,35 @@ done
 - **Order of cases.** A general pattern placed before a specific one hides it. `case _` and capture names must be last.
 - **Names capture.** `case x:` always fits and rebinds `x`. Only dotted names and literals are compared by value.
 - **Types matter in literals.** `case 1` fits `1` and `1.0` (they are equal), but never `"1"`.
-- **Sequence length.** `case [a, b]` only fits sequences of exactly two items. Strings are not treated as sequences by `match`, so `case [a, b]` does not fit `"hi"`.
+- **Literals: `==` or `is`.** Numbers and strings match by `==`, so `case 1` also fits `True` and `1.0`. `None`, `True` and `False` match by identity (`is`), so `case True` does not fit `1`.
+
+```python
+def which(v):
+    match v:
+        case 1:
+            return "one"
+        case _:
+            return "other"
+
+def is_true(v):
+    match v:
+        case True:
+            return "True"
+        case _:
+            return "other"
+
+print(which(1), which(True), which(1.0), which("1"))
+print(is_true(True), is_true(1))
+```
+
+```output
+one one one other
+True other
+```
+
+- **Sequence length.** `case [a, b]` only fits sequences of exactly two items, and a tuple fits too. Strings (and `bytes`, `bytearray`) are not treated as sequences by `match`, so `case [a, b]` does not fit `"hi"`.
+- **Mappings.** `case {"a": x}` fits any mapping that has key `"a"`, whatever other keys it has.
+- **`|` and names.** Alternatives must bind the same names; `as` names the whole match.
 - **`|` not `or`.** Alternatives use `|` between patterns.
 - **Version.** `match-case` needs Python 3.10 or newer; it is a newer topic, so questions about it expect the modern syntax.
 - **It is not `switch`.** There is no `break` and no fall-through.

@@ -168,6 +168,18 @@ print(len(err.args))
 2
 ```
 
+With several arguments, `str()` of the exception is the text of the whole tuple; with none it is an empty string:
+
+```python
+print(str(ValueError("a", 1)))
+print(repr(str(ValueError())))
+```
+
+```output
+('a', 1)
+''
+```
+
 Some exceptions carry extra attributes beyond `args`. For example `OSError` and its subclasses provide `.filename` ([2.1.1](/learn/2.1.1)).
 
 ## Predict the output

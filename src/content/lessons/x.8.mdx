@@ -214,7 +214,7 @@ FNF False
 
 **Forgetting `close()`.** The file stays open and buffered data may not be written yet. Use `try` / `finally` or `with`.
 
-**Comparing with a literal number.** `err.errno == 2` happens to work on Linux and macOS, but not everywhere (it is not even true in the browser-based Python of this app). Use `errno.ENOENT`.
+**Comparing with a literal number.** `err.errno == 2` is risky: ENOENT is 2 on most desktop systems (Linux, macOS, Windows) but 44 in the browser-based Python of this app, where 2 means something else. Always compare with `errno.ENOENT`.
 
 **Writing to a closed stream.** See above: `ValueError: I/O operation on closed file.`
 
@@ -226,7 +226,19 @@ FNF False
 
 - **`err.errno` vs. `errno.ENOENT`.** The first is the number from the exception, the second a constant from the module; the comparison between them is the idiom.
 - **The exception class.** A missing file raises `FileNotFoundError`, which is also an `OSError`. `except OSError` catches both.
-- **`open()` does not close anything.** The stream stays open until `close()` (or until the program ends).
+- **Old names and your own errors.** `IOError` and `EnvironmentError` are only aliases of `OSError`, and `.errno` is `None` for an `OSError` you create yourself.
+
+```python
+print(IOError is OSError, EnvironmentError is OSError)
+print(FileNotFoundError("x").errno)
+```
+
+```output
+True True
+None
+```
+
+- **`open()` does not close anything.** The stream stays open until `close()`, or until Python garbage-collects the file object or the program ends. Don't rely on that; close it or use `with`.
 - **Mode `"w"` truncates**, mode `"a"` appends, mode `"x"` raises `FileExistsError` if the file exists.
 - **Never claim a number.** Questions compare against the constant names, not against 2, 17 or 13.
 

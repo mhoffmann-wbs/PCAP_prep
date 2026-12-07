@@ -101,7 +101,7 @@ The slashes in `"a/b/c/d"` are at positions 1, 3 and 5.
 
 ### Counting and boundaries
 
-`count()` counts **non-overlapping** occurrences; `startswith()` and `endswith()` return `True` or `False`. Both accept a **tuple** of alternatives, and `count`, `startswith` and `endswith` also accept optional start/stop arguments.
+`count()` counts **non-overlapping** occurrences; `startswith()` and `endswith()` return `True` or `False`. `startswith()` and `endswith()` (not `count()`) accept a **tuple** of alternatives, and `count`, `startswith` and `endswith` also accept optional start/stop arguments.
 
 ```python
 word = "banana"

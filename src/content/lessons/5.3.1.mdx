@@ -40,7 +40,7 @@ print(double(4), double_l(4))
 8 8
 ```
 
-The parts after the word `lambda` are the parameter list (no brackets needed), a colon, and **one expression**. There is no `return` and no way to write several statements: no assignments, no `for`/`while` loops, no `return`, no `print`-then-compute sequence. (A call such as `print(x)` is an expression, so it is allowed; the lambda then returns `None`.)
+The parts after the word `lambda` are the parameter list (no brackets needed), a colon, and **one expression**. There is no `return` and no way to write several statements: no assignment statements, no `for`/`while` loops, no `return`, no `print`-then-compute sequence. (A call such as `print(x)` is an expression, so it is allowed; the lambda then returns `None`.)
 
 Conditional expressions are expressions, so they are allowed:
 
@@ -152,7 +152,7 @@ True <lambda>
 
 A lambda is best when it is short and used once, right where it is written. Use `def` instead when:
 
-- the logic has **more than one step** or needs statements (loops, several `if`s, assignments);
+- the logic has **more than one step** or needs statements (loops, several `if`s, assignment statements);
 - you need a **docstring** or a meaningful name that explains the intent;
 - the same function is **used in more than one place**;
 - the lambda would be **hard to read**, for example nested conditions on one line.

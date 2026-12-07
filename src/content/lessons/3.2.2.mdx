@@ -111,7 +111,17 @@ False False True
 
 So: `7` passes all three; the superscript passes the last two; the fraction passes only `isnumeric()`.
 
-For everyday input checking with ASCII digits, all three agree. None of them accepts `"-3"` or `"3.5"`, since `-` and `.` are not digits. Because `isdecimal()` is the strictest, it is the one that matches what `int()` can parse (apart from signs and surrounding spaces).
+For everyday input checking with ASCII digits, all three agree. None of them accepts `"-3"` or `"3.5"`, since `-` and `.` are not digits. Because `isdecimal()` is the strictest, it is the one that matches what `int()` can parse (apart from signs, surrounding spaces and underscores between digits, as in `int("1_000")`).
+
+`isalpha()` is Unicode-aware, so `"é"` and `"日"` count as letters. `isalnum()` accepts any character that passes `isalpha()`, `isdecimal()`, `isdigit()` or `isnumeric()`, so the fraction and the superscript are alphanumeric too:
+
+```python
+print("\u00e9".isalpha(), "\u65e5".isalpha(), "\u00bd".isalnum(), "\u00b2".isalnum())
+```
+
+```output
+True True True True
+```
 
 ### Combining checks in Boolean expressions
 
@@ -226,7 +236,16 @@ always runs: the method object is truthy
 
 ## Exam traps
 
-- **Empty string.** Every `is...()` method returns `False` for `""`.
+- **Empty string.** Every classification method in the table (`isalpha`, `isdigit`, `isalnum`, `isspace`, `islower`, `isupper`…) returns `False` for `""`; the exceptions are `isascii()` and `isprintable()`, which return `True`.
+
+```python
+print("".isalpha(), "".isspace(), "".isascii(), "".isprintable())
+```
+
+```output
+False False True True
+```
+
 - **Spaces and punctuation.** `"hello world".isalpha()` and `.isalnum()` are `False`; `"hello world".islower()` is `True`.
 - **Signs and dots.** `"-5".isdigit()` and `"2.5".isdigit()` are `False`.
 - **`isalnum()` includes both.** `"abc".isalnum()` and `"123".isalnum()` are both `True`; it does not require a mix.

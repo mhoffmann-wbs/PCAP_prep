@@ -189,6 +189,24 @@ True True False
 
 Unlike `__dict__`, which shows only the object's own variables, `dir()` and `hasattr()` see the whole lookup chain.
 
+`hasattr(obj, "name")` is `False` exactly when looking the attribute up would raise `AttributeError`. Two more built-ins complete the set: `setattr(obj, "name", value)` is `obj.name = value` and `delattr(obj, "name")` is `del obj.name`:
+
+```python
+class Box:
+    pass
+
+b = Box()
+setattr(b, "size", 3)
+print(b.size, hasattr(b, "size"))
+delattr(b, "size")
+print(hasattr(b, "size"))
+```
+
+```output
+3 True
+False
+```
+
 ## Predict the output
 
 <Predict>

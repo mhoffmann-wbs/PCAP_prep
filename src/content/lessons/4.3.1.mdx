@@ -45,7 +45,22 @@ Target is 22
 
 Every method lists `self` first. `warmer(self, degrees)` is called as `t.warmer(2)`: you write one argument, but the method has two parameters, because Python supplies `t` as `self`.
 
-`self` is only a name. The exam and all real code use `self`, but Python would accept another name. It is the **position** (first parameter) that matters.
+`self` is only a name. The exam and all real code use `self`, but Python would accept another name. It is the **position** (first parameter) that matters:
+
+```python
+class Dog:
+    def __init__(this, name):
+        this.name = name
+
+    def speak(me):
+        return me.name + " says woof"
+
+print(Dog("Rex").speak())
+```
+
+```output
+Rex says woof
+```
 
 ### Accessing and modifying state through `self`
 
@@ -166,6 +181,26 @@ Now reading: Emma by Jane Austen
 ```
 
 `__str__()` must **return** a string (not print it) and takes only `self`. Defining it **overrides** the default version that every class inherits from `object`.
+
+`print(obj)` and `str(obj)` use `__str__`. If a class has no `__str__` but has a `__repr__`, Python falls back to `__repr__` (not the other way round). Containers such as lists show each item's `__repr__`:
+
+```python
+class Tag:
+    def __init__(self, name):
+        self.name = name
+
+    def __repr__(self):
+        return "Tag(" + self.name + ")"
+
+t = Tag("a")
+print(t)
+print([t])
+```
+
+```output
+Tag(a)
+[Tag(a)]
+```
 
 ## Predict the output
 
@@ -294,6 +329,7 @@ UnboundLocalError: cannot access local variable 'total' where it is not associat
 - **Calling through the class needs the instance:** `Thermostat.warmer(t, 5)`. `Thermostat.warmer(5)` raises a `TypeError` for a missing argument.
 - **`self` is a convention.** The first parameter receives the object whatever it is called, but answers using `self` are the right ones.
 - **`print(obj)` uses `__str__`; a list of objects does not.** Printing a whole list shows each element with `repr()`, so your `__str__` text does not appear there.
+- **`print(obj)` falls back from `__str__` to `__repr__`, never the reverse.** A class with only `__str__` still prints `<... object at 0x...>` through `repr()` (for example inside a list).
 - **A method without `return` returns `None`.** Printing its result prints `None`.
 
 ## Try it

@@ -93,7 +93,24 @@ True False True
 True
 ```
 
-`issubclass(A, B)` is the matching question about classes instead of instances.
+`issubclass(A, B)` is the matching question about classes instead of instances. A class counts as a subclass of itself, and `type(x) is Cls` is the strict check for the exact class:
+
+```python
+class Pet:
+    pass
+
+
+class Dog(Pet):
+    pass
+
+
+rex = Dog()
+print(issubclass(Dog, Dog), type(rex) is Dog, type(rex) is Pet)
+```
+
+```output
+True True False
+```
 
 ### Identity (`is`) versus equality (`==`)
 
@@ -293,11 +310,11 @@ True
 ```python
 a = 1000
 b = int("1000")
-print(a == b)
+print(a == b, a is b)
 ```
 
 ```output
-True
+True False
 ```
 
 **Writing `isinstance(obj)` with one argument.** It needs both the object and the class:

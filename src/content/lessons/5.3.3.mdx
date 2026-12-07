@@ -18,7 +18,7 @@ Three ingredients make a closure:
 
 1. A function defined **inside** another function (a **nested** or **inner** function).
 2. The inner function **uses a name** from the enclosing function (not a parameter or local of its own).
-3. The outer function **returns** the inner function, so it can be used later.
+3. The outer function usually **returns** the inner function, so it can be used later. Returning is typical but not required: the closure exists as soon as an inner function uses a name from an enclosing function.
 
 The remembered names are the closure's **captured values**. That lets you build **function factories**: functions that create other, specialised functions. If scope rules are hazy, refresh with [PCEP scope](https://mhoffmann-wbs.github.io/PCEP_prep/learn/4.1.5) first.
 
@@ -273,10 +273,13 @@ print(basket(1))
 <Predict>
 
 ```python
-funcs = []
-for i in range(3):
-    funcs.append(lambda: i)
-print([f() for f in funcs])
+def make():
+    funcs = []
+    for i in range(3):
+        funcs.append(lambda: i)
+    return funcs
+
+print([f() for f in make()])
 ```
 
 ```output
@@ -322,18 +325,33 @@ print(f())
 TypeError: 'int' object is not callable
 ```
 
-**Creating closures in a loop.** All the lambdas in the Predict example above share the same variable `i`, which ends at 2. To give each function its own value, pass it as a default argument, which is evaluated when the function is defined:
+**Creating closures in a loop.** Inside a function, all the lambdas in the Predict example above are closures over the same variable `i`, which ends at 2. (At module level `i` would be a global, not a captured variable, and `__closure__` would be `None`.) To give each function its own value, pass it as a default argument, which is evaluated when the function is defined, or use a small factory function so that every call has its own `i`:
 
 ```python
-funcs = []
-for i in range(3):
-    funcs.append(lambda i=i: i)
-print([f() for f in funcs])
+def make_default():
+    funcs = []
+    for i in range(3):
+        funcs.append(lambda i=i: i)
+    return funcs
+
+def bind(i):
+    return lambda: i
+
+def make_factory():
+    return [bind(i) for i in range(3)]
+
+print([f() for f in make_default()])
+print([f() for f in make_factory()])
+print(make_default()[0].__closure__, make_factory()[0].__closure__ is None)
 ```
 
 ```output
 [0, 1, 2]
+[0, 1, 2]
+None False
 ```
+
+The `i=i` version has no closure at all (`__closure__` is `None`), because the value lives in the lambda's own parameter. The factory version is a real closure over the `i` of each `bind` call.
 
 **Calling the inner function from outside.** Its name is local to the outer function:
 
@@ -358,6 +376,20 @@ NameError: name 'inner' is not defined
 - **Return the function, don't call it.** `return inner` versus `return inner()` is a favourite distractor.
 - **Reading is free; assigning needs `nonlocal`.** A captured variable can be read without any declaration, but assigning to it creates a local variable unless declared.
 - **Mutable captured values.** Changing a captured list with `append` does not need `nonlocal`, because that modifies the object and does not rebind the name.
+- **`nonlocal` needs an enclosing binding.** `nonlocal x` is a compile-time error if no enclosing function binds `x` (a global does not count).
+
+```python
+x = 1
+
+def f():
+    nonlocal x
+    x = 2
+```
+
+```error
+SyntaxError: no binding for nonlocal 'x' found
+```
+
 - **A closure needs an enclosing function.** A nested function that uses no outer names is just a nested function; `__closure__` is `None`.
 
 ## Try it

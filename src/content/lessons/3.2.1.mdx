@@ -1,7 +1,7 @@
 export const meta = {
   objectiveId: '3.2.1',
   updated: '2026-12-07',
-  tldr: 'Strings are immutable: no operation changes one, every slice, concatenation, repetition or method call returns a new string. Strings compare with `==` and `<`, `>` by code points, so case matters and uppercase letters sort before lowercase ones; ordering goes character by character.',
+  tldr: 'Strings are immutable: no operation changes one, every slice, concatenation, repetition or method call returns a string and leaves the original unchanged. Strings compare with `==` and `<`, `>` by code points, so case matters and uppercase letters sort before lowercase ones; ordering goes character by character.',
   subpointsCovered: ['3.2.1.1', '3.2.1.2', '3.2.1.3', '3.2.1.4', '3.2.1.5'],
   links: [
     { title: 'Text sequence type: str', url: 'https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str' },
@@ -15,7 +15,7 @@ export const meta = {
 A string is **immutable**: once created, its characters can never be changed. Anything that looks like a change actually builds a **new** string object, and the old one stays as it was (until nothing refers to it any more). This affects every operation you use on strings:
 
 - **Assignment** `b = a` makes both names refer to the same string; since neither can change it, that is safe.
-- **Slicing** `s[1:4]`, **concatenation** `a + b`, **repetition** `s * 3` and **method calls** like `s.upper()` each return a new string and leave `s` unchanged.
+- **Slicing** `s[1:4]`, **concatenation** `a + b`, **repetition** `s * 3` and **method calls** like `s.upper()` each return a string and leave `s` unchanged. It is usually a new object, but CPython may hand back the original object when nothing changes (e.g. `s[:]`, `s * 1`, `s.strip()` with nothing to strip). Never use `is` to compare string contents; use `==`.
 - To "change" a string you rebind the name: `s = s.upper()`.
 
 The second half is **comparison**. Strings are compared with `==`, `!=`, `<`, `<=`, `>`, `>=`. Equality needs the same characters in the same order. The relational operators use **lexicographical order** ("dictionary order"): compare the first characters, and only if they are equal move on to the next pair. Each character is compared by its **Unicode code point** (see [3.1.1](/learn/3.1.1)), which is why uppercase and lowercase letters behave differently.
@@ -150,7 +150,27 @@ False
 97 65
 ```
 
-`"apple" < "apricot"`: `a`=`a`, `p`=`p`, then `p` (112) vs `r` (114), so `True`. `"apple" < "Apple"` is `False` because lowercase `a` (97) is *greater* than uppercase `A` (65). Every uppercase letter is smaller than every lowercase one, so `"Zebra" < "ant"` is `True`.
+`"apple" < "apricot"`: `a`=`a`, `p`=`p`, then `p` (112) vs `r` (114), so `True`. `"apple" < "Apple"` is `False` because lowercase `a` (97) is *greater* than uppercase `A` (65). Every uppercase ASCII letter is smaller than every lowercase ASCII letter, so `"Zebra" < "ant"` is `True`. Accented letters have higher code points, so `"é" > "z"` is `True` as well.
+
+```python
+print("\u00e9" > "z", ord("\u00e9"), ord("z"))
+```
+
+```output
+True 233 122
+```
+
+Strings that look equal can differ in code points: an `é` can be one character or an `e` followed by a combining accent.
+
+```python
+one = "\u00e9"
+two = "e\u0301"
+print(one == two, len(one), len(two))
+```
+
+```output
+False 1 2
+```
 
 Digits are strings too, and they are compared as characters, not numbers:
 
@@ -264,6 +284,7 @@ TypeError: '<' not supported between instances of 'int' and 'str'
 - **Strings of digits compare as text.** `"100" < "20"` is `True`.
 - **Prefix rule.** `"abc" < "abcd"` is `True`: the shorter prefix is smaller.
 - **Slicing never fails.** `"abc"[5:10]` is `""`, a new empty string, not an error; only indexing out of range raises.
+- **`is` vs `==`.** `is` on equal strings can be `True` or `False` (interning, optimisations); `==` is the content test.
 - **`+=` creates a new string** and rebinds the name; it does not modify the old object.
 
 ## Try it

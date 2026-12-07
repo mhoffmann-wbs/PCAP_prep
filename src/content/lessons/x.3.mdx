@@ -140,7 +140,7 @@ print(len(platform.python_version_tuple()))
 import platform
 
 name = platform.system()
-print(isinstance(name, str), len(name) > 0)
+print(isinstance(name, str), isinstance(platform.python_version_tuple(), tuple))
 ```
 
 ```output
@@ -184,6 +184,7 @@ print(type(platform.system))
 - **Return types.** All of these functions return `str`; `python_version_tuple()` returns a `tuple` of three `str` values, not integers.
 - **`system()` vs. `platform()` vs. `machine()`.** OS name, one-line summary, hardware type.
 - **`processor()` may return an empty string**, so don't expect a name.
+- **`version()` is not Python's version.** `platform.version()` is the version of the **operating system**. Python's version comes from `python_version()` (a string such as `'3.x.y'`) or `python_version_tuple()`.
 - **Implementation vs. version.** `python_implementation()` is `'CPython'`, not `'3.12'`.
 - **Concrete values.** An answer that claims one specific output for these functions is never "the" answer; the output depends on the machine.
 

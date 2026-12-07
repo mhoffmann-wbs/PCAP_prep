@@ -213,7 +213,24 @@ TypeError: must be real number, not str
 
 - **Direction of `ceil`/`floor` with negative numbers.** `ceil(-2.1)` is `-2`, `floor(-2.1)` is `-3`.
 - **`trunc` is not `floor`.** They differ for every negative non-integer.
-- **`factorial` rejects floats**, even `3.0`, with a `TypeError`, and rejects negative integers with a `ValueError`. `factorial(0)` is `1`.
+- **`factorial` rejects floats**, even `3.0`, with a `TypeError` (since Python 3.12; older versions accepted `3.0` with a warning), and rejects negative integers with a `ValueError`. `factorial(0)` is `1`.
+- **Infinity and NaN.** `floor()`, `ceil()` and `trunc()` must return an `int`, so they fail for values that are not finite: `inf` raises `OverflowError`, `nan` raises `ValueError`.
+
+```python
+import math
+
+for value in (float("inf"), float("nan")):
+    try:
+        math.floor(value)
+    except (OverflowError, ValueError) as error:
+        print(type(error).__name__ + ":", error)
+```
+
+```output
+OverflowError: cannot convert float infinity to integer
+ValueError: cannot convert float NaN to integer
+```
+
 - **Types.** `ceil`, `floor`, `trunc` and `factorial` return `int`; `sqrt` and `hypot` return `float`.
 - **`round()` is not a `math` function.** It is built in, needs no import, and rounds halves to the nearest even number.
 

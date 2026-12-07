@@ -42,7 +42,7 @@ Each of these starts reading where the previous one stopped, because the handle 
 
 - `read()` returns the **rest of the file** as one string. `read(n)` returns at most `n` characters.
 - `readline()` returns **one line**, including its `"\n"`. At the end of the file it returns an empty string `""`.
-- `readlines()` returns a **list** of all remaining lines, each with its `"\n"`.
+- `readlines()` returns a **list** of all remaining lines, each with its `"\n"` (except possibly the last line, if the file does not end with a newline).
 
 ```python
 with open("shopping.txt", "w") as f:
@@ -211,9 +211,9 @@ All file errors are subclasses of `OSError`. The ones to know:
 
 | Exception | When |
 | --- | --- |
-| `FileNotFoundError` | reading (`r`) a file or folder that does not exist |
+| `FileNotFoundError` | reading (`r`) a file or folder that does not exist; also `w`, `a` or `x` when the **parent folder** is missing |
 | `FileExistsError` | `x` mode on an existing file |
-| `IsADirectoryError` | opening a folder as if it were a file |
+| `IsADirectoryError` | opening a folder as if it were a file (on Windows this case raises `PermissionError`) |
 | `PermissionError` | the operating system does not allow the access |
 | `UnicodeDecodeError` | text mode cannot decode the bytes with the chosen encoding (a `ValueError`, not an `OSError`) |
 
@@ -254,6 +254,19 @@ except UnicodeDecodeError as e:
 
 ```output
 not valid UTF-8: invalid start byte
+```
+
+A missing parent folder gives `FileNotFoundError` even when you only write:
+
+```python
+try:
+    open("no_such_folder/out.txt", "w")
+except FileNotFoundError as e:
+    print(type(e).__name__)
+```
+
+```output
+FileNotFoundError
 ```
 
 Use `else` to run code only when the file opened fine, and `finally` for clean-up that must always happen; with `with`, you rarely need `finally` to close files.
@@ -364,7 +377,32 @@ TypeError: write() argument must be str, not int
 - **End of file.** `readline()` and `read()` return `""` (or `b""` in binary mode), they do not raise.
 - **The handle remembers its position.** A `readline()` before `read()` means `read()` starts at line two.
 - **`bytes` vs. `bytearray`.** Only `bytearray` can be changed. Both hold integers 0 to 255, and indexing gives an `int`.
-- **`bytearray(n)`** with an integer makes `n` zero bytes; it is not a list containing `n`.
+- **`bytearray(n)`** with an integer makes `n` zero bytes (`bytes(4)` too); it is not a list containing `n`.
+- **Values 0 to 255 only.** `bytearray([256])` and `buf[0] = 256` raise `ValueError`. A `str` needs an encoding: `bytearray("abc")` raises `TypeError`, `bytearray("abc", "utf-8")` works.
+
+```python
+buf = bytearray(b"ab")
+try:
+    bytearray([256])
+except ValueError as e:
+    print("ValueError:", e)
+try:
+    buf[0] = 256
+except ValueError as e:
+    print("ValueError:", e)
+try:
+    bytearray("abc")
+except TypeError as e:
+    print("TypeError:", e)
+print(bytes(4), bytearray("abc", "utf-8"))
+```
+
+```output
+ValueError: byte must be in range(0, 256)
+ValueError: byte must be in range(0, 256)
+TypeError: string argument without an encoding
+b'\x00\x00\x00\x00' bytearray(b'abc')
+```
 - **Exception order.** A handler for `OSError` placed before `FileNotFoundError` catches it first.
 - **`with` closes the file even on an exception**, but it does not catch the exception.
 - **`"w"` before `read()`.** A write-only handle cannot read, and `"w"` has already erased the content.

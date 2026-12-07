@@ -91,7 +91,7 @@ The commands you need to know:
 | `python -m pip uninstall requests` | Remove it (asks to confirm; `-y` skips that) |
 | `python -m pip freeze` | List installed packages in `name==version` format |
 
-Plain `pip install requests` does the same thing as the `python -m pip` form when `pip` belongs to your Python, and the exam accepts both.
+Plain `pip install requests` does the same thing as the `python -m pip` form when `pip` belongs to your Python.
 
 **Virtual environments.** By default pip installs into the Python you use for everything, so two projects needing different versions of one package would fight. A **virtual environment** (`python -m venv .venv`) is a private copy of the Python setup for one project: packages installed while it is active stay in that project. Using one per project is the normal habit, and it is what makes the next part work well.
 

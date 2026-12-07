@@ -251,14 +251,22 @@ NameError: name 'e' is not defined
 
 If you need the message later, copy it to another variable inside the branch (`problem = str(e)`).
 
-**Forgetting the brackets around several classes.** Write `except (KeyError, ValueError):`. In old Python versions a comma without brackets meant something else entirely, so always use the tuple form.
+**Forgetting the brackets around several classes.** Write `except (KeyError, ValueError):`. Always write the brackets. Before Python 3.14 the unbracketed form `except ValueError, TypeError:` is a `SyntaxError`; Python 3.14 allows it only without `as` (with `as`, brackets are required). The exam expects the tuple form.
+
+```python
+compile("try:\n    pass\nexcept ValueError, TypeError as e:\n    pass\n", "demo", "exec")
+```
+
+```error
+SyntaxError: multiple exception types must be parenthesized when using 'as'
+```
 
 **Catching everything with a bare `except:`.** It also catches things like `KeyboardInterrupt` and hides real bugs. Prefer a named class, and use `except Exception` only as the last, general branch.
 
 ## Exam traps
 
 - **Order beats precision.** The first matching branch runs, not the best-fitting one. A question with `except Exception` above `except ZeroDivisionError` prints the general branch's output.
-- **A tuple needs round brackets.** `except (A, B):` is the form to recognise as "catches both".
+- **A tuple needs round brackets.** `except (A, B):` is the form to recognise as "catches both". The unbracketed `except A, B:` is a `SyntaxError` before Python 3.14, and in 3.14 it is allowed only without `as`; the exam expects the tuple form.
 - **Only one branch runs.** Even if two would match, Python never runs both.
 - **`as e` disappears.** Using `e` after the `try` statement raises `NameError`.
 - **`str(e)` vs `e.args`.** `str(e)` is text, `e.args` is a tuple. For a `KeyError` the text includes the quotes: `'saw'`.

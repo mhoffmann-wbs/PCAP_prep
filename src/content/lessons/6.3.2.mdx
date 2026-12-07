@@ -80,18 +80,33 @@ FAIL one of three [2, 3]
 FAIL all items [2]
 ```
 
-All three fail, and the last one is the most surprising: a negative start index counts from the end, so the slice silently returns one item. Several cases show different faces of the same bug. After the fix (`items[len(items) - n:]`) the first two pass. The slice `items[-n:]` looks simpler, but it breaks for `n = 0`, so check that too:
+All three fail, and the last one is the most surprising: a negative start index counts from the end, so the slice silently returns one item. Several cases show different faces of the same bug. After the first fix (`items[len(items) - n:]`) the first two pass. The slice `items[-n:]` looks simpler, but it breaks for `n = 0`, so check that too. And is the first fix really enough? Try an `n` that is larger than the list:
 
 ```python
 def last_n(items, n):
     return items[len(items) - n:]
 
-print(last_n([1, 2, 3, 4, 5], 2), last_n([1, 2, 3], 0), last_n([1, 2], 5))
+print(last_n([1, 2, 3, 4, 5], 2), last_n([1, 2, 3], 0), last_n([1, 2], 5), last_n([1, 2, 3], 5))
 ```
 
 ```output
-[4, 5] [] [1, 2]
+[4, 5] [] [1, 2] [2, 3]
 ```
+
+The demo with `[1, 2]` looked fine, but `last_n([1, 2, 3], 5)` should return all three items. The start index is `3 - 5 = -2`, which wraps around and counts from the end. Clamp the start at zero:
+
+```python
+def last_n(items, n):
+    return items[max(len(items) - n, 0):]
+
+print(last_n([1, 2, 3, 4, 5], 2), last_n([1, 2, 3], 0), last_n([1, 2], 5), last_n([1, 2, 3], 5))
+```
+
+```output
+[4, 5] [] [1, 2] [1, 2, 3]
+```
+
+An AI "fix" can be wrong in a new way, so test the boundaries again after every change.
 
 Another classic problem is a **mutable default argument**: the default list is created once and shared between calls.
 
@@ -284,6 +299,6 @@ The dangerous case is a name that exists but does something else, so look up wha
 
 ## Try it
 
-In the [Playground](/playground), write a function `last_n(items, n)` of your own and run three checks, including `n = 0` and `n` larger than the list. Then take this "generated" snippet, find the problem and fix it: `def add_item(item, basket=[]): basket.append(item); return basket`, call it twice with different items and describe what you see. Finally, write your own checklist of five review questions you would ask about any AI-generated function, and one sentence on what you would never paste into an AI tool.
+In the [Playground](/playground), write a function `last_n(items, n)` of your own and run three checks, including `n = 0` and an `n` that is larger than the list but less than twice its length (for example 5 for a list of 3), and fix the slice until all three pass. Then take this "generated" snippet, find the problem and fix it: `def add_item(item, basket=[]): basket.append(item); return basket`, call it twice with different items and describe what you see. Finally, write your own checklist of five review questions you would ask about any AI-generated function, and one sentence on what you would never paste into an AI tool.
 
 When you're ready, [practise this objective](/practice?objective=6.3.2).

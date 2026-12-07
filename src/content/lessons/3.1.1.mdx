@@ -184,10 +184,29 @@ print("a" == b"a", "a".encode() == b"a")
 False True
 ```
 
+**Out-of-range and wrong-type arguments.** Valid code points run from 0 to `0x10FFFF` (1114111). `bytes()` of a string needs an encoding, and `str()` of a `bytes` object gives its representation, not the decoded text:
+
+```python
+for call in (lambda: chr(1114112), lambda: ord(""), lambda: bytes("abc")):
+    try:
+        call()
+    except (ValueError, TypeError) as e:
+        print(type(e).__name__)
+print(str(b"abc"), b"abc".decode())
+```
+
+```output
+ValueError
+TypeError
+TypeError
+b'abc' abc
+```
+
 ## Exam traps
 
 - **`len()` of text vs. bytes.** Questions encode a string with non-ASCII characters and ask for both lengths.
 - **`ord()` and `chr()` swapped.** `ord` goes character → number, `chr` goes number → character. A distractor often calls one where the other belongs.
+- **`str(bytes)` is not decoding.** `str(b"abc")` is the text `b'abc'`; use `.decode()` to get `abc`.
 - **Indexing `bytes`.** `b"cat"[0]` is `99`, an `int`, not `"c"`.
 - **ASCII's range.** ASCII covers 0–127 only; anything above needs Unicode, and in UTF-8 more than one byte.
 - **Comparisons use code points.** `"Z" < "a"` is `True` because 90 < 97 (more in lesson 3.2.1).

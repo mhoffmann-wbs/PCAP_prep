@@ -74,6 +74,20 @@ False
 True
 ```
 
+`type(obj)` and `obj.__class__` give the same class object:
+
+```python
+class Bicycle:
+    pass
+
+red = Bicycle()
+print(type(red) is Bicycle, red.__class__ is Bicycle)
+```
+
+```output
+True True
+```
+
 `isinstance(obj, cls)` asks "is this object an instance of that class (or of a subclass of it)?".
 
 ### References to classes and references to objects
@@ -247,7 +261,22 @@ AttributeError: type object 'Lamp' has no attribute 'on'
 
 `on` is an instance attribute that `__init__` creates, and no instance exists yet, so the class has no `on`.
 
-**Treating a class as an instance.** `Lamp.on = True` changes the class, and `Lamp().on` is a different story. Always ask: does this name refer to the class or to an object?
+**Treating a class as an instance.** `Lamp.on = True` creates a class attribute; a new `Lamp()` still has `on` set by `__init__`, which hides it. Before that assignment, `Lamp.on` fails, because `on` only exists on instances:
+
+```python
+class Lamp:
+    def __init__(self):
+        self.on = False
+
+Lamp.on = True
+print(Lamp.on, Lamp().on)
+```
+
+```output
+True False
+```
+
+Always ask: does this name refer to the class or to an object?
 
 **Reading an attribute nobody set.** A second instance does not get attributes that were added to a different one:
 

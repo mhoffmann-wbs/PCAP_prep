@@ -113,10 +113,10 @@ The blank line in the output is there because the file ends with a newline and `
 - **Binary mode** (`b`) works with `bytes`, with no decoding and no translation. Use it for anything that is not plain text: images, audio, zip archives, or any file you want to copy exactly.
 
 ```python
-with open("note.txt", "w") as f:
+with open("note.txt", "w", encoding="utf-8") as f:
     f.write("café")
 
-with open("note.txt", "r") as f:
+with open("note.txt", "r", encoding="utf-8") as f:
     text = f.read()
 with open("note.txt", "rb") as f:
     raw = f.read()
@@ -130,7 +130,7 @@ print(type(raw), len(raw), raw)
 <class 'bytes'> 5 b'caf\xc3\xa9'
 ```
 
-The same file gave four characters in text mode and five bytes in binary mode, because `é` takes two bytes in UTF-8 (lesson [3.1.1](/learn/3.1.1)).
+The same file gave four characters in text mode and five bytes in binary mode, because `é` takes two bytes in UTF-8 (lesson [3.1.1](/learn/3.1.1)). The example passes `encoding="utf-8"` on purpose: without it, text mode uses the platform's default encoding, so the bytes on disk (and the byte count) could differ from machine to machine.
 
 ### The mode letters
 
@@ -298,6 +298,38 @@ TypeError: write() argument must be str, not bytes
 - **`w` destroys, `a` keeps.** Questions open a file with `"w"` after it has content and ask what is left.
 - **`r+` vs. `w+`.** Both read and write, but `w+` truncates first and `r+` needs the file to exist.
 - **`x` only creates.** It raises `FileExistsError` if the file exists, and, unlike `r`, it is for writing.
+- **Two actions are an error.** A mode may contain only one of `r`, `w`, `a`, `x`, so `"rw"` raises `ValueError`.
+- **`a` always writes at the end,** even after `seek(0)`: in append mode every write goes to the end of the file.
+- **Letter order.** `"r+b"` and `"rb+"` are the same mode, and `x` can take a `+` too (`"x+"` creates a new file and allows reading and writing).
+
+```python
+try:
+    open("f.txt", "rw")
+except ValueError as e:
+    print(e)
+
+with open("f.txt", "w") as f:
+    f.write("abc")
+with open("f.txt", "a+") as f:
+    f.seek(0)
+    f.write("Z")
+    f.seek(0)
+    print(f.read())
+with open("g.txt", "x+") as f:
+    f.write("new")
+    f.seek(0)
+    print(f.read())
+with open("f.txt", "r+b") as a, open("f.txt", "rb+") as b:
+    print(a.mode, b.mode)
+```
+
+```output
+must have exactly one of create/read/write/append mode
+abcZ
+new
+rb+ rb+
+```
+
 - **`b` changes the type.** Binary mode reads and writes `bytes`; text mode reads and writes `str`. Mixing them raises `TypeError`.
 - **`sys.stderr` is not `sys.stdout`.** Text printed to `sys.stderr` does not count as the program's normal output.
 - **Terminology.** "File handle" and "file object" mean the same thing; a stream is the data flow, the handle is the object.

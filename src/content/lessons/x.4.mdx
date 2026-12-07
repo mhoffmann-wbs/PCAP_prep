@@ -166,7 +166,7 @@ if __name__ == "__main__":
     print(line("Sales"))
 ```
 
-- The first line, `#!/usr/bin/env python3`, is the **shebang**. On Linux and macOS it tells the system which interpreter should run the file when you execute it directly. Python itself treats it as an ordinary comment, so it must be the very first line.
+- The first line, `#!/usr/bin/env python3`, is the **shebang**. On Linux and macOS it tells the system which interpreter should run the file when you execute it directly. It must be the very first line because the operating system (or a launcher) looks for `#!` only at the very start of the file. It matters only when the file is run directly as a program (on Unix after `chmod +x`), not with `python report.py`; Python itself ignores the line as a comment.
 - The string right after it is the **module docstring**. It is the first statement of the module, and Python stores it in `__doc__`.
 
 <Project>
@@ -312,6 +312,35 @@ AttributeError: module 'tiny' has no attribute 'missing'
 
 </Project>
 
+**Putting the docstring after other statements.** The module docstring must be the first statement; comments and the shebang line don't count, but any other statement does. A string that comes later is just an expression:
+
+<Project>
+
+```file:late.py
+#!/usr/bin/env python3
+# a comment does not count
+"""Early docstring."""
+```
+
+```file:later.py
+count = 0
+"""Too late to be the docstring."""
+```
+
+```python
+import late, later
+
+print(late.__doc__)
+print(later.__doc__)
+```
+
+```output
+Early docstring.
+None
+```
+
+</Project>
+
 **Putting the shebang on line 2** or after the docstring. Then it is just a comment, and the operating system won't use it.
 
 **Expecting `__all__` to block `import tiny`.** It only controls the star form.
@@ -322,7 +351,7 @@ AttributeError: module 'tiny' has no attribute 'missing'
 - **`__all__` wins.** With `__all__`, exactly its names are imported: public names outside it are skipped, underscore names inside it are imported.
 - **`__all__` is a list of strings**, not of the objects themselves.
 - **The underscore is a convention.** Direct access via `module._name` always works.
-- **Shebang position.** It must be the first line; the docstring is the first statement after it.
+- **Shebang position.** It must be the first line; the docstring is the first statement after it. A string after any other statement is not `__doc__` (it is `None` then).
 
 ## Try it
 

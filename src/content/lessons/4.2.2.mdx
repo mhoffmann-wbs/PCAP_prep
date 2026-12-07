@@ -12,12 +12,12 @@ export const meta = {
 
 ## Big idea
 
-A **namespace** is a mapping from names to objects. You already know the global and local namespaces of functions. Classes and instances have namespaces too, and Python stores each one as an ordinary dictionary in the attribute `__dict__`:
+A **namespace** is a mapping from names to objects. You already know the global and local namespaces of functions. Classes and instances have namespaces too, and Python stores each one in the attribute `__dict__`:
 
 - an **instance's** `__dict__` holds that object's own (instance) variables;
 - a **class's** `__dict__` holds the class variables and the methods defined in it.
 
-Because they are dictionaries, you can look inside them, which is a great debugging tool and a favorite exam topic.
+An instance's `__dict__` is an ordinary dictionary; a class's is a read-only view of one. Either way you can look inside, which is a great debugging tool and a favorite exam topic.
 
 The second half of the objective is **name mangling**. Python has no `private` keyword. Instead, an attribute name that begins with **two underscores** and does not end with two underscores (like `__balance`) is automatically renamed inside the class body to `_ClassName__balance`. The purpose is to avoid **accidental naming collisions** (for instance with a subclass that picks the same name). It is not security: anyone can still use the mangled name.
 
@@ -96,9 +96,36 @@ print(Lamp().__dict__)
 
 The instance `__dict__` is empty: methods are not copied into every object, they are found through the class.
 
+A class's `__dict__` is not a plain dictionary but a read-only `mappingproxy`. You can read it, but you cannot assign to it; change a class attribute with `Cls.x = ...` instead:
+
+```python
+class Pet:
+    kind = "animal"
+
+print(type(Pet.__dict__).__name__)
+Pet.kind = "mammal"
+print(Pet.kind)
+```
+
+```output
+mappingproxy
+mammal
+```
+
+```python
+class Pet:
+    kind = "animal"
+
+Pet.__dict__["kind"] = "bird"
+```
+
+```error
+TypeError: 'mappingproxy' object does not support item assignment
+```
+
 ### Name mangling
 
-Inside a class body, `__name` becomes `_ClassName__name`:
+Inside a class body, `__name` becomes `_ClassName__name`. The renaming happens at compile time, on names written in the class body. Strings are never mangled, so `getattr`, `hasattr` and `setattr` with `"__cents"` look for exactly that name, even inside the class. `vars()` and `dir()` show the mangled names:
 
 ```python
 class Wallet:
@@ -138,6 +165,63 @@ The assignment from outside did not touch the protected value; it created a seco
 ### Why mangling exists: avoiding collisions
 
 Mangling includes the class name, so two classes that both use `__count` get different attribute names. Methods are mangled too:
+
+```python
+class A:
+    def __hid(self):
+        return "A's secret"
+
+    def run(self):
+        return self.__hid()
+
+a = A()
+print(a.run())
+print(hasattr(a, "__hid"), hasattr(a, "_A__hid"))
+```
+
+```output
+A's secret
+False True
+```
+
+```python
+class A:
+    def __hid(self):
+        return "A's secret"
+
+    def run(self):
+        return self.__hid()
+
+a = A()
+a.__hid()
+```
+
+```error
+AttributeError: 'A' object has no attribute '__hid'. Did you mean: '_A__hid'?
+```
+
+A subclass that defines its own `__hid` does not change what `A.run` calls, because `run` looks up `_A__hid`:
+
+```python
+class A:
+    def __hid(self):
+        return "A"
+
+    def run(self):
+        return self.__hid()
+
+class B(A):
+    def __hid(self):
+        return "B"
+
+print(B().run(), sorted(k for k in vars(B) if "hid" in k))
+```
+
+```output
+A ['_B__hid']
+```
+
+Attributes work the same way:
 
 ```python
 class Base:
@@ -275,6 +359,8 @@ The full traceback may add a "Did you mean" hint pointing at the mangled name. U
 - **Name mangling is not strict privacy.** "Prevents all access" is a wrong answer; "helps avoid accidental collisions" is right.
 - **Assigning to `obj.__x` from outside** does not change the mangled attribute; it adds a new key `__x` to `__dict__`.
 - **Instance `__dict__` versus class `__dict__`.** Instance: own variables. Class: methods and class variables.
+- **A class `__dict__` is a read-only `mappingproxy`**: `Cls.__dict__["x"] = 1` raises `TypeError`; use `Cls.x = 1`. An instance `__dict__` is a normal dict.
+- **Mangling is compile-time and only for names written in the class body**: `hasattr(obj, "__x")` never finds `_Cls__x`, even inside the class.
 
 ## Try it
 

@@ -28,10 +28,10 @@ ClassName.__mro__      # a tuple of classes
 ClassName.mro()        # the same as a list
 ```
 
-The rules, simplified:
+The algorithm behind it is called **C3 linearization**. The rules, simplified:
 
 1. A class comes before its parents.
-2. Parents appear in the order you wrote them, left to right.
+2. Parents appear in the order you wrote them, left to right (each class keeps its own left-to-right order of bases, the local precedence order).
 3. Every class appears only once, and each class appears before its own parents (so `object` is always last).
 
 A **diamond** is the classic special shape: two classes inherit from the same base, and a fourth class inherits from both of those. Drawn out it looks like a diamond, and the shared base would be reachable by two paths. The MRO sorts that out so the shared base is visited exactly once.
@@ -405,6 +405,33 @@ TypeError: Priced.__init__() missing 1 required positional argument: 'price'
 ```
 
 `Named.__init__` calls `super().__init__()`, and the next class in the MRO of `Item` is `Priced`, not `Base`. `Priced` needs a `price` that nobody forwarded. Compare with the `**kwargs` version in the walkthrough.
+
+**Expecting every parent's `__init__` to run.** If `A` and `B` both define `__init__` and neither calls `super()`, only the first in the MRO runs, so the other's attributes are missing:
+
+```python
+class A:
+    def __init__(self):
+        self.a = 1
+
+
+class B:
+    def __init__(self):
+        self.b = 2
+
+
+class C(A, B):
+    pass
+
+
+c = C()
+print(hasattr(c, "a"), hasattr(c, "b"))
+```
+
+```output
+True False
+```
+
+Only `A.__init__` ran. Calling every `__init__` in a chain is covered in [4.6.1](/learn/4.6.1).
 
 ## Exam traps
 

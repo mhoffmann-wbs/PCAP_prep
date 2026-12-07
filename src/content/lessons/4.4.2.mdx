@@ -147,7 +147,7 @@ print([b.__name__ for b in Hybrid.__bases__])
 ['Car', 'Engine']
 ```
 
-A class without an explicit superclass has `object` as its base, because every class in Python inherits from `object`. `Hybrid.__bases__` lists only `Car` and `Engine`; `Vehicle` is a grandparent and does not appear. To see the whole chain, follow `__bases__` upwards:
+A class without an explicit superclass has `object` as its base, because every class in Python inherits from `object`. `Hybrid.__bases__` lists only `Car` and `Engine`; `Vehicle` is a grandparent and does not appear. To walk one path up the hierarchy (the first base each time; with several bases other branches are skipped, and `__mro__`, covered in 4.5.2, gives the full order), follow `__bases__` upwards:
 
 ```python
 class Vehicle:
@@ -174,7 +174,7 @@ Car <- ['Vehicle']
 Vehicle <- ['object']
 ```
 
-`__bases__` belongs to classes, not to instances. Multiple bases are covered in [4.5.3](/learn/4.5.3).
+`__bases__` belongs to classes, not to instances. Multiple inheritance is covered in [4.5.2](/learn/4.5.2).
 
 ### Interpreting metadata together
 

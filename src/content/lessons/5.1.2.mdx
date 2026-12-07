@@ -1,7 +1,7 @@
 export const meta = {
   objectiveId: '5.1.2',
   updated: '2026-12-07',
-  tldr: 'Several `for` clauses in one comprehension nest left to right, like nested loops written in the same order. Put a list comprehension inside another to keep rows (nested result), or use two `for` clauses to flatten. `[*a, *b]` joins lists by unpacking.',
+  tldr: 'Several `for` clauses in one comprehension nest left to right, like nested loops written in the same order. Put a list comprehension inside another to keep rows (nested result), or use two `for` clauses to flatten. `[*a, *b]` joins lists by unpacking; `f(*rows)` (for example `itertools.chain(*rows)`) flattens any number of rows.',
   subpointsCovered: ['5.1.2.1', '5.1.2.2', '5.1.2.3', '5.1.2.4', '5.1.2.5'],
   links: [
     { title: 'Tutorial: Nested list comprehensions', url: 'https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions' },
@@ -215,7 +215,43 @@ print([*a, *b, *c])
 [12, 0, 7, 3, 9, 4, 0, 0, 15]
 ```
 
-This only works when the number of inner lists is fixed and known while writing the code. For any number of rows, the double-`for` comprehension from earlier is the general tool: `[n for row in sales for n in row]`.
+This only works when the number of inner lists is fixed and known while writing the code. For any number of rows, the double-`for` comprehension from earlier is one general tool: `[n for row in sales for n in row]`. The other is unpacking into a call.
+
+### Unpacking into a call
+
+In a call, `f(*sales)` passes each inner list as a **separate argument**, however many there are:
+
+```python
+import itertools
+
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+print(*sales)
+print(list(itertools.chain(*sales)))
+```
+
+```output
+[12, 0, 7] [3, 9, 4] [0, 0, 15]
+[12, 0, 7, 3, 9, 4, 0, 0, 15]
+```
+
+`print(*sales)` receives three lists; `itertools.chain` takes any number of iterables and yields their items one after another. Two equivalents:
+
+```python
+import itertools
+
+sales = [[12, 0, 7], [3, 9, 4], [0, 0, 15]]
+
+print(list(itertools.chain.from_iterable(sales)))
+print(sum(sales, []))
+```
+
+```output
+[12, 0, 7, 3, 9, 4, 0, 0, 15]
+[12, 0, 7, 3, 9, 4, 0, 0, 15]
+```
+
+`chain.from_iterable(sales)` takes the list of lists itself (no unpacking). `sum(sales, [])` adds the lists with `+`, building a new list at every step, so it is slow for long lists.
 
 You might be tempted to write the unpacking inside the comprehension, as in `[*row for row in sales]`. That is **not valid** in Python 3.14:
 
@@ -226,6 +262,17 @@ print([*row for row in sales])
 
 ```error
 SyntaxError: iterable unpacking cannot be used in comprehension
+```
+
+The working replacement is a second `for` clause: `[x for r in rows for x in r]`.
+
+```python
+rows = [[1, 2], [3, 4]]
+print([x for r in rows for x in r])
+```
+
+```output
+[1, 2, 3, 4]
 ```
 
 ## Predict the output
@@ -315,7 +362,7 @@ print(grid)
 - **Where the filter sits.** A condition between two `for` clauses filters the outer items; at the end it filters the innermost ones.
 - **Flat or nested?** Look at the brackets around the expression. `[[...] for ...]` produces a list of lists.
 - **Shapes.** Questions often ask for `len()` of the result. For `m` rows of `n` items, a flat comprehension has `m * n` elements, a nested one has `m`.
-- **Unpacking.** `[*a, *b]` is a list; `*` cannot be used on the loop variable in the expression part of a comprehension.
+- **Unpacking.** `[*a, *b]` is a list and needs a fixed number of parts; `f(*rows)` handles any number of rows (`itertools.chain(*rows)`). `*` cannot be used on the loop variable in the expression part of a comprehension: write `[x for r in rows for x in r]`.
 
 ## Try it
 

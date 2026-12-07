@@ -195,7 +195,7 @@ shop is loading
 
 Inside a package, modules can refer to their neighbours with a **relative import**: a leading dot means "this package", two dots mean "the parent package". `from .cart import total` is the same as `from shop.cart import total` when written inside `shop`. Relative imports only work inside packages, never in the file you run directly.
 
-A package may also define a list `__all__` in its `__init__.py`: the module names that `from shop import *` should import. (Wildcards are discouraged anyway, see lesson 1.1.1.)
+A package may also define a list `__all__` in its `__init__.py`: the module names that `from shop import *` should import. Without `__all__`, `from package import *` imports only the names bound in the package's `__init__.py` (including submodules that were already imported), not every submodule. (Wildcards are discouraged anyway, see lesson 1.1.1.)
 
 ### Package import errors
 

@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-**PCAP Prep** is the twin of PCEP101 (`../PCEP_prep`): the engine (Pyodide runner, quiz engine, mock exam, flashcards, visualizer, exercises, guides, tooling, deploy) was copied from there on 2026-12-07 and the content is being written fresh for PCAP. Phases 0 (scaffold) and 1 (runner for modules) are done: the blueprint has both exam profiles, and one reference file per content type exists (objective `3.1.1`: lesson, 5 items of all kinds, 2 exercises, 5 cards; plus 3 cards for `x.1`). **`PLAN.md` is the build plan and sets the order of work** (decisions, the 31-03 mapping and extras, targets, phases). As parts get built, replace plan-level notes here with what actually exists.
+**PCAP Prep** is the twin of PCEP101 (`../PCEP_prep`): the engine (Pyodide runner, quiz engine, mock exam, flashcards, visualizer, exercises, guides, tooling, deploy) was copied from there on 2026-12-07 and the content is being written fresh for PCAP. Phases 0 (scaffold), 1 (runner for modules) and 2 (all 50 lessons) are done. The other content types still have only reference files (objective `3.1.1`: 5 items of all kinds, 2 exercises, 5 cards; plus 3 cards for `x.1`). **`PLAN.md` is the build plan and sets the order of work** (decisions, the 31-03 mapping and extras, targets, phases). As parts get built, replace plan-level notes here with what actually exists.
 
-Three coverage tests are `it.skip` (with an `oxlint-disable` comment) until their phase is done; re-enable them then: `lessons.test.ts` "every objective has a lesson", `flashcards.test.ts` "has cards for every objective", `quiz.test.ts` "fills a full 31-04 mock from the real bank".
+Two coverage tests are `it.skip` (with an `oxlint-disable` comment) until their phase is done; re-enable them then: `flashcards.test.ts` "has cards for every objective", `quiz.test.ts` "fills a full 31-04 mock from the real bank".
 
 Engine fixes made here are worth porting to `../PCEP_prep` and vice versa; the two repos share no code.
 

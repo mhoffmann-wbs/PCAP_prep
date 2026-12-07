@@ -83,7 +83,7 @@ True
 True
 ```
 
-`Path.cwd()` returns the current working directory as an absolute path (what it prints depends on your machine, so the example only checks `is_absolute()`). `Path.home()` returns your home folder, and `p.resolve()` turns a relative path into an absolute one. Joining with `/` is special in one case: if the right-hand part is absolute, it replaces everything on the left:
+On Windows an absolute path also needs a **drive** (`C:\`): `Path("/data")` is *rooted* but not absolute there, so the `root.is_absolute()` result above is `True` on Linux and macOS and `False` on Windows. `Path.cwd()` returns the current working directory as an absolute path (what it prints depends on your machine, so the example only checks `is_absolute()`). `Path.home()` returns your home folder, and `p.resolve()` turns a relative path into an absolute one. Joining with `/` is special in one case: if the right-hand part is absolute, it replaces everything on the left:
 
 ```python
 from pathlib import Path
@@ -277,6 +277,8 @@ print(Path("a") + "b")
 TypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'
 ```
 
+(On Windows it says `WindowsPath`.)
+
 **Joining two plain strings with `/`.** Only a `Path` on the left (or right) knows what `/` means, so `"a" / "b"` fails. Start with `Path("a") / "b"`.
 
 **Expecting `write_text()` to append.** Every call replaces the file.
@@ -306,6 +308,33 @@ TypeError: memoryview: a bytes-like object is required, not 'str'
 - **`write_text()` / `write_bytes()` overwrite.** They behave like mode `"w"` / `"wb"`.
 - **`read_text()` returns `str`, `read_bytes()` returns `bytes`.** Pick the pair that matches the file.
 - **`Path.cwd()`** is where the program runs, not where the script file lives.
+- **`mkdir()` is strict by default.** Without `parents=True` it raises `FileNotFoundError` if a parent is missing; without `exist_ok=True` it raises `FileExistsError` if the folder exists.
+- **Suffix details.** `Path("a.tar.gz").suffix` is `".gz"` (`.suffixes` gives both); `Path(".bashrc").suffix` is `""` (a leading dot is part of the name); `Path("x").parent` is `Path(".")`.
+
+```python
+from pathlib import Path
+
+try:
+    Path("no/such/dir").mkdir()
+except FileNotFoundError as e:
+    print(type(e).__name__)
+Path("box").mkdir()
+try:
+    Path("box").mkdir()
+except FileExistsError as e:
+    print(type(e).__name__)
+
+print(Path("a.tar.gz").suffix, Path("a.tar.gz").suffixes)
+print(repr(Path(".bashrc").suffix), Path("x").parent, Path("x").parent == Path("."))
+```
+
+```output
+FileNotFoundError
+FileExistsError
+.gz ['.tar', '.gz']
+'' . True
+```
+
 - **`exists()` is `True` for files and folders;** use `is_file()` or `is_dir()` to tell them apart.
 
 ## Try it

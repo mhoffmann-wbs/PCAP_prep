@@ -202,6 +202,36 @@ TypeError: 'str' object does not support item assignment
 
 **Single backslashes in Windows paths.** `"C:\temp"` contains a **tab**, not `\t` as two letters. Use `"C:\\temp"` or `r"C:\temp"`. A lone backslash at the end of a normal literal is also an error, because it escapes the closing quote.
 
+**`\U` in a Windows path.** In a normal literal `\U` starts a Unicode escape and must be followed by eight hex digits:
+
+```python
+print("C:\Users\x")
+```
+
+```error
+SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 2-3: truncated \UXXXXXXXX escape
+```
+
+**Unknown escapes keep the backslash.** `"\d"` is not an escape sequence, so Python leaves both characters in the string (Python 3.12 and later also print a warning). Don't rely on it; write `"\\d"` or `r"\d"`:
+
+```python
+print(len("\d"), "\d")
+```
+
+```output
+2 \d
+```
+
+**A raw string can't end with an odd number of backslashes.** Even in `r"..."` a backslash still keeps the following quote inside the literal:
+
+```python
+print(r"C:\dir\")
+```
+
+```error
+SyntaxError: unterminated string literal (detected at line 1); perhaps you escaped the end quote?
+```
+
 **An unescaped quote** inside a literal of the same kind ends it early: `'it's'` is a syntax error. Write `'it\'s'` or `"it's"`.
 
 ## Exam traps

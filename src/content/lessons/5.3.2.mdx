@@ -269,6 +269,33 @@ print(list(filter(lambda x: x * 2, [0, 1, 2])))
 - **One pass only.** A second conversion of the same iterator is empty. Questions often call `list()` twice, or call `next()` before `list()`.
 - **`filter` returns the original items,** not the function's results.
 - **Truthiness decides.** `filter(None, ...)` drops `0`, `""`, `None`, `[]` and `False`. A lambda returning a non-boolean is judged by truthiness.
+- **Always truthy.** A `map` or `filter` object is truthy even if it would yield nothing, so `if the_filter:` is useless. Test with `list(...)` or `any(...)`.
+
+```python
+print(bool(filter(None, [])))
+print(bool(list(filter(None, []))))
+print(any(filter(None, [0, "", 3])))
+```
+
+```output
+True
+False
+True
+```
+
+- **`strict=True`.** Python 3.14 added `map(f, a, b, strict=True)`, which raises `ValueError` if the iterables differ in length instead of stopping at the shortest.
+
+```python
+try:
+    print(list(map(lambda a, b: a + b, [1, 2, 3], [10, 20], strict=True)))
+except ValueError as e:
+    print(e)
+```
+
+```output
+map() argument 2 is shorter than argument 1
+```
+
 - **Argument order.** The function comes first, the iterable second.
 - **Shortest iterable wins** when `map` receives several.
 - **Laziness.** The function runs only when values are requested, so side effects such as `print` inside a mapped function happen late (at `list()` or in the loop), not at the `map()` call.
