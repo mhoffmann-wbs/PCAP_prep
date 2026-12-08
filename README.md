@@ -6,7 +6,7 @@ A free, self-study web app for the **PCAP™ – Certified Associate Python Prog
 - **Check**: practice questions in five formats, plus a timed mock exam.
 - **Do**: real Python in the browser through [Pyodide](https://pyodide.org), with a playground and auto-graded exercises.
 
-Live site: https://mhoffmann-wbs.github.io/PCAP_prep/ · Twin app for the entry-level exam: [PCEP101](https://mhoffmann-wbs.github.io/PCEP_prep/)
+Live site: https://mhoffmann-wbs.github.io/PCAP_prep/ · Twin app for the entry-level exam: [PCEP Prep](https://mhoffmann-wbs.github.io/PCEP_prep/)
 
 ## Develop
 

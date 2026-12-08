@@ -24,7 +24,7 @@ export default function HomePage() {
         <p className="text-slate-600">
           PCAP builds on PCEP: loops, lists, dictionaries, functions and basic exceptions are assumed. To refresh them, use the twin app{' '}
           <a href={PCEP_APP_URL} target="_blank" rel="noreferrer" className="text-brand-dark underline">
-            PCEP101
+            PCEP Prep
           </a>
           .
         </p>

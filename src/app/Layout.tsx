@@ -150,7 +150,7 @@ export function Layout() {
           </a>
           {' · '}Refresh the basics:{' '}
           <a className="underline" href="https://mhoffmann-wbs.github.io/PCEP_prep/" target="_blank" rel="noreferrer">
-            PCEP101
+            PCEP Prep
           </a>
         </p>
       </footer>

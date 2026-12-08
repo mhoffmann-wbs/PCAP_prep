@@ -1,7 +1,7 @@
 # Build Plan — PCAP Prep
 
 **PCAP Prep — Python Certification Made Simple.** An interactive, self-study web app for the **PCAP™ – Certified Associate Python Programmer** exam. The main target is **PCAP-31-04**. A switch adds the older **PCAP-31-03** (§3b).
-It is the twin of PCEP101 (`../PCEP_prep`, https://mhoffmann-wbs.github.io/PCEP_prep/): the engine (runner, quiz engine, flashcards, visualizer, tooling, deploy) was copied from there on 2026-12-07, and the content is written fresh for PCAP.
+It is the twin of PCEP Prep (`../PCEP_prep`, https://mhoffmann-wbs.github.io/PCEP_prep/): the engine (runner, quiz engine, flashcards, visualizer, tooling, deploy) was copied from there on 2026-12-07, and the content is written fresh for PCAP.
 The footer and README say: "Not affiliated with or endorsed by the Python Institute. PCAP is a trademark of the Python Institute."
 
 Authoritative sources (where they disagree with this plan, they win):
@@ -18,15 +18,15 @@ Authoritative sources (where they disagree with this plan, they win):
 | Topic | Decision |
 |---|---|
 | Name | **PCAP Prep**, slogan "Python Certification Made Simple". Repo `github.com/mhoffmann-wbs/PCAP_prep` → `https://mhoffmann-wbs.github.io/PCAP_prep/`. |
-| Built from | A copy of PCEP101's code with fresh content (no shared library). Fixes to the engine are ported by hand between the two repos. |
+| Built from | A copy of PCEP Prep's code with fresh content (no shared library). Fixes to the engine are ported by hand between the two repos. |
 | Exams | 31-04 is the default; 31-03 is selectable through the exam-track switch (§3b). |
-| Audience | Learners at PCEP level who study on their own. Lessons assume PCEP knowledge (loops, lists, dicts, functions, basic `try`/`except`, files, `math`/`random`) and link to the PCEP101 app for refreshers instead of re-teaching it. |
+| Audience | Learners at PCEP level who study on their own. Lessons assume PCEP knowledge (loops, lists, dicts, functions, basic `try`/`except`, files, `math`/`random`) and link to the PCEP Prep app for refreshers instead of re-teaching it. |
 | Language | English |
 | Theme | Varied everyday topics (library loans, recipes, weather stations, a pet shelter, invoices…). No running storyline. |
-| Lessons | Full teaching lessons, one per objective. Python Essentials 2 is linked as an extra resource; PCEP101 is linked for prerequisites. |
-| Hands-on | Pyodide in the browser: Playground, auto-graded exercises, step-through visualizer, interactive `input()` (all inherited from PCEP101). |
+| Lessons | Full teaching lessons, one per objective. Python Essentials 2 is linked as an extra resource; PCEP Prep is linked for prerequisites. |
+| Hands-on | Pyodide in the browser: Playground, auto-graded exercises, step-through visualizer, interactive `input()` (all inherited from PCEP Prep). |
 | Running question code | In practice mode only after the answer has been checked; never in the mock exam. |
-| Item types | Single-select, multi-select, gap fill, ordering, and code insertion (same five kinds as PCEP101). |
+| Item types | Single-select, multi-select, gap fill, ordering, and code insertion (same five kinds as PCEP Prep). |
 | Bank size | About **12 per core objective** (§4). |
 | Section 6 (31-04) | Full treatment: lessons, scenario-based items and flashcards for collaboration and AI topics; exercises only where code runs (6.1.x). |
 
@@ -37,7 +37,7 @@ Authoritative sources (where they disagree with this plan, they win):
 | Items | 42 | The mock exam has 42 items, **one per objective** (the syllabus lists 1 item per objective). |
 | Time | 65 min | Countdown, flag for review, review screen. |
 | Pass | 72% | A plain percentage; all-or-nothing scoring; the result is labelled an estimate. |
-| Item types | "Single-select, multiple-select, interactive, code-based, and scenario-based" | Same item union as PCEP101. |
+| Item types | "Single-select, multiple-select, interactive, code-based, and scenario-based" | Same item union as PCEP Prep. |
 | Report | Section weights are "blueprint scoring weights and may differ from question-count percentages" | Results per section and objective. |
 | Validity | 5 years · retake after 15 days | Exam-day guide. (31-03: lifetime validity, 70% pass, 40 items, 65 min.) |
 
@@ -56,7 +56,7 @@ Authoritative sources (where they disagree with this plan, they win):
 
 ## 3b. PCAP-31-03 track
 
-Same model as PCEP101's 30-02 track. Learners pick the exam on the start page; the choice filters blueprint view, lessons list, practice pools, mock exam and readiness.
+Same model as PCEP Prep's 30-02 track. Learners pick the exam on the start page; the choice filters blueprint view, lessons list, practice pools, mock exam and readiness.
 
 **Extras** (ids `x.1`–`x.8`, written for this app, `source` names the 31-03 objective) cover what 31-03 tests and 31-04 doesn't:
 
@@ -77,13 +77,13 @@ Same model as PCEP101's 30-02 track. Learners pick the exam on the start page; t
 - **31-04 only** (tagged `exams: ['31-04']`): objectives 1.3.1, 5.2.1, 5.2.2, 5.4.3 and all of section 6; sub-points 1.2.1.5 (circular imports), 3.2.3.4 (`count`/`startswith`/`endswith`), 4.4.1.3 (`getattr`), 4.6.2.4 (mutable defaults), 5.1.2.5 (flatten with unpacking). The 31-03 syllabus is coarse, so these tags are a judgement call: recheck them against the candidate guide PDF before writing items for those sub-points.
 - **Feature guard** (`features.ts`): 31-04-only code features are `match`, loop `else` and `pathlib`; 31-03-only ones are `platform` and `errno`. Set and dict comprehensions are 31-04-only too, but they share sub-point 5.1.1.1 with list comprehensions, so they can't be tagged apart and aren't guarded; keep them to a minority of the 5.1.x items. `math`, `random`, f-strings and the rest of PCEP-level Python are allowed on both tracks (PCEP knowledge is assumed).
 
-**Learner toggles** work as in PCEP101: "Include 31-03 topics" for practice and for the mock (off by default on 31-04, forced on in the 31-03 mock). The extended 31-04 mock is 42 + 8 = 50 items in about 77 min, with the extras scored in a separate row.
+**Learner toggles** work as in PCEP Prep: "Include 31-03 topics" for practice and for the mock (off by default on 31-04, forced on in the 31-03 mock). The extended 31-04 mock is 42 + 8 = 50 items in about 77 min, with the extras scored in a separate row.
 
 ## 4. Question bank
 
 **Targets.** 12 items per core objective (about **504**), 9 per extra (about 72), and at least 3 per sub-point. Write the heaviest sections first: 4 (28.5%), 5 (24%), then 6, 1, 2, 3.
 
-Item kinds and authoring rules are inherited from PCEP101 (`schema.ts`, `quality.ts`, `verify.ts`): every stated output is checked in Pyodide in two hash seeds, and the anti-giveaway checks run over the bank.
+Item kinds and authoring rules are inherited from PCEP Prep (`schema.ts`, `quality.ts`, `verify.ts`): every stated output is checked in Pyodide in two hash seeds, and the anti-giveaway checks run over the bank.
 
 **PCAP-specific item notes:**
 - **Modules and packages** (1.x, x.4): items can ship `files` (e.g. `shop/__init__.py`, `shop/cart.py`) that are written into the work folder before the run, so imports of user modules and packages are verified for real. The harness must drop those modules from `sys.modules` between runs.
@@ -93,7 +93,7 @@ Item kinds and authoring rules are inherited from PCEP101 (`schema.ts`, `quality
 
 ## 5. Learn: lessons
 
-One MDX lesson per objective (42 + 8 extras), same structure as PCEP101: `## Big idea`, `## Walkthrough`, `## Predict the output`, `## Common mistakes`, `## Exam traps`, `## Try it`. Lessons may link to the matching PCEP101 lesson for prerequisites.
+One MDX lesson per objective (42 + 8 extras), same structure as PCEP Prep: `## Big idea`, `## Walkthrough`, `## Predict the output`, `## Common mistakes`, `## Exam traps`, `## Try it`. Lessons may link to the matching PCEP Prep lesson for prerequisites.
 
 ## 6. Do: exercises
 
@@ -101,11 +101,11 @@ One MDX lesson per objective (42 + 8 extras), same structure as PCEP101: `## Big
 
 ## 7. Architecture
 
-Unchanged from PCEP101 (Vite, React, TS, Tailwind v4, React Router, Zod, MDX, Vitest, oxlint, self-hosted Pyodide, GitHub Pages under `/PCAP_prep/`). See CLAUDE.md.
+Unchanged from PCEP Prep (Vite, React, TS, Tailwind v4, React Router, Zod, MDX, Vitest, oxlint, self-hosted Pyodide, GitHub Pages under `/PCAP_prep/`). See CLAUDE.md.
 
 ## 8. Phases
 
-0. **Scaffold** (2026-12-07): copy the engine from PCEP101, rebrand, rename the tracks (`31-04`/`31-03`), write `blueprint.ts` (both profiles, verbatim objectives, extras, tags) and `features.ts`, replace PCEP content with one reference file per content type, adapt the tests. Coverage tests (a lesson and 4+ flashcards per objective) are skipped until their phases are done.
+0. **Scaffold** (2026-12-07): copy the engine from PCEP Prep, rebrand, rename the tracks (`31-04`/`31-03`), write `blueprint.ts` (both profiles, verbatim objectives, extras, tags) and `features.ts`, replace PCEP content with one reference file per content type, adapt the tests. Coverage tests (a lesson and 4+ flashcards per objective) are skipped until their phases are done.
 1. **Runner for modules** (done 2026-12-07): `files` may contain folders and are importable as modules and packages; every run starts with a clean `sys.modules` and the original `sys.path`; bytecode goes to `__pycache__` as in CPython; tracebacks keep the learner's module frames; the error explainer covers import, name-mangling, MRO, method-without-`self`, `FileExistsError`, `UnicodeEncodeError` and `AssertionError`. Found: under Emscripten `errno` numbers and `platform` values differ from a real machine (CLAUDE.md, Gotchas).
 2. **Lessons** (done 2026-12-07): all 42 + 8, written in parallel per section, then reviewed for prose errors and missing traps (about 75 findings fixed). The lesson coverage test is on. Open question: 5.1.2.5 ("flatten … using the unpacking feature") is taught both as `[*a, *b]` and as unpacking into a call (`itertools.chain(*rows)`); recheck if official sample items show what is meant.
 3. **Question bank** (done 2026-12-08): 598 items (12–15 per core objective, 9–10 per extra; at least 3 per sub-point), written in parallel per section, then reviewed by five independent reviewers who ran code for the keys the tests can't check. No wrong keys were found; about 50 fixes (two-right-answer options, a copy-paste error, misleading explanations, tag leaks, padded distractors). The review also found that item `files` were never shown to the learner: they now appear above the code. `getattr` joined the feature guard.
