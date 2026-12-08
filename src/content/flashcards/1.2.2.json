@@ -1,0 +1,32 @@
+[
+  {
+    "id": "1.2.2-c01",
+    "objectiveId": "1.2.2",
+    "subpoints": ["1.2.2.1", "1.2.2.3"],
+    "front": "What is a package, and what does `__init__.py` do?",
+    "back": "A package is a folder of modules (and subpackages) under one name, so related code stays together and module names don't collide. `__init__.py` marks the folder as a regular package. It runs once, on the first import of the package or of anything inside it, and the names it defines become the package's attributes; it may be empty."
+  },
+  {
+    "id": "1.2.2-c02",
+    "objectiveId": "1.2.2",
+    "subpoints": ["1.2.2.2", "1.2.2.4"],
+    "front": "A folder `shop` contains `__init__.py` and a folder `billing`, which contains `__init__.py` and `tax.py` with a function `rate()`. Write three ways to call `rate()`.",
+    "back": "- `import shop.billing.tax`, then `shop.billing.tax.rate()`\n- `from shop.billing import tax`, then `tax.rate()`\n- `from shop.billing.tax import rate`, then `rate()`\n\nEach dot is one level of the folder tree; every name before the last dot must be a package."
+  },
+  {
+    "id": "1.2.2-c03",
+    "objectiveId": "1.2.2",
+    "subpoints": ["1.2.2.4"],
+    "front": "What does this print?",
+    "code": "import json.decoder\nprint(json.decoder.__name__)\nprint(\"decoder\" in dir())",
+    "output": "json.decoder\nFalse\n",
+    "back": "`json` is a package and `decoder` a module inside it. `import json.decoder` binds only `json`, so the module is reached with the full name `json.decoder`. Its `__name__` is the fully qualified name."
+  },
+  {
+    "id": "1.2.2-c04",
+    "objectiveId": "1.2.2",
+    "subpoints": ["1.2.2.5"],
+    "front": "A folder `shop` holds `__init__.py` and a module `cart.py`. Why does `import shop.cart.total` fail when `total` is a function in `cart.py`?",
+    "back": "`import` with dots only walks packages and modules: `shop.cart.total` asks for a module `total` inside a package `cart`, but `cart` is a module, so Python raises `ModuleNotFoundError` (\"'shop.cart' is not a package\"). To get the function, write `from shop.cart import total`."
+  }
+]

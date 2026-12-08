@@ -1,0 +1,38 @@
+[
+  {
+    "id": "x.2-c01",
+    "objectiveId": "x.2",
+    "subpoints": ["x.2.1"],
+    "front": "What does `random.random()` return?",
+    "code": "import random\nvalues = [random.random() for _ in range(1000)]\nprint(all(0 <= v < 1 for v in values), type(values[0]).__name__)",
+    "output": "True float\n",
+    "back": "A pseudorandom `float` **x** with `0.0 <= x < 1.0`: it can be 0.0 but never 1.0."
+  },
+  {
+    "id": "x.2-c02",
+    "objectiveId": "x.2",
+    "subpoints": ["x.2.2"],
+    "front": "What does this print?",
+    "code": "import random\nrandom.seed(42)\nfirst = [random.randint(1, 6) for _ in range(5)]\nrandom.seed(42)\nsecond = [random.randint(1, 6) for _ in range(5)]\nprint(first == second)",
+    "output": "True\n",
+    "back": "`seed()` sets the starting state of the generator. The same seed always produces the same sequence, which makes runs repeatable (for tests or reproducible simulations). Without a seed, Python seeds from the system, so runs differ."
+  },
+  {
+    "id": "x.2-c03",
+    "objectiveId": "x.2",
+    "subpoints": ["x.2.3"],
+    "front": "What is the difference between `choice()` and `sample()`?",
+    "code": "import random\nrandom.seed(1)\nletters = \"abcdef\"\npick = random.choice(letters)\nthree = random.sample(letters, 3)\nprint(pick in letters, len(three), len(set(three)), type(three).__name__)",
+    "output": "True 3 3 list\n",
+    "back": "`random.choice(seq)` returns **one** element. `random.sample(population, k)` returns a **list** of `k` **unique** elements (no position is picked twice); the population itself is not changed."
+  },
+  {
+    "id": "x.2-c04",
+    "objectiveId": "x.2",
+    "subpoints": ["x.2.4"],
+    "front": "What happens here?",
+    "code": "import random\nprint(random.sample([1, 2, 3], 5))",
+    "raises": "ValueError",
+    "back": "`sample()` can't pick more unique elements than the population has, so `k = 5` from 3 items raises `ValueError` (\"Sample larger than population or is negative\"). `choice()` on an empty sequence raises `IndexError`."
+  }
+]

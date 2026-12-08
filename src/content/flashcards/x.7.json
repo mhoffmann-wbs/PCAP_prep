@@ -1,0 +1,29 @@
+[
+  {
+    "id": "x.7-c01",
+    "objectiveId": "x.7",
+    "subpoints": ["x.7.1"],
+    "front": "What does this print?",
+    "code": "s = 'It\\'s\\tok\\\\'\nprint(s)\nprint(len(\"a\\nb\"), len(\"\\\\\"))",
+    "output": "It's\tok\\\n3 1\n",
+    "back": "`\\n` is a newline, `\\t` a tab, `\\\\` one backslash and `\\'` a quote inside a single-quoted string. Each escape sequence is **one** character."
+  },
+  {
+    "id": "x.7-c02",
+    "objectiveId": "x.7",
+    "subpoints": ["x.7.2"],
+    "front": "What does this print?",
+    "code": "count = 0\nfor ch in \"banana\":\n    if ch == \"a\":\n        count += 1\nprint(count)",
+    "output": "3\n",
+    "back": "A `for` loop over a string visits each character in order, as a string of length 1."
+  },
+  {
+    "id": "x.7-c03",
+    "objectiveId": "x.7",
+    "subpoints": ["x.7.3"],
+    "front": "What does this print?",
+    "code": "print(\"ana\" in \"banana\", \"Ban\" in \"banana\", \"\" in \"abc\", \"x\" not in \"abc\")",
+    "output": "True False True True\n",
+    "back": "For strings, `in` tests for a **substring**, not just a single character, and is case-sensitive. The empty string is in every string."
+  }
+]

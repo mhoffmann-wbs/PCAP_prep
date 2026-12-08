@@ -1,0 +1,38 @@
+[
+  {
+    "id": "5.3.2-c01",
+    "objectiveId": "5.3.2",
+    "subpoints": ["5.3.2.1", "5.3.2.4"],
+    "front": "What does this print?",
+    "code": "m = map(str.upper, [\"a\", \"b\"])\nprint(type(m).__name__)\nprint(list(m))",
+    "output": "map\n['A', 'B']\n",
+    "back": "`map(f, iterable)` applies `f` to every item. In Python 3 it returns a **map object** (a lazy iterator), not a list; convert it with `list()` to see the values."
+  },
+  {
+    "id": "5.3.2-c02",
+    "objectiveId": "5.3.2",
+    "subpoints": ["5.3.2.2"],
+    "front": "What does this print?",
+    "code": "print(list(filter(lambda n: n > 2, [1, 5, 2, 8])))\nprint(list(filter(None, [0, 1, \"\", \"x\", None])))",
+    "output": "[5, 8]\n[1, 'x']\n",
+    "back": "`filter(f, iterable)` keeps the items for which `f` returns a true value. With `None` as the function it keeps the truthy items."
+  },
+  {
+    "id": "5.3.2-c03",
+    "objectiveId": "5.3.2",
+    "subpoints": ["5.3.2.3"],
+    "front": "What does this print?",
+    "code": "evens = filter(lambda n: n % 2 == 0, range(6))\nprint(list(evens))\nprint(list(evens))",
+    "output": "[0, 2, 4]\n[]\n",
+    "back": "An iterator can be used **once**. The first `list()` consumes all the values; the second finds the iterator exhausted and returns an empty list."
+  },
+  {
+    "id": "5.3.2-c04",
+    "objectiveId": "5.3.2",
+    "subpoints": ["5.3.2.1"],
+    "front": "What does this print?",
+    "code": "print(list(map(lambda a, b: a * b, [1, 2, 3], [10, 20])))",
+    "output": "[10, 40]\n",
+    "back": "`map()` with several iterables passes one item from each to the function, and stops at the shortest iterable."
+  }
+]

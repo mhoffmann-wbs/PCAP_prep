@@ -1,0 +1,38 @@
+[
+  {
+    "id": "5.3.3-c01",
+    "objectiveId": "5.3.3",
+    "subpoints": ["5.3.3.1", "5.3.3.2", "5.3.3.3"],
+    "front": "What does this print?",
+    "code": "def make_greeter(greeting):\n    def greet(name):\n        return f\"{greeting}, {name}!\"\n    return greet\n\nhi = make_greeter(\"Hi\")\nprint(hi(\"Ann\"))",
+    "output": "Hi, Ann!\n",
+    "back": "A **closure** is an inner function that remembers names from the enclosing function's scope, even after that function has returned. `greet` still knows `greeting`."
+  },
+  {
+    "id": "5.3.3-c02",
+    "objectiveId": "5.3.3",
+    "subpoints": ["5.3.3.4"],
+    "front": "What does this print?",
+    "code": "def multiplier(n):\n    return lambda x: x * n\n\ndouble, triple = multiplier(2), multiplier(3)\nprint(double(5), triple(5))",
+    "output": "10 15\n",
+    "back": "A function factory returns a new function on every call, each with its own captured values: `double` and `triple` remember different `n`s."
+  },
+  {
+    "id": "5.3.3-c03",
+    "objectiveId": "5.3.3",
+    "subpoints": ["5.3.3.2"],
+    "front": "What does this print?",
+    "code": "def outer():\n    def inner():\n        return \"inner ran\"\n    return inner\n\nf = outer()\nprint(type(f).__name__, f.__name__)\nprint(outer()())",
+    "output": "function inner\ninner ran\n",
+    "back": "`outer()` returns the function object `inner` without calling it. `inner` runs only when that object is called: the second pair of parentheses in `outer()()` does that."
+  },
+  {
+    "id": "5.3.3-c04",
+    "objectiveId": "5.3.3",
+    "subpoints": ["5.3.3.3", "5.3.3.5"],
+    "front": "What does this print?",
+    "code": "def make_counter():\n    count = 0\n    def step():\n        nonlocal count\n        count += 1\n        return count\n    return step\n\na, b = make_counter(), make_counter()\na(); a()\nprint(a(), b())",
+    "output": "3 1\n",
+    "back": "To **assign** to a captured name, the inner function must declare it `nonlocal`; otherwise the assignment makes a new local variable. Each counter keeps its own state, a practical use of closures."
+  }
+]

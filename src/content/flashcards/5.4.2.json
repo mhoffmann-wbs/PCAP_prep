@@ -1,0 +1,47 @@
+[
+  {
+    "id": "5.4.2-c01",
+    "objectiveId": "5.4.2",
+    "subpoints": ["5.4.2.1"],
+    "front": "Why open files with `with`?",
+    "code": "with open(\"data.txt\", \"w\") as f:\n    f.write(\"x\")\nprint(f.closed)",
+    "output": "True\n",
+    "back": "`with open(...) as f:` closes the file automatically when the block ends, even if an exception is raised inside it. Without `with`, you must call `f.close()` yourself, and an error before that line leaves the file open (and written data may not be saved)."
+  },
+  {
+    "id": "5.4.2-c02",
+    "objectiveId": "5.4.2",
+    "subpoints": ["5.4.2.2"],
+    "front": "What does this print?",
+    "code": "with open(\"abc.txt\", \"w\") as f:\n    f.write(\"one\\ntwo\\nthree\\n\")\nwith open(\"abc.txt\") as f:\n    print(repr(f.readline()))\n    print(f.readlines())\n    print(repr(f.read()))",
+    "output": "'one\\n'\n['two\\n', 'three\\n']\n''\n",
+    "back": "`readline()` reads one line, including its `\\n`; `readlines()` reads the remaining lines into a list; `read()` reads everything left as one string. Each call continues where the previous one stopped."
+  },
+  {
+    "id": "5.4.2-c03",
+    "objectiveId": "5.4.2",
+    "subpoints": ["5.4.2.3"],
+    "front": "What does this print?",
+    "code": "with open(\"out.txt\", \"w\") as f:\n    print(f.write(\"ab\"), f.write(\"cd\"))\nwith open(\"out.txt\") as f:\n    print(f.read())",
+    "output": "2 2\nabcd\n",
+    "back": "`write()` does not add a newline, and returns the number of characters (text mode) or bytes (binary mode) written. Writing a `str` to a binary file raises `TypeError`."
+  },
+  {
+    "id": "5.4.2-c04",
+    "objectiveId": "5.4.2",
+    "subpoints": ["5.4.2.4"],
+    "front": "What does this print?",
+    "code": "buf = bytearray(b\"cat\")\nbuf[0] = ord(\"b\")\nbuf.append(33)\nprint(buf)\nprint(bytearray(3))",
+    "output": "bytearray(b'bat!')\nbytearray(b'\\x00\\x00\\x00')\n",
+    "back": "`bytes` is immutable; `bytearray` is its **mutable** twin: you can assign to items (integers 0–255) and append. `bytearray(n)` makes `n` zero bytes."
+  },
+  {
+    "id": "5.4.2-c05",
+    "objectiveId": "5.4.2",
+    "subpoints": ["5.4.2.5"],
+    "front": "What does this print?",
+    "code": "try:\n    open(\"missing.txt\")\nexcept FileNotFoundError:\n    print(\"no such file\")\nprint(issubclass(FileNotFoundError, OSError))",
+    "output": "no such file\nTrue\n",
+    "back": "A missing file raises `FileNotFoundError`, a subclass of `OSError`; `except OSError` would catch it too. Opening an existing file with mode `x` raises `FileExistsError`."
+  }
+]

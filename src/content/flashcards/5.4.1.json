@@ -1,0 +1,32 @@
+[
+  {
+    "id": "5.4.1-c01",
+    "objectiveId": "5.4.1",
+    "subpoints": ["5.4.1.1", "5.4.1.2"],
+    "front": "What are streams, and what are `sys.stdin`, `sys.stdout` and `sys.stderr`?",
+    "back": "A **stream** is a sequence of data read or written one piece after another; a **file handle** (file object) is what `open()` returns to work on one. Every program starts with three open streams: `sys.stdin` (input, read by `input()`), `sys.stdout` (normal output, written by `print()`) and `sys.stderr` (error messages and diagnostics, kept separate from normal output)."
+  },
+  {
+    "id": "5.4.1-c02",
+    "objectiveId": "5.4.1",
+    "subpoints": ["5.4.1.3"],
+    "front": "What is the difference between text mode and binary mode?",
+    "code": "with open(\"note.txt\", \"w\") as f:\n    f.write(\"hi\")\nwith open(\"note.txt\") as f:\n    print(repr(f.read()))\nwith open(\"note.txt\", \"rb\") as f:\n    print(f.read())",
+    "output": "'hi'\nb'hi'\n",
+    "back": "In **text** mode (`\"t\"`, the default) you read and write `str`: bytes are decoded with an encoding, and line endings are translated. In **binary** mode (`\"b\"`) you read and write `bytes` exactly as stored, with no decoding: use it for images, audio and other non-text data."
+  },
+  {
+    "id": "5.4.1-c03",
+    "objectiveId": "5.4.1",
+    "subpoints": ["5.4.1.4"],
+    "front": "What do the modes `r`, `w`, `a`, `x` and `+` do?",
+    "back": "`r`: read (default); the file must exist. `w`: write; creates the file or **empties** an existing one. `a`: append; creates the file or writes at its end. `x`: exclusive create; fails with `FileExistsError` if the file exists. `+` adds the other direction: `r+` reads and writes without emptying. Combine with `b` or `t`, e.g. `\"rb\"`, `\"wt\"`."
+  },
+  {
+    "id": "5.4.1-c04",
+    "objectiveId": "5.4.1",
+    "subpoints": ["5.4.1.5"],
+    "front": "Which mode fits each task?\n\n1. Add a line to an existing log.\n2. Save a new report, but never overwrite one.\n3. Copy a JPEG photo.",
+    "back": "1. `\"a\"`: append keeps the old content.\n2. `\"x\"`: raises `FileExistsError` instead of overwriting.\n3. `\"rb\"` to read and `\"wb\"` to write: a photo is binary data."
+  }
+]

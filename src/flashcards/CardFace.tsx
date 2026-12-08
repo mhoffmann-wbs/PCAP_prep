@@ -1,7 +1,10 @@
 import { CodeBlock, Inline } from '../components/Inline'
 import type { StudyCard } from './decks'
 
-/** Text with `backtick` code spans; blank lines separate paragraphs. */
+/** `**bold**` spans; the text right inside the stars can't be a space, so `2 ** 3` stays as it is. */
+const BOLD = /(\*\*[^*`\s][^*`]*?\*\*)/
+
+/** Text with `backtick` code spans and `**bold**` terms; blank lines separate paragraphs, single line breaks are kept. */
 export function CardText({ text }: { text: string }) {
   return (
     <>
@@ -10,7 +13,10 @@ export function CardText({ text }: { text: string }) {
         .filter((p) => p.trim())
         .map((p, i) => (
           <p key={i} className="whitespace-pre-line">
-            <Inline text={p.trim()} />
+            {p
+              .trim()
+              .split(BOLD)
+              .map((part, j) => (BOLD.test(part) ? <strong key={j}>{part.slice(2, -2)}</strong> : <Inline key={j} text={part} />))}
           </p>
         ))}
     </>

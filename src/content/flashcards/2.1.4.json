@@ -1,0 +1,46 @@
+[
+  {
+    "id": "2.1.4-c01",
+    "objectiveId": "2.1.4",
+    "subpoints": ["2.1.4.1"],
+    "front": "What does this print?",
+    "code": "for exc in (ValueError, ValueError(\"bad\")):\n    try:\n        raise exc\n    except ValueError as e:\n        print(repr(e))",
+    "output": "ValueError()\nValueError('bad')\n",
+    "back": "`raise` takes an exception class or an instance. A class is instantiated with no arguments, so its `args` is empty."
+  },
+  {
+    "id": "2.1.4-c02",
+    "objectiveId": "2.1.4",
+    "subpoints": ["2.1.4.2", "2.1.4.3"],
+    "front": "What is the difference between a bare `raise` and `raise e` inside an `except` branch?",
+    "back": "A bare `raise` re-raises the exception being handled, unchanged, with its original traceback. `raise e` raises the captured object again as a new raise from this line, so the traceback also points here. Use a bare `raise` to log an error and pass it on. A bare `raise` with no exception being handled raises `RuntimeError`."
+  },
+  {
+    "id": "2.1.4-c03",
+    "objectiveId": "2.1.4",
+    "subpoints": ["2.1.4.2", "2.1.4.5"],
+    "front": "What does this print?",
+    "code": "def inner():\n    try:\n        [][0]\n    except IndexError:\n        print(\"inner saw it\")\n        raise\n\ndef outer():\n    inner()\n    print(\"after inner\")\n\ntry:\n    outer()\nexcept IndexError:\n    print(\"caller caught it\")",
+    "output": "inner saw it\ncaller caught it\n",
+    "back": "`inner` records the error and re-raises it with a bare `raise`; it leaves `inner` and `outer` (which has no handler) and is finally caught by the caller."
+  },
+  {
+    "id": "2.1.4-c04",
+    "objectiveId": "2.1.4",
+    "subpoints": ["2.1.4.4", "2.1.4.5"],
+    "front": "What does this print?",
+    "code": "def c():\n    print(\"c\")\n    return 1 / 0\n\ndef b():\n    c()\n    print(\"b done\")\n\ndef a():\n    try:\n        b()\n    except ZeroDivisionError:\n        print(\"a handled it\")\n\na()",
+    "output": "c\na handled it\n",
+    "back": "An unhandled exception leaves the function at once, skipping the rest of its body, and travels up the chain of callers until a handler matches. `c` and `b` stop at the error; only `a` handles it."
+  },
+  {
+    "id": "2.1.4-c05",
+    "objectiveId": "2.1.4",
+    "subpoints": ["2.1.4.1", "2.1.4.4"],
+    "front": "What happens here?",
+    "code": "def check(age):\n    if age < 0:\n        raise ValueError(\"age must not be negative\")\n    return age\n\nprint(check(30))\nprint(check(-1))",
+    "output": "30\n",
+    "raises": "ValueError",
+    "back": "`check` raises `ValueError`, nobody handles it, so it propagates out of `check` and out of the program. Only the line before the failing call prints."
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "2.1.2-c01",
+    "objectiveId": "2.1.2",
+    "subpoints": ["2.1.2.1", "2.1.2.2", "2.1.2.3"],
+    "front": "What are the roles of `try`, `except`, `else` and `finally`?",
+    "back": "`try` holds the code that may fail. `except` runs if a matching exception was raised. `else` runs only if the `try` block finished **without** an exception. `finally` runs **always**, whether or not an exception occurred, was handled, or is still on its way out."
+  },
+  {
+    "id": "2.1.2-c02",
+    "objectiveId": "2.1.2",
+    "subpoints": ["2.1.2.4", "2.1.2.5"],
+    "front": "What does this print?",
+    "code": "try:\n    x = int(\"5\")\nexcept ValueError:\n    print(\"except\")\nelse:\n    print(\"else\", x)\nfinally:\n    print(\"finally\")",
+    "output": "else 5\nfinally\n",
+    "back": "No exception, so the `except` branch is skipped, `else` runs, then `finally`."
+  },
+  {
+    "id": "2.1.2-c03",
+    "objectiveId": "2.1.2",
+    "subpoints": ["2.1.2.2", "2.1.2.5"],
+    "front": "What does this print, and what happens after it?",
+    "code": "try:\n    print(\"start\")\n    1 / 0\nexcept ValueError:\n    print(\"value\")\nfinally:\n    print(\"finally\")\nprint(\"end\")",
+    "output": "start\nfinally\n",
+    "raises": "ZeroDivisionError",
+    "back": "No branch handles the `ZeroDivisionError`, so `finally` runs first and then the exception continues: the program stops with `ZeroDivisionError`, and `end` is never printed."
+  },
+  {
+    "id": "2.1.2-c04",
+    "objectiveId": "2.1.2",
+    "subpoints": ["2.1.2.2", "2.1.2.5"],
+    "front": "What does this print?",
+    "code": "def f():\n    try:\n        return \"try\"\n    finally:\n        print(\"finally\")\n\nprint(f())",
+    "output": "finally\ntry\n",
+    "back": "`finally` runs even when the `try` block leaves with `return`. The function's return value is still the one from the `try` block (as long as `finally` has no `return` of its own)."
+  }
+]

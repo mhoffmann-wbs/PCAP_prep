@@ -1,0 +1,38 @@
+[
+  {
+    "id": "4.5.2-c01",
+    "objectiveId": "4.5.2",
+    "subpoints": ["4.5.2.1", "4.5.2.2", "4.5.2.4"],
+    "front": "What does this print?",
+    "code": "class A:\n    def hello(self): return \"A\"\nclass B:\n    def hello(self): return \"B\"\nclass C(A, B): pass\nclass D(B, A): pass\n\nprint(C().hello(), D().hello())",
+    "output": "A B\n",
+    "back": "When two parents define the same method, the **method resolution order** (MRO) decides: the class itself, then its parents **left to right** as listed in the `class` line, then further up. `C(A, B)` finds `A.hello` first."
+  },
+  {
+    "id": "4.5.2-c02",
+    "objectiveId": "4.5.2",
+    "subpoints": ["4.5.2.2", "4.5.2.3"],
+    "front": "What does this print?",
+    "code": "class A: pass\nclass B(A): pass\nclass C(A): pass\nclass D(B, C): pass\n\nprint([k.__name__ for k in D.__mro__])",
+    "output": "['D', 'B', 'C', 'A', 'object']\n",
+    "back": "In a diamond (`D` inherits from `B` and `C`, both from `A`), the MRO lists each class once and puts the shared base `A` after both of its children: D, B, C, A, object."
+  },
+  {
+    "id": "4.5.2-c03",
+    "objectiveId": "4.5.2",
+    "subpoints": ["4.5.2.4", "4.5.2.5"],
+    "front": "What does this print?",
+    "code": "class A:\n    def who(self): return [\"A\"]\nclass B(A):\n    def who(self): return [\"B\"] + super().who()\nclass C(A):\n    def who(self): return [\"C\"] + super().who()\nclass D(B, C):\n    def who(self): return [\"D\"] + super().who()\n\nprint(D().who())",
+    "output": "['D', 'B', 'C', 'A']\n",
+    "back": "In cooperative multiple inheritance, `super()` means \"the next class in the MRO of the object\", not \"my parent\". For a `D` object, `super()` inside `B` leads to `C`, so every class runs exactly once."
+  },
+  {
+    "id": "4.5.2-c04",
+    "objectiveId": "4.5.2",
+    "subpoints": ["4.5.2.2"],
+    "front": "What happens here?",
+    "code": "class A: pass\nclass B(A): pass\nclass C(A, B): pass",
+    "raises": "TypeError",
+    "back": "`C(A, B)` asks for `A` before `B`, but `B` is a subclass of `A` and must come before it. No order satisfies both, so Python refuses to create the class with `TypeError` (\"Cannot create a consistent method resolution order (MRO)\")."
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "4.5.3-c01",
+    "objectiveId": "4.5.3",
+    "subpoints": ["4.5.3.1"],
+    "front": "What does this print?",
+    "code": "print(isinstance(True, int), type(True) == int)\nprint(isinstance(3.0, (int, float)))\nprint(isinstance(\"3\", (int, float)))",
+    "output": "True False\nTrue\nFalse\n",
+    "back": "`isinstance(obj, cls)` is `True` for the class and all its superclasses, and accepts a tuple of classes. `type(obj) == cls` checks the exact class only. Note that `bool` is a subclass of `int`."
+  },
+  {
+    "id": "4.5.3-c02",
+    "objectiveId": "4.5.3",
+    "subpoints": ["4.5.3.2"],
+    "front": "What does this print?",
+    "code": "a = [1, 2]\nb = [1, 2]\nc = a\nprint(a == b, a is b, a is c)\nx = None\nprint(x is None, a is not None)",
+    "output": "True False True\nTrue True\n",
+    "back": "`==` compares values; `is` compares identity (the same object in memory). Two equal lists built separately are different objects. Use `is` / `is not` for `None`."
+  },
+  {
+    "id": "4.5.3-c03",
+    "objectiveId": "4.5.3",
+    "subpoints": ["4.5.3.3"],
+    "front": "What does this print?",
+    "code": "class Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n    def __len__(self):\n        return len(self.songs)\n\nthings = [\"abc\", [1, 2], {\"k\": 0}, Playlist([\"x\", \"y\", \"z\", \"w\"])]\nprint([len(thing) for thing in things])",
+    "output": "[3, 2, 1, 4]\n",
+    "back": "Polymorphism needs no common base class: any object with a compatible method works (\"duck typing\"). `len()` calls each object's own `__len__`."
+  },
+  {
+    "id": "4.5.3-c04",
+    "objectiveId": "4.5.3",
+    "subpoints": ["4.5.3.1", "4.5.3.3"],
+    "front": "Why is calling a common method usually better than checking `isinstance` in a long `if`/`elif` chain?",
+    "back": "An `isinstance` chain must be edited every time a new class appears. With polymorphism, each class implements the method itself and the calling code stays the same. Use `isinstance` to validate input or handle truly different kinds of data, not to pick behaviour that the objects could provide themselves."
+  }
+]

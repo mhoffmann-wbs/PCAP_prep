@@ -1,0 +1,30 @@
+[
+  {
+    "id": "6.3.2-c01",
+    "objectiveId": "6.3.2",
+    "subpoints": ["6.3.2.1", "6.3.2.6"],
+    "front": "What does a human-in-the-loop (HITL) approach mean for AI-generated code?",
+    "back": "A person reviews, tests and approves every AI-generated output before it is used; nothing goes into the project automatically. Responsibility for the final code, and for the consequences of using it, stays with the developer and the team, not with the tool."
+  },
+  {
+    "id": "6.3.2-c02",
+    "objectiveId": "6.3.2",
+    "subpoints": ["6.3.2.2", "6.3.2.3"],
+    "front": "What do you review in AI-generated code before merging it?",
+    "back": "**Correctness** (does it meet the requirements, including edge cases?), **readability** and **maintainability** (names, structure, duplication), **security** (unsafe input handling, hard-coded secrets) and **compliance** (licences, project rules). Then run it and test it like any other code."
+  },
+  {
+    "id": "6.3.2-c03",
+    "objectiveId": "6.3.2",
+    "subpoints": ["6.3.2.4"],
+    "front": "An AI answer uses a function `str.reverse()` and a module `fastcsv`. What do you do?",
+    "back": "Verify that they exist and behave as claimed: check the documentation, or try them in a REPL. AI tools can **hallucinate** functions, methods, parameters and packages that don't exist (`str` has no `reverse()` method). Never install a suggested package without confirming it's the genuine, trusted one."
+  },
+  {
+    "id": "6.3.2-c04",
+    "objectiveId": "6.3.2",
+    "subpoints": ["6.3.2.5"],
+    "front": "What must you never paste into an AI-assisted tool?",
+    "back": "Passwords, API keys and other credentials; personal data about customers or colleagues; and proprietary or confidential code, unless your organisation has approved the tool for it. Replace such data with placeholders or anonymised examples before asking."
+  }
+]

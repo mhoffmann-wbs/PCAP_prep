@@ -1,0 +1,34 @@
+[
+  {
+    "id": "4.6.2-c01",
+    "objectiveId": "4.6.2",
+    "subpoints": ["4.6.2.1", "4.6.2.2"],
+    "front": "Why call `Account(owner=\"Ann\", limit=500)` instead of `Account(\"Ann\", 500)`?",
+    "back": "Keyword arguments name each value, so the call is readable and can't silently mix up two values of the same type. Together with defaults (`limit=0`), callers pass only what differs from the usual case, in any order."
+  },
+  {
+    "id": "4.6.2-c02",
+    "objectiveId": "4.6.2",
+    "subpoints": ["4.6.2.3"],
+    "front": "What does this print?",
+    "code": "class Temperature:\n    def __init__(self, celsius):\n        if not isinstance(celsius, (int, float)):\n            raise TypeError(\"celsius must be a number\")\n        if celsius < -273.15:\n            raise ValueError(\"below absolute zero\")\n        self.celsius = celsius\n\nfor value in (20, \"hot\", -300):\n    try:\n        print(Temperature(value).celsius)\n    except (TypeError, ValueError) as e:\n        print(type(e).__name__)",
+    "output": "20\nTypeError\nValueError\n",
+    "back": "Validate arguments at the start of `__init__` and raise a fitting exception before any attribute is set: `TypeError` for the wrong type, `ValueError` for a value of the right type that's out of range."
+  },
+  {
+    "id": "4.6.2-c03",
+    "objectiveId": "4.6.2",
+    "subpoints": ["4.6.2.4"],
+    "front": "What does this print?",
+    "code": "class Basket:\n    def __init__(self, items=[]):\n        self.items = items\n\na = Basket()\nb = Basket()\na.items.append(\"apple\")\nprint(b.items)",
+    "output": "['apple']\n",
+    "back": "A default value is created **once**, when `def` runs, not on every call. All objects created without `items` share that one list."
+  },
+  {
+    "id": "4.6.2-c04",
+    "objectiveId": "4.6.2",
+    "subpoints": ["4.6.2.4"],
+    "front": "How do you give an initializer an optional list parameter safely?",
+    "back": "Use `None` as the default and create a fresh list inside: `def __init__(self, items=None):` then `self.items = [] if items is None else list(items)`. Each object gets its own list, and copying with `list()` also protects the caller's list."
+  }
+]

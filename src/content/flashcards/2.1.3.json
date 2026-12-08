@@ -1,0 +1,36 @@
+[
+  {
+    "id": "2.1.3-c01",
+    "objectiveId": "2.1.3",
+    "subpoints": ["2.1.3.1", "2.1.3.2"],
+    "front": "Where do `BaseException`, `Exception`, `ArithmeticError` and `LookupError` sit in the hierarchy?",
+    "back": "`BaseException` is the root. Below it: `Exception` (the base of almost every error) and a few others such as `KeyboardInterrupt` and `SystemExit`. Under `Exception`: `ArithmeticError` (parent of `ZeroDivisionError`, `OverflowError`) and `LookupError` (parent of `IndexError`, `KeyError`), among others."
+  },
+  {
+    "id": "2.1.3-c02",
+    "objectiveId": "2.1.3",
+    "subpoints": ["2.1.3.1", "2.1.3.3"],
+    "front": "What does this print?",
+    "code": "print(issubclass(KeyError, LookupError))\nprint(issubclass(IndexError, LookupError))\nprint(issubclass(ZeroDivisionError, LookupError))",
+    "output": "True\nTrue\nFalse\n",
+    "back": "A handler catches its own class and every subclass. `KeyError` and `IndexError` are both `LookupError`s; `ZeroDivisionError` is not."
+  },
+  {
+    "id": "2.1.3-c03",
+    "objectiveId": "2.1.3",
+    "subpoints": ["2.1.3.2", "2.1.3.3"],
+    "front": "Why does `except Exception:` not catch `KeyboardInterrupt` (Ctrl+C)?",
+    "code": "print(issubclass(KeyboardInterrupt, Exception))\nprint(issubclass(KeyboardInterrupt, BaseException))",
+    "output": "False\nTrue\n",
+    "back": "`KeyboardInterrupt` and `SystemExit` inherit from `BaseException` directly, not from `Exception`, so that a broad `except Exception` doesn't stop the user from interrupting or the program from exiting. `except BaseException` (or a bare `except:`) would catch them."
+  },
+  {
+    "id": "2.1.3-c04",
+    "objectiveId": "2.1.3",
+    "subpoints": ["2.1.3.4"],
+    "front": "What does this print?",
+    "code": "print(ValueError().args)\nprint(ValueError(\"x\").args)\nprint(ValueError(\"x\", 2).args)\nprint(str(ValueError(\"x\")))",
+    "output": "()\n('x',)\n('x', 2)\nx\n",
+    "back": "`args` is always a tuple of the arguments passed to the exception: empty for none, one element for one. `str()` of an exception with a single argument is that argument."
+  }
+]

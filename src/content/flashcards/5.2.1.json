@@ -1,0 +1,36 @@
+[
+  {
+    "id": "5.2.1-c01",
+    "objectiveId": "5.2.1",
+    "subpoints": ["5.2.1.1", "5.2.1.2", "5.2.1.3"],
+    "front": "What does this print?",
+    "code": "def kind(day):\n    match day:\n        case \"sat\" | \"sun\":\n            return \"weekend\"\n        case \"mon\":\n            return \"start\"\n        case _:\n            return \"weekday\"\n\nprint(kind(\"sun\"), kind(\"mon\"), kind(\"wed\"))",
+    "output": "weekend start weekday\n",
+    "back": "`match` compares the subject with each `case` from top to bottom and runs only the first that matches; there is no fall-through. `|` combines alternatives, and `case _:` is the default."
+  },
+  {
+    "id": "5.2.1-c02",
+    "objectiveId": "5.2.1",
+    "subpoints": ["5.2.1.2"],
+    "front": "What does this print?",
+    "code": "def run(cmd):\n    match cmd.split():\n        case [\"go\", place]:\n            return f\"going {place}\"\n        case [\"say\", *words]:\n            return \" \".join(words)\n        case _:\n            return \"?\"\n\nprint(run(\"go north\"), \"|\", run(\"say hi there\"), \"|\", run(\"go\"))",
+    "output": "going north | hi there | ?\n",
+    "back": "A sequence pattern matches by length and contents and binds names: `[\"go\", place]` matches a two-item list starting with `\"go\"`, and `place` gets the second item. `[\"say\", *words]` takes any number of further items."
+  },
+  {
+    "id": "5.2.1-c03",
+    "objectiveId": "5.2.1",
+    "subpoints": ["5.2.1.3", "5.2.1.4"],
+    "front": "What does this print?",
+    "code": "stop = \"halt\"\nmatch \"go\":\n    case stop:\n        print(\"matched\", stop)",
+    "output": "matched go\n",
+    "back": "A bare name in a `case` is a **capture pattern**: it matches anything and binds the value. It doesn't compare with an existing variable `stop`. Only dotted names (like `Color.RED`) and literals are compared."
+  },
+  {
+    "id": "5.2.1-c04",
+    "objectiveId": "5.2.1",
+    "subpoints": ["5.2.1.4"],
+    "front": "How does `match`/`case` differ from an `if`/`elif`/`else` chain?",
+    "back": "`if` evaluates any Boolean conditions. `match` compares **one** subject against **patterns**: literals, alternatives with `|`, sequences, mappings and class patterns, binding parts of the value to names on the way (guards with `case ... if ...` add conditions). If no case matches and there is no `case _:`, nothing happens; no error is raised."
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "1.1.2-c01",
+    "objectiveId": "1.1.2",
+    "subpoints": ["1.1.2.1", "1.1.2.2"],
+    "front": "What does `dir(module)` return?",
+    "code": "import math\nnames = dir(math)\nprint(type(names[0]), \"pi\" in names, names == sorted(names))",
+    "output": "<class 'str'> True True\n",
+    "back": "A **sorted list of strings**: every name defined in the module, including special names such as `__name__` and `__doc__` and names starting with `_`. `dir()` with no argument lists the names in the current scope instead."
+  },
+  {
+    "id": "1.1.2-c02",
+    "objectiveId": "1.1.2",
+    "subpoints": ["1.1.2.3", "1.1.2.5"],
+    "front": "In which order does Python look for a module when it runs `import name`?",
+    "back": "1. `sys.modules`: a module already imported is reused, not run again.\n2. Built-in modules compiled into the interpreter.\n3. The folders in `sys.path`, first to last: the script's folder (or the current folder), then `PYTHONPATH` entries, the standard library and `site-packages` with installed packages.\n\nThe first match wins."
+  },
+  {
+    "id": "1.1.2-c03",
+    "objectiveId": "1.1.2",
+    "subpoints": ["1.1.2.4", "1.1.2.6"],
+    "front": "How do you let a program import modules from an extra folder, and how long does the change last?",
+    "code": "import sys\nprint(type(sys.path))",
+    "output": "<class 'list'>\n",
+    "back": "`sys.path` is an ordinary list of folder names. `sys.path.append(\"libs\")` searches the folder last, `sys.path.insert(0, \"libs\")` searches it first. The change affects only the running process; the next run starts with the default path again."
+  },
+  {
+    "id": "1.1.2-c04",
+    "objectiveId": "1.1.2",
+    "subpoints": ["1.1.2.7"],
+    "front": "What happens here?",
+    "code": "import maths",
+    "raises": "ModuleNotFoundError",
+    "back": "No module named `maths` exists on `sys.path`, so the import raises `ModuleNotFoundError: No module named 'maths'`. `ModuleNotFoundError` is a subclass of `ImportError`, so `except ImportError` catches it too."
+  },
+  {
+    "id": "1.1.2-c05",
+    "objectiveId": "1.1.2",
+    "subpoints": ["1.1.2.3", "1.1.2.7"],
+    "front": "What does this print?",
+    "code": "try:\n    import no_such_module\nexcept ImportError as e:\n    print(type(e).__name__, e.name)",
+    "output": "ModuleNotFoundError no_such_module\n",
+    "back": "`ModuleNotFoundError` inherits from `ImportError`, so the handler catches it. The reverse isn't true: a module that exists but lacks the name in `from m import name` raises plain `ImportError`."
+  }
+]

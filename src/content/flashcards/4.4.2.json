@@ -1,0 +1,38 @@
+[
+  {
+    "id": "4.4.2-c01",
+    "objectiveId": "4.4.2",
+    "subpoints": ["4.4.2.1"],
+    "front": "What does this print?",
+    "code": "import math\n\ndef area(): pass\nclass Shape: pass\n\nf, S = area, Shape\nprint(f.__name__, S.__name__, math.__name__)",
+    "output": "area Shape math\n",
+    "back": "`__name__` holds the name used in the definition of a function, class or module, as a string. Assigning the object to another variable doesn't change it."
+  },
+  {
+    "id": "4.4.2-c02",
+    "objectiveId": "4.4.2",
+    "subpoints": ["4.4.2.2"],
+    "front": "What does this print?",
+    "code": "from fractions import Fraction\n\nclass Mine: pass\n\nprint(Mine.__module__, Fraction.__module__, int.__module__)",
+    "output": "__main__ fractions builtins\n",
+    "back": "`__module__` is a string with the name of the module where the class was defined: `\"__main__\"` for the program you run, the module's name for imported classes, `\"builtins\"` for built-in types."
+  },
+  {
+    "id": "4.4.2-c03",
+    "objectiveId": "4.4.2",
+    "subpoints": ["4.4.2.3"],
+    "front": "What does this print?",
+    "code": "class A: pass\nclass B(A): pass\nclass C(B, A): pass\n\nprint(A.__bases__)\nprint(C.__bases__)\nprint([k.__name__ for k in C.__bases__])",
+    "output": "(<class 'object'>,)\n(<class '__main__.B'>, <class '__main__.A'>)\n['B', 'A']\n",
+    "back": "`__bases__` is a **tuple** of the direct base classes only, not grandparents. A class with no explicit base has `(object,)`."
+  },
+  {
+    "id": "4.4.2-c04",
+    "objectiveId": "4.4.2",
+    "subpoints": ["4.4.2.4"],
+    "front": "What does this print?",
+    "code": "class Vehicle: pass\nclass Car(Vehicle): pass\nclass Taxi(Car): pass\n\ncls = Taxi\nwhile cls.__bases__:\n    print(cls.__name__, end=\" > \")\n    cls = cls.__bases__[0]\nprint(cls.__name__)",
+    "output": "Taxi > Car > Vehicle > object\n",
+    "back": "Calling `__bases__` repeatedly walks the hierarchy up to `object`, whose `__bases__` is an empty tuple."
+  }
+]

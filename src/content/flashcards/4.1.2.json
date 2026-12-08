@@ -1,0 +1,36 @@
+[
+  {
+    "id": "4.1.2-c01",
+    "objectiveId": "4.1.2",
+    "subpoints": ["4.1.2.1", "4.1.2.2"],
+    "front": "Define: class, object, attribute, method, state, behaviour.",
+    "back": "A **class** is a blueprint; an **object** (instance) is one thing built from it. **Attributes** are the data an object carries; their current values are its **state**. **Methods** are functions defined in the class; what they do is the object's **behaviour**."
+  },
+  {
+    "id": "4.1.2-c02",
+    "objectiveId": "4.1.2",
+    "subpoints": ["4.1.2.2", "4.1.2.3"],
+    "front": "What does this print?",
+    "code": "class Dog:\n    pass\n\na = Dog()\nb = Dog()\nc = a\nprint(type(Dog).__name__, type(a).__name__)\nprint(a is b, a is c)",
+    "output": "type Dog\nFalse True\n",
+    "back": "`Dog` refers to the class itself; `Dog()` calls it and creates an instance. Two calls create two distinct objects. `a = b` copies only the reference, so `a` and `c` are the same object."
+  },
+  {
+    "id": "4.1.2-c03",
+    "objectiveId": "4.1.2",
+    "subpoints": ["4.1.2.4"],
+    "front": "What does this print?",
+    "code": "class Cat:\n    legs = 4\n    def __init__(self, name):\n        self.name = name\n\ntom = Cat(\"Tom\")\nprint(tom.legs, tom.name)\nprint(tom.__dict__)",
+    "output": "4 Tom\n{'name': 'Tom'}\n",
+    "back": "`legs` is a class attribute, stored once on the class and shared. `name` is an instance attribute, stored on each object. An instance's `__dict__` holds only its own attributes."
+  },
+  {
+    "id": "4.1.2-c04",
+    "objectiveId": "4.1.2",
+    "subpoints": ["4.1.2.5"],
+    "front": "What does this print?",
+    "code": "class Animal: pass\nclass Bird(Animal): pass\nclass Parrot(Bird): pass\n\np = Parrot()\nprint(isinstance(p, Animal), issubclass(Parrot, Animal), issubclass(Animal, Bird))",
+    "output": "True True False\n",
+    "back": "An instance of a subclass is also an instance of every superclass, and `issubclass` follows the chain upward, not downward."
+  }
+]

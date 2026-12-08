@@ -1,0 +1,38 @@
+[
+  {
+    "id": "5.1.2-c01",
+    "objectiveId": "5.1.2",
+    "subpoints": ["5.1.2.1", "5.1.2.4"],
+    "front": "What does this print?",
+    "code": "print([(x, y) for x in \"ab\" for y in (1, 2)])",
+    "output": "[('a', 1), ('a', 2), ('b', 1), ('b', 2)]\n",
+    "back": "Several `for` clauses nest from left to right, like nested loops written in the same order: the first `for` is the outer loop."
+  },
+  {
+    "id": "5.1.2-c02",
+    "objectiveId": "5.1.2",
+    "subpoints": ["5.1.2.2", "5.1.2.3"],
+    "front": "What does this print?",
+    "code": "grid = [[1, 2], [3, 4]]\nprint([[v * 10 for v in row] for row in grid])\nprint([v for row in grid for v in row])",
+    "output": "[[10, 20], [30, 40]]\n[1, 2, 3, 4]\n",
+    "back": "A comprehension **inside** the expression builds a nested result (one inner list per row). Two `for` clauses in **one** comprehension build a flat result."
+  },
+  {
+    "id": "5.1.2-c03",
+    "objectiveId": "5.1.2",
+    "subpoints": ["5.1.2.4"],
+    "front": "What does this print?",
+    "code": "rows = [[1, 2, 3], [4], [5, 6]]\nprint([v for row in rows if len(row) > 1 for v in row if v % 2 == 0])",
+    "output": "[2, 6]\n",
+    "back": "An `if` applies to the `for` clauses before it. Here rows with fewer than two items are skipped first, then odd values inside the remaining rows."
+  },
+  {
+    "id": "5.1.2-c04",
+    "objectiveId": "5.1.2",
+    "subpoints": ["5.1.2.5"],
+    "front": "What does this print?",
+    "code": "a, b, c = [1, 2], [3], [4, 5]\nprint([*a, *b, *c])\nprint([*a, 0, *c])",
+    "output": "[1, 2, 3, 4, 5]\n[1, 2, 0, 4, 5]\n",
+    "back": "The unpacking operator `*` inside a list display spreads each list's items into the new list, which flattens a known number of lists without a loop."
+  }
+]

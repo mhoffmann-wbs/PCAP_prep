@@ -1,0 +1,38 @@
+[
+  {
+    "id": "4.6.1-c01",
+    "objectiveId": "4.6.1",
+    "subpoints": ["4.6.1.1", "4.6.1.2"],
+    "front": "What does `__init__` do, and when does it run?",
+    "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\nb = Book(\"Dune\", 412)\nprint(b.title, b.pages)",
+    "output": "Dune 412\n",
+    "back": "`__init__` is the **initializer**. Calling the class, `Book(\"Dune\", 412)`, creates a new object and then runs `__init__(self, \"Dune\", 412)` on it, which usually stores the arguments as instance attributes. It must return `None`."
+  },
+  {
+    "id": "4.6.1-c02",
+    "objectiveId": "4.6.1",
+    "subpoints": ["4.6.1.3"],
+    "front": "What does this print?",
+    "code": "class Lamp:\n    def __init__(self, room, watts=40, on=False):\n        self.room, self.watts, self.on = room, watts, on\n\nl = Lamp(\"hall\", on=True)\nprint(l.room, l.watts, l.on)",
+    "output": "hall 40 True\n",
+    "back": "Parameters with defaults make initialization data optional. Parameters without a default must come first."
+  },
+  {
+    "id": "4.6.1-c03",
+    "objectiveId": "4.6.1",
+    "subpoints": ["4.6.1.4", "4.6.1.5"],
+    "front": "What does this print?",
+    "code": "class Vehicle:\n    def __init__(self, wheels):\n        print(\"Vehicle init\")\n        self.wheels = wheels\n\nclass Bike(Vehicle):\n    def __init__(self, owner):\n        print(\"Bike init\")\n        super().__init__(2)\n        self.owner = owner\n\nb = Bike(\"Ida\")\nprint(b.wheels, b.owner)",
+    "output": "Bike init\nVehicle init\n2 Ida\n",
+    "back": "A subclass `__init__` replaces the parent's. Calling `super().__init__(...)` runs the parent initializer too, so the inherited attributes are set. Here the order of the prints shows the order of initialization."
+  },
+  {
+    "id": "4.6.1-c04",
+    "objectiveId": "4.6.1",
+    "subpoints": ["4.6.1.4", "4.6.1.5"],
+    "front": "What happens here?",
+    "code": "class Vehicle:\n    def __init__(self):\n        self.wheels = 4\n\nclass Bike(Vehicle):\n    def __init__(self):\n        self.owner = \"Ida\"\n\nprint(Bike().wheels)",
+    "raises": "AttributeError",
+    "back": "`Bike.__init__` doesn't call `super().__init__()`, so `Vehicle.__init__` never runs and `self.wheels` is never set: `AttributeError: 'Bike' object has no attribute 'wheels'`."
+  }
+]

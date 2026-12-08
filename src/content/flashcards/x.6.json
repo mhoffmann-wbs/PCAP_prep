@@ -1,0 +1,39 @@
+[
+  {
+    "id": "x.6-c01",
+    "objectiveId": "x.6",
+    "subpoints": ["x.6.1"],
+    "front": "What does this print?",
+    "code": "print(\"  a  b \".split())\nprint(\"a,,b\".split(\",\"))\nprint(\"a b c\".split(\" \", 1))",
+    "output": "['a', 'b']\n['a', '', 'b']\n['a', 'b c']\n",
+    "back": "`split()` with no argument splits on runs of whitespace and ignores leading and trailing whitespace. With a separator, every occurrence splits, so neighbours produce empty strings."
+  },
+  {
+    "id": "x.6-c02",
+    "objectiveId": "x.6",
+    "subpoints": ["x.6.2"],
+    "front": "What does this print, and why does the last line fail?",
+    "code": "print(\"-\".join([\"2026\", \"12\", \"08\"]))\nprint(\"\".join(\"abc\"))\nprint(\"-\".join([2026, 12]))",
+    "output": "2026-12-08\nabc\n",
+    "raises": "TypeError",
+    "back": "`sep.join(iterable)` is called on the **separator** and joins strings. Every item must be a `str`; an `int` in the list raises `TypeError`. Convert first: `\"-\".join(map(str, nums))`."
+  },
+  {
+    "id": "x.6-c03",
+    "objectiveId": "x.6",
+    "subpoints": ["x.6.3"],
+    "front": "What does this print?",
+    "code": "s = \"xxhixyx\"\nprint(s.strip(\"x\"), s.lstrip(\"x\"), s.rstrip(\"xy\"))\nprint(repr(\"  hi \\n\".strip()))",
+    "output": "hixy hixyx xxhi\n'hi'\n",
+    "back": "`strip()` removes characters from both ends, `lstrip()` from the left, `rstrip()` from the right. The argument is a **set of characters**, not a substring: any of them is removed from the ends, in any order."
+  },
+  {
+    "id": "x.6-c04",
+    "objectiveId": "x.6",
+    "subpoints": ["x.6.4"],
+    "front": "What does this print?",
+    "code": "title = \"  Monthly Sales Report  \"\nprint(\"_\".join(title.strip().lower().split()))",
+    "output": "monthly_sales_report\n",
+    "back": "Chained calls run left to right, each on the result of the previous one: strip the ends, lowercase, split into words, join with `_`."
+  }
+]

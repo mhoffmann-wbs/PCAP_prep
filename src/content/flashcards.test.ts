@@ -30,9 +30,7 @@ describe('flashcards', () => {
     }
   })
 
-  // Enable when every objective has its cards (PLAN.md §8, phase 5).
-  // oxlint-disable-next-line vitest/no-disabled-tests
-  it.skip('has cards for every objective', () => {
+  it('has cards for every objective', () => {
     const count = (id: string) => CARDS.filter((c) => c.objectiveId === id).length
     const short = [
       ...CORE_OBJECTIVES.filter((o) => count(o.id) < MIN_CARDS.core),

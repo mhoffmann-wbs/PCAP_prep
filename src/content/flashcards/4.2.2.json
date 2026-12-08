@@ -1,0 +1,38 @@
+[
+  {
+    "id": "4.2.2-c01",
+    "objectiveId": "4.2.2",
+    "subpoints": ["4.2.2.1"],
+    "front": "What does this print?",
+    "code": "class Plant:\n    kind = \"tree\"\n    def __init__(self, h):\n        self.height = h\n\np = Plant(3)\nprint(p.__dict__)\nprint(\"kind\" in Plant.__dict__, \"__init__\" in Plant.__dict__, \"kind\" in p.__dict__)",
+    "output": "{'height': 3}\nTrue True False\n",
+    "back": "An instance's `__dict__` holds only its own attributes. The class's `__dict__` holds the class attributes and methods (plus special entries), so `kind` and `__init__` are found there, not on the instance."
+  },
+  {
+    "id": "4.2.2-c02",
+    "objectiveId": "4.2.2",
+    "subpoints": ["4.2.2.2", "4.2.2.4"],
+    "front": "What does this print?",
+    "code": "class Safe:\n    def __init__(self):\n        self.__pin = 1234\n\ns = Safe()\nprint(s.__dict__)\nprint(s._Safe__pin)",
+    "output": "{'_Safe__pin': 1234}\n1234\n",
+    "back": "Inside a class body, a name with two leading underscores (and at most one trailing) is renamed to `_ClassName__name`. That's **name mangling**. The attribute is still reachable from outside under its mangled name, so it's not truly private."
+  },
+  {
+    "id": "4.2.2-c03",
+    "objectiveId": "4.2.2",
+    "subpoints": ["4.2.2.2"],
+    "front": "What happens here?",
+    "code": "class Safe:\n    def __init__(self):\n        self.__pin = 1234\n\nprint(Safe().__pin)",
+    "raises": "AttributeError",
+    "back": "Outside the class, `s.__pin` is not mangled, so Python looks for an attribute literally named `__pin` and raises `AttributeError`. Only code inside the class body gets the automatic renaming."
+  },
+  {
+    "id": "4.2.2-c04",
+    "objectiveId": "4.2.2",
+    "subpoints": ["4.2.2.3"],
+    "front": "What problem does name mangling solve?",
+    "code": "class Base:\n    def __init__(self):\n        self.__id = \"base\"\n\nclass Child(Base):\n    def __init__(self):\n        super().__init__()\n        self.__id = \"child\"\n\nprint(Child().__dict__)",
+    "output": "{'_Base__id': 'base', '_Child__id': 'child'}\n",
+    "back": "It prevents accidental collisions between a class and its subclasses. If `Base` stores `self.__id` and `Child` also stores `self.__id`, they become `_Base__id` and `_Child__id`, so neither overwrites the other. Names like `__init__` with two trailing underscores are not mangled."
+  }
+]
