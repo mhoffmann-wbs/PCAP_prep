@@ -110,7 +110,7 @@
       "4.4.1.4"
     ],
     "stem": "What is the output of the following code?",
-    "code": "class Animal:\n    sound = \"...\"\n\nclass Dog(Animal):\n    sound = \"woof\"\n\nd = Dog()\nd.sound = \"yip\"\nprint(d.sound, Dog.sound)\ndel d.sound\nprint(d.sound, getattr(Animal, \"sound\"))",
+    "code": "class Animal:\n    sound = \"...\"\n\nclass Dog(Animal):\n    sound = \"woof\"\n\nd = Dog()\nd.sound = \"yip\"\nprint(d.sound, Dog.sound)\ndel d.sound\nprint(d.sound, Animal.sound)",
     "explanation": "`d.sound = \"yip\"` sets an instance variable that hides the class value, so the first line prints `yip woof`. `del d.sound` removes only the instance variable; `d.sound` is then found in `Dog` and is `woof`. `Animal.sound` was never changed and is still `...`.",
     "options": [
       {

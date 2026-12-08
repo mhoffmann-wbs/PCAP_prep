@@ -202,7 +202,7 @@
         "rationale": "Without an argument split() cuts at whitespace, so the result is [\"a,b\"]."
       },
       {
-        "text": "text.strip() removes the spaces from the string stored in text.",
+        "text": "text.strip() changes the string stored in text in place.",
         "correct": false,
         "rationale": "Strings are immutable; strip() returns a new string."
       },
@@ -304,5 +304,42 @@
       }
     ],
     "explanation": "strip, lstrip and rstrip remove characters from both ends, the left end and the right end respectively. Only strip(\"/\") clears both sides, and a call without argument removes whitespace only."
+  },
+  {
+    "id": "x.6-10",
+    "kind": "single",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.3",
+      "x.6.4",
+      "x.6.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "explanation": "The calls run from left to right on each result. strip(\"-\") removes the dashes at both ends and gives \"Py-Thon\", lower() gives \"py-thon\", and split(\"-\") cuts at the remaining dash into two pieces. Without the strip(), the outer dashes would produce empty pieces.",
+    "options": [
+      {
+        "text": "['py', 'thon']",
+        "correct": true,
+        "rationale": "strip() removes the outer dashes, lower() lowercases and split() cuts at the inner one."
+      },
+      {
+        "text": "['', '', 'py', 'thon', '', '']",
+        "correct": false,
+        "rationale": "This is what split(\"-\") would give without strip(); the outer dashes were removed first."
+      },
+      {
+        "text": "['Py', 'Thon']",
+        "correct": false,
+        "rationale": "lower() runs before split(), so the letters are lowercase."
+      },
+      {
+        "text": "['py-thon']",
+        "correct": false,
+        "rationale": "The inner dash is a separator, so the string is cut there."
+      }
+    ],
+    "code": "s = \"--Py-Thon--\"\nprint(s.strip(\"-\").lower().split(\"-\"))",
+    "output": "['py', 'thon']\n",
+    "outputKey": true
   }
 ]

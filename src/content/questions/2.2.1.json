@@ -338,7 +338,7 @@
       "2.2.1.1",
       "2.2.1.3"
     ],
-    "stem": "Complete the code so that the exception stores the temperature and prints `Too hot: 41`.",
+    "stem": "Complete the code so that printing the exception shows `Too hot: 41`.",
     "code": "class HotError(Exception):\n    def __init__(self, degrees):\n        __BLANK1__.__init__(f\"Too hot: {degrees}\")\n\ntry:\n    raise HotError(41)\nexcept HotError as err:\n    print(err)",
     "output": "Too hot: 41\n",
     "blanks": [

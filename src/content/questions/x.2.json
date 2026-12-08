@@ -15,7 +15,7 @@
       {
         "text": "False",
         "correct": false,
-        "rationale": "This would be true without the second seed() call, because the generator would simply move on to its next value."
+        "rationale": "False is what you would get without the second seed() call."
       },
       {
         "text": "None",

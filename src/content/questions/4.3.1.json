@@ -430,5 +430,76 @@
       }
     ],
     "explanation": "`__str__` receives the instance as `self` and must return a string. Concatenating name, brackets and `str(self.age)` produces `Rex (4)`. A missing `self`, a printed instead of returned text, or a non-string return value all end in a TypeError."
+  },
+  {
+    "id": "4.3.1-13",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.1",
+      "4.3.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Door:\n    def open(this):\n        this.state = \"open\"\n\nd = Door()\nd.open()\nprint(d.state)",
+    "output": "open\n",
+    "options": [
+      {
+        "text": "AttributeError, because the first parameter must be named self",
+        "correct": false,
+        "rationale": "`self` is only a convention; Python passes the instance to the first parameter whatever its name."
+      },
+      {
+        "text": "TypeError, because open() is called without an argument",
+        "correct": false,
+        "rationale": "The instance is passed automatically, so open() needs no explicit argument."
+      },
+      {
+        "text": "NameError, because this is not defined",
+        "correct": false,
+        "rationale": "`this` is the first parameter, so it is defined inside the method."
+      },
+      {
+        "text": "open",
+        "correct": true,
+        "rationale": "The first parameter receives the instance, so `this.state = ...` sets the attribute on d."
+      }
+    ],
+    "explanation": "The first parameter of an instance method receives the object the method is called on. The name self is only a convention, so this works just as well. open() sets the attribute state on d, and the last line prints open."
+  },
+  {
+    "id": "4.3.1-14",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.3",
+      "4.3.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n\n    def add(self, step=1, times=1):\n        self.n += step * times\n\nc = Counter()\nc.add(5)\nc.add(2, 3)\nc.add(times=2)\nprint(c.n)",
+    "output": "13\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "11",
+        "correct": false,
+        "rationale": "This leaves out the third call, which adds 1 * 2 = 2."
+      },
+      {
+        "text": "12",
+        "correct": false,
+        "rationale": "This ignores the keyword argument times=2 and adds only 1 for the third call."
+      },
+      {
+        "text": "9",
+        "correct": false,
+        "rationale": "This ignores times in the second call, which adds 2 * 3 = 6."
+      },
+      {
+        "text": "13",
+        "correct": true,
+        "rationale": "5 (step=5, times=1) + 6 (2 * 3) + 2 (step=1, times=2) = 13."
+      }
+    ],
+    "explanation": "Each call adds step * times to self.n. add(5) uses times=1 and adds 5. add(2, 3) passes both values positionally and adds 6. add(times=2) uses the default step=1 and adds 2. The total is 13."
   }
 ]

@@ -310,9 +310,9 @@
         "rationale": "Short and used once, right where it is written: a lambda is fine here."
       },
       {
-        "text": "The function should not contain a `return` keyword.",
+        "text": "The function is a one-line comparison used as a `filter()` test.",
         "correct": false,
-        "rationale": "A def function would need `return`, but this is not a reason to avoid a lambda; the implicit return is a feature of lambda."
+        "rationale": "One expression used once: a lambda is fine."
       }
     ],
     "explanation": "Choose def when the logic has several steps or statements, or when the function is reused and deserves a name and docstring. Tiny single-use expressions are the sweet spot of lambdas."
@@ -429,5 +429,38 @@
     ],
     "output": "cherry\n",
     "explanation": "max() with key=lambda w: len(w) compares the lengths 4, 5, 3 and 6 and returns the word with the largest one, cherry. Without the key, or with a key that returns the word, the words are compared alphabetically."
+  },
+  {
+    "id": "5.3.1-13",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.4"
+    ],
+    "stem": "A lambda is stored in `order_total` and called from five different modules. What is the best improvement?",
+    "code": "order_total = lambda items: sum(i[\"price\"] * i[\"qty\"] for i in items if i[\"qty\"] > 0)",
+    "options": [
+      {
+        "text": "Turn it into a `def` function with a descriptive name and a docstring.",
+        "correct": true,
+        "rationale": "A reused function with some logic is clearer as a named def, which can also carry a docstring."
+      },
+      {
+        "text": "Put it in a list so that it can be found more easily.",
+        "correct": false,
+        "rationale": "Storing a lambda in a list does not make its purpose clearer."
+      },
+      {
+        "text": "Add a second statement after a semicolon so that it can explain itself.",
+        "correct": false,
+        "rationale": "A lambda body is one expression; statements are not allowed."
+      },
+      {
+        "text": "Wrap it in another lambda so that the name is hidden.",
+        "correct": false,
+        "rationale": "That makes it harder to read, not easier."
+      }
+    ],
+    "explanation": "A lambda is best for a short expression used once, right where it is written. This one has a condition, is reused in several places and deserves a name and a docstring, so a named `def` function is clearer. Lambdas cannot contain statements, and extra lambda layers only reduce readability."
   }
 ]

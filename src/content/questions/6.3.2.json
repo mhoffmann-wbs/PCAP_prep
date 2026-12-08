@@ -10,7 +10,7 @@
     "explanation": "Human-in-the-loop places a person between the tool and the project. The person reads the code, runs and tests it, fixes or rejects it, and approves it before it is used. The assistant produces text that looks right; it does not run or verify it.",
     "options": [
       {
-        "text": "The assistant reviews its own code and approves it automatically, because it knows its own code better than any other reviewer.",
+        "text": "The assistant reviews its own code and approves it automatically.",
         "correct": false,
         "rationale": "That removes the human; HITL means a person is the check."
       },
@@ -43,7 +43,7 @@
     "explanation": "Generated code can look right and pass an example while failing elsewhere. HITL means executing it with more cases, particularly edge cases, and reviewing it for correctness, readability, security and requirements before it enters the project. Time pressure raises the risk but does not move the responsibility.",
     "options": [
       {
-        "text": "Merge it, because passing the sample proves that the code is correct; the assistant would not suggest code that fails on other inputs.",
+        "text": "Merge it, because passing the sample proves that the code is correct.",
         "correct": false,
         "rationale": "A single passing case does not show correctness for other inputs."
       },
@@ -115,7 +115,7 @@
     "explanation": "Lists have no method called `unique`; the call fails at run time with AttributeError. Assistants sometimes name functions or methods that do not exist (hallucinations) in a confident tone. Verify with the official documentation and by running the code. For this task a real approach is `list(dict.fromkeys(names))`.",
     "options": [
       {
-        "text": "It prints `['tea', 'cake']`, because the assistant knows the language well enough to name only methods that really exist and would never invent one.",
+        "text": "It prints `['tea', 'cake']`, because the assistant would not name a method that does not exist.",
         "correct": false,
         "rationale": "The method does not exist, so nothing is printed."
       },
@@ -147,7 +147,7 @@
     "explanation": "Passwords, keys, personal data and proprietary code must not be sent to an AI tool you are not allowed to share them with. A placeholder such as `db://user:PASSWORD@HOST/shop` plus the relevant lines of the error message give the assistant what it needs.",
     "options": [
       {
-        "text": "Paste it as it is, because the tool needs the real values to help, and the conversation is private anyway.",
+        "text": "Paste it as it is, because the tool needs the real values to help.",
         "correct": false,
         "rationale": "The tool does not need the real password, and the text may leave your control."
       },
@@ -325,7 +325,7 @@
       {
         "text": "If the code compiles and looks professional, it can be merged without testing.",
         "correct": false,
-        "rationale": "Appearance and a clean import do not prove correctness."
+        "rationale": "Looking professional and compiling do not prove correctness."
       },
       {
         "text": "Tests written by the same tool are always enough to prove the code is correct.",
@@ -401,5 +401,102 @@
       "Merge it only after the review is approved and the checks pass"
     ],
     "rationale": "Understand the code, test it, fix or reject, then submit it for human review and merge when approved."
+  },
+  {
+    "id": "6.3.2-13",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.4"
+    ],
+    "stem": "An assistant recommends calling `requests.fetch_json(url)` and says that it is the standard way to download JSON. You have not seen this function before. What should you do first?",
+    "explanation": "Assistants state things confidently even when they invent them. Before building on a function you do not know, check the official documentation of the library, or try the call in the interpreter. Only then decide whether to use it. Trusting the tone, or asking the tool to confirm its own claim, is not verification.",
+    "options": [
+      {
+        "text": "Use it, because an assistant that names a function with such confidence has surely checked it.",
+        "correct": false,
+        "rationale": "Confidence is not evidence; invented functions are described just as fluently as real ones."
+      },
+      {
+        "text": "Ask the assistant whether it is sure, and use the function if it says yes.",
+        "correct": false,
+        "rationale": "The tool can repeat the same mistake; only the documentation or a run in the interpreter is independent."
+      },
+      {
+        "text": "Look up the function in the library's documentation, or try it in the interpreter, before using it.",
+        "correct": true,
+        "rationale": "Technical claims must be verified against a reliable source; the library may have no such function."
+      },
+      {
+        "text": "Copy it into the project and wait for the first error report from users.",
+        "correct": false,
+        "rationale": "Users would find the defect; the check belongs before the code enters the project."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-14",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.5"
+    ],
+    "stem": "A developer wants an assistant to speed up a function that contains a real customer list with names and e-mail addresses as test data. What is the best way to ask for help?",
+    "explanation": "Personal data, credentials and proprietary code must not be sent to a tool you are not allowed to share them with. Replace real values with invented ones that have the same shape, and share only the part of the code that is needed. The assistant can improve the function just as well with fake data.",
+    "options": [
+      {
+        "text": "Replace the names and addresses with invented ones of the same shape, and share only the function.",
+        "correct": true,
+        "rationale": "Fake data of the same shape keeps the problem intact without exposing personal information."
+      },
+      {
+        "text": "Paste the whole file with the real customers, because the tool is only a program.",
+        "correct": false,
+        "rationale": "The data leaves your control; it is personal data that must not be shared."
+      },
+      {
+        "text": "Paste only the e-mail addresses, because names alone are harmless.",
+        "correct": false,
+        "rationale": "Each of them identifies people; neither part is safe to share."
+      },
+      {
+        "text": "Paste the real data and delete the conversation afterwards.",
+        "correct": false,
+        "rationale": "You cannot rely on getting shared information back; it must not be shared in the first place."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-15",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.6",
+      "6.3.2.1"
+    ],
+    "stem": "A team lead approves a generated function after only a quick look. It then miscalculates invoices. Who is responsible for the consequences?",
+    "explanation": "Responsibility for AI-generated code stays with the people who approve and use it. The lead approved the function, so the team owns the result; the tool cannot be held accountable and the origin of the code does not change that. This is why reviewing and testing before approval matters.",
+    "options": [
+      {
+        "text": "The AI tool, because the team only used what it produced.",
+        "correct": false,
+        "rationale": "A tool cannot be accountable; the team chose to use the output."
+      },
+      {
+        "text": "Nobody, because the function was generated and not written by a person.",
+        "correct": false,
+        "rationale": "Where code comes from does not remove the owner's responsibility."
+      },
+      {
+        "text": "The company that made the AI tool, in every case.",
+        "correct": false,
+        "rationale": "The team that approves and ships the code owns what it accepts."
+      },
+      {
+        "text": "The team lead and the team, because they approved and shipped the code.",
+        "correct": true,
+        "rationale": "Whoever accepts the code owns its consequences."
+      }
+    ]
   }
 ]

@@ -340,7 +340,7 @@
       "3.2.3.3"
     ],
     "stem": "Complete the code so that it prints the first position of `the`, the position of its second occurrence and the position of its last occurrence.",
-    "code": "text = \"the cat and the hat\"\nfirst = text.find(\"the\")\nsecond = text.find(\"the\", __BLANK1__)\nlast = text.__BLANK2__(\"the\")\nprint(first, second, last)",
+    "code": "text = \"the cat and the hat and the bat\"\nfirst = text.find(\"the\")\nsecond = text.find(\"the\", __BLANK1__)\nlast = text.__BLANK2__(\"the\")\nprint(first, second, last)",
     "blanks": [
       {
         "n": 1,
@@ -365,8 +365,8 @@
         "rationale": "rfind() searches from the right and returns the position of the last match."
       }
     ],
-    "output": "0 12 12\n",
-    "explanation": "The first \"the\" is at 0. Searching again from first + 1 skips it and finds the second match at 12. rfind() reports the last match, which here is the same one, 12. find() would return 0 again and count() would return the number of matches, not a position."
+    "output": "0 12 24\n",
+    "explanation": "The first \"the\" is at 0. Searching again from first + 1 skips it and finds the second match at 12. rfind() reports the last match, which is the third \"the\", at 24. find() would return 0 again and count() would return the number of matches, not a position."
   },
   {
     "id": "3.2.3-11",

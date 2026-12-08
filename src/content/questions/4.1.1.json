@@ -7,7 +7,7 @@
       "4.1.1.2",
       "4.1.1.1"
     ],
-    "stem": "A payment library offers one method, `charge(amount)`. Inside, the class generates a token, retries failed network calls and writes log entries, but callers never see any of it. Which OOP principle does this design mainly demonstrate?",
+    "stem": "A payment library offers one method, `charge(amount)`. Inside, the class generates a token, retries failed network calls and writes log entries, but callers never see any of it. Which principle mainly describes hiding the implementation behind a simple interface like this?",
     "options": [
       {
         "text": "Polymorphism",
@@ -20,9 +20,9 @@
         "rationale": "No class is derived from another here, so nothing is being specialized or reused through a superclass."
       },
       {
-        "text": "Encapsulation only, and not abstraction",
+        "text": "Encapsulation",
         "correct": false,
-        "rationale": "Encapsulation groups and protects data, but the key point is hiding unnecessary details behind a simple interface, which is abstraction."
+        "rationale": "Encapsulation bundles data with the code that works on it and protects it; hiding the details behind a simple interface is what abstraction names."
       },
       {
         "text": "Abstraction",
@@ -52,9 +52,9 @@
         "rationale": "Polymorphism means one call name with different implementations in different classes, not two similar methods in one class."
       },
       {
-        "text": "Abstraction, because the class has no `__init__`",
+        "text": "Abstraction, because callers do not see how deposit works",
         "correct": false,
-        "rationale": "Having or lacking `__init__` has nothing to do with abstraction, and the stem does not say it is missing."
+        "rationale": "Hiding how `deposit` works would be abstraction, but the point of this design is that the balance is protected and can change only through methods that enforce rules, which is encapsulation."
       },
       {
         "text": "Encapsulation",
@@ -414,5 +414,78 @@
       }
     ],
     "explanation": "The loop calls `area()` on every object, so Rect needs a method with exactly that name and a `self` parameter. Multiplying width and height gives 10. This is polymorphism: Square and Rect are unrelated but answer the same call differently."
+  },
+  {
+    "id": "4.1.1-13",
+    "kind": "multi",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.1",
+      "4.1.1.4",
+      "4.1.1.5"
+    ],
+    "stem": "Which statements describe an OOP pillar correctly? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "Encapsulation means that a class may not have any methods.",
+        "correct": false,
+        "rationale": "Encapsulation keeps data together with the methods that work on it."
+      },
+      {
+        "text": "Inheritance lets a new class take over the attributes and methods of an existing class.",
+        "correct": true,
+        "rationale": "The subclass reuses and may specialize what the superclass provides."
+      },
+      {
+        "text": "Abstraction means copying the code of one class into another class.",
+        "correct": false,
+        "rationale": "Abstraction hides details behind a simple interface; copying code is the opposite of reuse."
+      },
+      {
+        "text": "Polymorphism lets different classes answer the same method call in their own way.",
+        "correct": true,
+        "rationale": "The caller uses one method name and each class supplies its own behavior."
+      },
+      {
+        "text": "Inheritance means that two objects of one class always share the same attribute values.",
+        "correct": false,
+        "rationale": "Objects of one class can hold different values; inheritance relates classes, not values."
+      }
+    ],
+    "explanation": "Inheritance and polymorphism are the two statements that match their pillars: a subclass reuses and specializes a superclass, and different classes can respond to the same call differently. Encapsulation combines data with methods, and abstraction hides details; neither means what the wrong statements claim."
+  },
+  {
+    "id": "4.1.1-14",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.6",
+      "4.1.1.4"
+    ],
+    "stem": "A shop's checkout code calls `payment.pay(amount)` on a `Payment` object. A new payment method must be added without touching the checkout code. Which design supports reuse and maintainability best?",
+    "options": [
+      {
+        "text": "Copy the whole `Payment` class and edit the copy for the new method.",
+        "correct": false,
+        "rationale": "Copying duplicates code, so every later fix has to be made twice."
+      },
+      {
+        "text": "Add an `if` branch for every payment type to the checkout code.",
+        "correct": false,
+        "rationale": "Every new type would force a change in the checkout code, which is what the task forbids."
+      },
+      {
+        "text": "Write a subclass of `Payment` that overrides `pay()`; the checkout code stays unchanged.",
+        "correct": true,
+        "rationale": "The subclass reuses what it inherits and specializes only `pay()`; the checkout code works with any Payment."
+      },
+      {
+        "text": "Store the type of each payment in a global variable.",
+        "correct": false,
+        "rationale": "Global state makes the code harder to maintain and does not provide a new behavior."
+      }
+    ],
+    "explanation": "Inheritance with an overridden method lets a new payment type reuse the existing class and change only what differs. Because the checkout code calls the same method name, it works with the new class unchanged, which is easier to maintain than copying code or adding branches."
   }
 ]

@@ -42,13 +42,12 @@
     "subpoints": [
       "x.5.1"
     ],
-    "stem": "What is the output of the following code?",
+    "stem": "What happens when the following code runs?",
     "code": "x = 5\nassert (x < 0, \"x must be negative\")\nprint(\"done\")",
     "output": "done\n",
-    "outputKey": true,
     "options": [
       {
-        "text": "It prints nothing and raises AssertionError: x must be negative.",
+        "text": "It raises AssertionError: x must be negative.",
         "correct": false,
         "rationale": "This is what assert x < 0, \"x must be negative\" would do. With the parentheses it is one tuple, and a non-empty tuple is truthy."
       },
@@ -63,7 +62,7 @@
         "rationale": "Parentheses are legal; they just change the meaning, so this is valid code."
       },
       {
-        "text": "done",
+        "text": "It prints done and ends normally.",
         "correct": true,
         "rationale": "The parentheses create a non-empty tuple, which is always true, so the assertion never fails."
       }

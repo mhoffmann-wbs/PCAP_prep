@@ -10,7 +10,7 @@
     "explanation": "A shared repository, usually hosted on a server, holds the project and every change with author, date and message. Contributors clone it, work locally and send changes back. That gives one source of truth, the ability to find or undo the change that introduced a bug, and parallel work. It does not prevent conflicts, fix bugs or replace review.",
     "options": [
       {
-        "text": "It guarantees that two people can never change the same code in conflicting ways in the same file, because the server checks every change that is recorded in the history.",
+        "text": "It guarantees that two people can never change the same code in conflicting ways.",
         "correct": false,
         "rationale": "Conflicts can still happen; a shared repository only makes them visible and resolvable."
       },
@@ -42,7 +42,7 @@
     "explanation": "Branches isolate changes and allow parallel development. The feature gets its own branch with regular commits, which keeps main working. When the feature is done, a pull request proposes the merge and lets teammates review it. Updating the branch from main from time to time keeps later conflicts small.",
     "options": [
       {
-        "text": "Commit directly to main every day, so the work is never lost so the work is never lost, and teammates can see the progress of the feature at any time.",
+        "text": "Commit directly to main every day, so teammates can see the progress at any time.",
         "correct": false,
         "rationale": "Half-finished work on main can break the code that everyone else uses."
       },
@@ -106,7 +106,7 @@
     "explanation": "A pull request (GitHub) or merge request (GitLab) says \"please merge my branch into the shared branch\". It is where teammates read the change, comment and approve. Only after that is the branch merged. It is neither a backup nor an automatic merge.",
     "options": [
       {
-        "text": "It merges the branch into main immediately and notifies the team afterwards immediately without waiting for any teammate, and informs the team with a message once it is done.",
+        "text": "It merges the branch into main immediately and notifies the team afterwards.",
         "correct": false,
         "rationale": "Merging is a separate step that follows review; the request itself does not merge anything."
       },
@@ -139,7 +139,7 @@
     "explanation": "A merge conflict is normal: Git cannot decide which of two different edits to the same lines should win. The developer opens the file, reads both versions, asks the other contributor when the intention is unclear, edits the text into one agreed version without the markers (`<<<<<<<`, `=======`, `>>>>>>>`), runs the tests and commits. Recloning or force-pushing destroys work, and leaving both versions in place does not resolve anything.",
     "options": [
       {
-        "text": "Delete the local repository and clone it again, then redo the changes by hand and hope that the other developer's version of the line is the same.",
+        "text": "Delete the local repository and clone it again, then redo the changes by hand.",
         "correct": false,
         "rationale": "This throws away local work and the conflict still exists once the branches are merged again."
       },
@@ -208,7 +208,7 @@
     "explanation": "Conflicts arise when changes overlap. Short-lived branches that are regularly updated from the shared branch keep the differences small, and a quick message such as \"I am refactoring `prices.py` today\" prevents two people from changing the same lines. Force-pushing and long isolation make the problem worse.",
     "options": [
       {
-        "text": "Work on a private branch for months and merge everything at the end and only update it from the shared branch once, right before the final merge at the end.",
+        "text": "Work on a private branch for months and merge everything at the end.",
         "correct": false,
         "rationale": "Long-lived branches drift far from the shared branch and collect many conflicts."
       },
@@ -380,5 +380,37 @@
       "Commit the resolved merge"
     ],
     "rationale": "First understand both changes, clarify the intention, write the agreed version, check it with the tests, and only then commit it."
+  },
+  {
+    "id": "6.2.1-13",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.1"
+    ],
+    "stem": "A new developer joins a Python project that keeps its code in a shared repository on a server. What does the repository give her on her first day?",
+    "explanation": "A shared repository is the common home of the project. Cloning it gives a complete local copy together with the history, so she starts from the same version as everybody else and can see who changed what and why. It does not hold other people's unsaved work, does not delete old versions and does not remove the need for review.",
+    "options": [
+      {
+        "text": "She can clone the project, read its history, and start from the same version as the rest of the team.",
+        "correct": true,
+        "rationale": "A clone contains the current code and the recorded history; that shared starting point is the purpose of the repository."
+      },
+      {
+        "text": "She sees the unsaved changes on her teammates' laptops as they type.",
+        "correct": false,
+        "rationale": "Only committed and pushed changes reach the shared repository; unsaved work stays on the laptop."
+      },
+      {
+        "text": "She gets only the newest files, because older versions are deleted after each merge.",
+        "correct": false,
+        "rationale": "History is kept; being able to look at older versions is one of the main benefits."
+      },
+      {
+        "text": "Her first change is merged without a review, because the repository trusts new members.",
+        "correct": false,
+        "rationale": "A repository stores changes; whether they are reviewed is a team rule, not a feature of the repository."
+      }
+    ]
   }
 ]

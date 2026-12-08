@@ -134,9 +134,9 @@
         "rationale": "Nothing prints NameError: the final print raises it, which ends the program with a traceback."
       },
       {
-        "text": "caught",
+        "text": "caught\nNone",
         "correct": false,
-        "rationale": "The final print is still executed; it fails rather than being skipped."
+        "rationale": "`problem` is not set to None afterwards; the name is deleted when the except block ends."
       }
     ],
     "explanation": "int(\"12x\") raises ValueError, the branch prints caught, and at the end of the except block Python deletes the name `problem`. The last line then evaluates `problem` and raises NameError, which is uncaught. The program prints caught first and then ends with a traceback."
@@ -418,5 +418,40 @@
       }
     ],
     "explanation": "load([1, 2], 1) returns 2. load([1, 2], 5) raises IndexError and load({}, \"k\") raises KeyError. A tuple of both classes handles both calls. A single class handles only one of them, and the other exception escapes, so the print is never reached."
+  },
+  {
+    "id": "2.1.1-13",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    print(7 % 0)\nexcept ArithmeticError:\n    print(\"math\")\nexcept ZeroDivisionError:\n    print(\"zero\")\nprint(\"end\")",
+    "output": "math\nend\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "zero\nend",
+        "correct": false,
+        "rationale": "The more specific clause comes second, so it is never reached; the first matching branch wins."
+      },
+      {
+        "text": "math",
+        "correct": false,
+        "rationale": "The program continues after the handled exception and prints end."
+      },
+      {
+        "text": "zero",
+        "correct": false,
+        "rationale": "ZeroDivisionError is a subclass of ArithmeticError, so the first branch already catches it."
+      },
+      {
+        "text": "math\nend",
+        "correct": true,
+        "rationale": "ZeroDivisionError is a subclass of ArithmeticError; the first branch matches, so zero is never printed."
+      }
+    ],
+    "explanation": "7 % 0 raises ZeroDivisionError, which is a subclass of ArithmeticError. Python checks the except clauses from top to bottom, and the first one matches, so math is printed and the second clause is never used. After the handler, the program continues with end. The specific class should have been listed first."
   }
 ]

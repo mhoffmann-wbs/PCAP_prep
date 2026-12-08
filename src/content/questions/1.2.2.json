@@ -56,22 +56,22 @@
     },
     "options": [
       {
-        "text": "It prints 5, because total is a function in shop.cart.",
+        "text": "It prints 5, because total is a function inside the module shop.cart.",
         "correct": false,
         "rationale": "The import statement treats the last name as a module, not as a function."
       },
       {
-        "text": "It raises AttributeError, because shop has no attribute cart.",
+        "text": "It raises AttributeError, because the package shop has no attribute named cart.",
         "correct": false,
         "rationale": "The failure comes from the import statement itself, not from an attribute lookup."
       },
       {
-        "text": "It raises ModuleNotFoundError, because shop.cart is a module and cannot contain another module.",
+        "text": "It raises ModuleNotFoundError, because cart is a module, not a package.",
         "correct": true,
         "rationale": "Every part before the last dot must be a package; cart is a plain module, so total cannot be imported as a submodule."
       },
       {
-        "text": "It raises NameError, because total is not defined.",
+        "text": "It raises NameError, because the name total is not defined in the program.",
         "correct": false,
         "rationale": "The import fails first, so the program never reaches the print."
       }
@@ -249,12 +249,12 @@
     "stem": "What is the main reason for grouping related modules into a package?",
     "options": [
       {
-        "text": "To organise the code and give related modules a shared namespace, such as shop.cart and shop.pricing.",
+        "text": "To organise related modules under one shared namespace, e.g. shop.cart.",
         "correct": true,
         "rationale": "Packages structure a project and avoid clashes between module names."
       },
       {
-        "text": "To make the modules run faster than separate files.",
+        "text": "To make the modules run faster than they would as separate loose files on disk.",
         "correct": false,
         "rationale": "Packages do not change execution speed."
       },
@@ -478,5 +478,38 @@
       }
     ],
     "explanation": "The print line uses the qualified name shop.cart.total, so the name shop must be bound and the submodule cart must be loaded. Only import shop.cart does both. The package alone does not load its submodules, the from-form does not bind shop, and cart is not a top-level module."
+  },
+  {
+    "id": "1.2.2-13",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.1",
+      "1.2.2.4"
+    ],
+    "stem": "A project has an invoice part and a report part, and both need a module named utils. Why does a package for each part help?",
+    "options": [
+      {
+        "text": "Packages make the imported functions run faster than loose modules do.",
+        "correct": false,
+        "rationale": "Packages do not change execution speed."
+      },
+      {
+        "text": "Each package gives its module a qualified name, so invoices.utils and reports.utils do not clash.",
+        "correct": true,
+        "rationale": "The package name works as a namespace prefix, which keeps modules with the same file name apart."
+      },
+      {
+        "text": "Python merges the two utils files into one module, so every function is available everywhere.",
+        "correct": false,
+        "rationale": "Python never merges modules; each qualified name refers to exactly one module."
+      },
+      {
+        "text": "Python refuses to import two files with the same name unless a package contains them.",
+        "correct": false,
+        "rationale": "Without packages the second import simply finds the already-loaded module or the first match; packages are about naming, not about permission."
+      }
+    ],
+    "explanation": "A package groups related modules under one name, so the full path of a module (invoices.utils, reports.utils) is unique even when the file names are the same. This is one of the main reasons for organising code in packages. Packages do not make code faster or merge modules."
   }
 ]

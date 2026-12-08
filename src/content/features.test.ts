@@ -9,6 +9,7 @@ describe('detectFeatures', () => {
     ['for i in range(3):\n    pass\nelse:\n    print("done")', 'loop else'],
     ['while n > 0:\n    n -= 1\nelse:\n    print(n)', 'loop else'],
     ['from pathlib import Path', 'pathlib'],
+    ['print(getattr(rex, "name"))', 'getattr'],
     ['import platform\nprint(platform.system())', 'platform'],
     ['import errno', 'errno'],
     ['except OSError as e:\n    print(e.errno)', 'errno'],

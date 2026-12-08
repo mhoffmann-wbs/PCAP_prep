@@ -15,7 +15,7 @@
         "rationale": "Too vague: the assistant has to guess the name, inputs, outputs and rules."
       },
       {
-        "text": "\"Write perfect code for my shop, with no bugs, and make sure that it handles every case you can think of in the best possible way, for every kind of project and every kind of computer.\" Skip the examples; the tool will work them out itself.",
+        "text": "\"Write perfect code for my shop, with no bugs, that handles every case.\" (no examples)",
         "correct": false,
         "rationale": "It states a wish, not requirements; the tool still has no idea what the code should do."
       },
@@ -87,7 +87,7 @@
         "rationale": "Tools that are sometimes wrong are still useful for drafts when their output is evaluated."
       },
       {
-        "text": "Ask the same question again in the same words, over and over, until the answer happens to change, and then accept whichever answer looks best.",
+        "text": "Ask the same question again in the same words until the answer changes.",
         "correct": false,
         "rationale": "Repeating the unchanged prompt gives the tool no new information."
       },
@@ -217,7 +217,7 @@
         "rationale": "Tests written by the tool are drafts; a wrong expectation makes a wrong function pass."
       },
       {
-        "text": "Nothing: passing tests that were written by an expert tool are proof of correctness, and checking the expected values again would only waste time.",
+        "text": "Nothing: passing tests that were written by an expert tool are proof of correctness.",
         "correct": false,
         "rationale": "The tool can share a mistake between code and tests, so passing proves little."
       },
@@ -245,7 +245,7 @@
     "explanation": "When output is unsuitable, refine the prompt: quote the constraint that was ignored and ask again. Then evaluate the new answer against all requirements. The constraints belong to the project, so the code is changed to fit them, not the other way round.",
     "options": [
       {
-        "text": "Install the package and keep the code, because it works and the standard-library constraint was only a recommendation that does not matter for this task.",
+        "text": "Install the package and keep the code, because it works.",
         "correct": false,
         "rationale": "That breaks the stated constraint and adds a dependency nobody wanted."
       },
@@ -281,7 +281,7 @@
     "explanation": "`sum([])` is 0 and `len([])` is 0, so `0 / 0` raises ZeroDivisionError. The sample inputs in the prompt probably looked fine, but the stated edge case is not handled. Evaluating generated code means checking each requirement, including edge cases; the follow-up is to refine the prompt with the missing requirement (or fix the code) and keep a test for the empty list.",
     "options": [
       {
-        "text": "It prints 0.0, so the function already meets the requirements and nothing needs to change before it is merged.",
+        "text": "It prints 0.0, so the function already meets the requirements.",
         "correct": false,
         "rationale": "Nothing handles the empty list; the division by zero raises an exception."
       },

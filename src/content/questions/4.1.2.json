@@ -413,5 +413,38 @@
       }
     ],
     "explanation": "`class Electric(Bicycle)` makes Electric a subclass of Bicycle. `e.wheels` is found by climbing from the instance to Electric to Bicycle, and `isinstance(e, Bicycle)` is True because subclass instances are also superclass instances."
+  },
+  {
+    "id": "4.1.2-13",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.1"
+    ],
+    "stem": "Consider the class and the object below. Which statement is correct?",
+    "code": "class Mug:\n    def __init__(self, color):\n        self.color = color\n\n    def fill(self):\n        return \"coffee in \" + self.color\n\nm = Mug(\"blue\")",
+    "options": [
+      {
+        "text": "`Mug` is an object, and `m` is the class it was created from.",
+        "correct": false,
+        "rationale": "It is the other way round: Mug is the class and m is an object."
+      },
+      {
+        "text": "`color` is a method, and `fill` is an attribute holding data.",
+        "correct": false,
+        "rationale": "color holds data (state); fill is a method (behavior)."
+      },
+      {
+        "text": "`m` is an object whose state is the attribute `color`; `fill` is a method describing its behavior.",
+        "correct": true,
+        "rationale": "State is the data an object holds; behavior is what its methods can do."
+      },
+      {
+        "text": "`m` is an attribute of the class `Mug`.",
+        "correct": false,
+        "rationale": "m is a variable that refers to an instance; it is not defined in the class."
+      }
+    ],
+    "explanation": "Mug is a class, a blueprint. m = Mug(\"blue\") creates an object (instance) of it. The attribute color is part of the object's state, and the method fill() is part of its behavior."
   }
 ]

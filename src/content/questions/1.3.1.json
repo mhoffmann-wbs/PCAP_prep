@@ -9,17 +9,17 @@
     "stem": "What is PyPI?",
     "options": [
       {
-        "text": "The Python Package Index, a public online repository from which pip downloads packages.",
+        "text": "The Python Package Index, the public online repository pip downloads from.",
         "correct": true,
         "rationale": "PyPI hosts packages uploaded by developers; pip is the tool that fetches them."
       },
       {
-        "text": "The tool that installs Python packages from the command line.",
+        "text": "The command-line tool that downloads Python packages and installs them for you.",
         "correct": false,
         "rationale": "That is pip; PyPI is the index it downloads from."
       },
       {
-        "text": "The folder where installed packages are stored on your computer.",
+        "text": "The local folder where Python keeps the packages installed on your computer.",
         "correct": false,
         "rationale": "That folder is site-packages; PyPI is an online service."
       },
@@ -76,17 +76,17 @@
     "stem": "A computer has several Python versions installed. Why is python -m pip install requests safer than pip install requests?",
     "options": [
       {
-        "text": "It downloads the package from PyPI, while plain pip uses a different repository.",
+        "text": "It downloads the package from PyPI, while plain pip uses a different repository with other versions.",
         "correct": false,
         "rationale": "Both forms download from PyPI by default."
       },
       {
-        "text": "It runs the pip that belongs to exactly the python interpreter used for the command, so the package lands in that interpreter's environment.",
+        "text": "It runs the pip of the interpreter you name, so the package lands in that environment.",
         "correct": true,
         "rationale": "The -m option runs the pip module of the chosen interpreter."
       },
       {
-        "text": "It installs the package for all Python versions at once.",
+        "text": "It installs the package for every Python version on the computer at once.",
         "correct": false,
         "rationale": "Each interpreter has its own installed packages; the command affects only one."
       },

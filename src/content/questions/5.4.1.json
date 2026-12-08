@@ -422,5 +422,38 @@
     ],
     "output": "['kim', 'lee']\n",
     "explanation": "The first block writes kim and closes the file. The second block must add to it without erasing, which is what mode \"a\" does. Mode \"w\" would truncate the file, \"x\" fails because the file exists, and \"r\" cannot write."
+  },
+  {
+    "id": "5.4.1-13",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.1",
+      "5.4.1.2"
+    ],
+    "stem": "Which statement about the standard streams of a Python program is correct?",
+    "options": [
+      {
+        "text": "`print()` writes to `sys.stdout`, and `input()` reads from `sys.stdin`.",
+        "correct": true,
+        "rationale": "These are the default output and input streams."
+      },
+      {
+        "text": "`print()` writes to `sys.stderr` by default, so that messages are not lost.",
+        "correct": false,
+        "rationale": "print() uses sys.stdout unless file= says otherwise."
+      },
+      {
+        "text": "`input()` reads from `sys.stdout`, the stream that is connected to the keyboard.",
+        "correct": false,
+        "rationale": "The keyboard stream is sys.stdin; sys.stdout is for output."
+      },
+      {
+        "text": "`sys.stdin` is opened by the program with `open()` before it can be used.",
+        "correct": false,
+        "rationale": "The three standard streams are already open when the program starts."
+      }
+    ],
+    "explanation": "Python opens three streams for every program: `sys.stdin` for input (read by `input()`), `sys.stdout` for normal output (written by `print()`) and `sys.stderr` for error messages and tracebacks. They are file-like objects, and no `open()` call is needed."
   }
 ]

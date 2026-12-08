@@ -218,7 +218,7 @@
     "kind": "single",
     "objectiveId": "2.1.4",
     "subpoints": [
-      "2.1.4.1",
+      "2.1.4.4",
       "2.1.4.5"
     ],
     "stem": "What is the output of the following code?",
@@ -348,7 +348,7 @@
         "accept": [
           "raise"
         ],
-        "rationale": "A bare raise re-raises the active ValueError; raise ValueError would create a new one with no message, which prints the same here, but the bare form is what the task asks for."
+        "rationale": "A bare raise re-raises the active ValueError; raise ValueError would create a new one with no message, which would also print log and end with ValueError (only the bare form re-raises the same object), but the bare form is what the task asks for."
       }
     ],
     "explanation": "The bare raise re-raises the exception currently being handled. After log is printed, the ValueError continues to propagate and ends the program."

@@ -102,6 +102,13 @@ describe('practice', () => {
     expect(screen.getByRole('button', { name: 'Open in Playground' })).toBeInTheDocument()
   })
 
+  it('shows the files an item brings, each under its path', async () => {
+    const item = ITEMS.find((i) => i.files && Object.keys(i.files).some((p) => p.endsWith('.py')))!
+    await renderAt(`/questions/${item.id}`)
+    const files = screen.getByRole('region', { name: "Files in the program's folder" })
+    for (const path of Object.keys(item.files!)) expect(within(files).getByText(path)).toBeInTheDocument()
+  })
+
   it('limits multiple-choice items to the stated number of selections', async () => {
     const user = userEvent.setup()
     const multi = ITEMS.find((i) => i.kind === 'multi')!

@@ -130,9 +130,9 @@
     "outputKey": true,
     "options": [
       {
-        "text": "2 False",
+        "text": "1 False",
         "correct": false,
-        "rationale": "This ignores that _level is imported; the underscore rule does not apply when a name is listed in __all__."
+        "rationale": "shown is listed in __all__ too, so it is imported and the sum is 1 + 2, not 1."
       },
       {
         "text": "3 False",
@@ -145,9 +145,9 @@
         "rationale": "hidden is not listed in __all__, so it is not imported and does not show up in dir()."
       },
       {
-        "text": "2 True",
+        "text": "6 True",
         "correct": false,
-        "rationale": "It is the other way round: _level is imported through __all__ and hidden is not."
+        "rationale": "hidden is not listed in __all__, so it is not imported; it does not add to the sum and is not in dir()."
       }
     ],
     "explanation": "__all__ replaces the default rule of import *. It contains \"_level\" and \"shown\", so both are imported (1 + 2 = 3), even though _level starts with an underscore. \"hidden\" is not in the list, so it is not imported, and \"hidden\" in dir() is False."

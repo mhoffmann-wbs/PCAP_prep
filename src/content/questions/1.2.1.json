@@ -252,12 +252,12 @@
         "rationale": "Python does not detect duplicates; it just uses the first match."
       },
       {
-        "text": "It raises SyntaxError, because random is a reserved name.",
+        "text": "It raises SyntaxError, because statistics is a reserved name.",
         "correct": false,
-        "rationale": "random is an ordinary module name; nothing is reserved."
+        "rationale": "statistics is an ordinary module name; nothing is reserved."
       },
       {
-        "text": "It raises AttributeError, because the student's random.py hides the standard module.",
+        "text": "It raises AttributeError, because the student's statistics.py hides the standard module.",
         "correct": true,
         "rationale": "The current folder is searched first, so the local file is imported and it has no mean function."
       }
@@ -453,5 +453,75 @@
       }
     ],
     "explanation": "The print line uses the bare name gross, so the name must be bound in the main program: from shop import gross does that. A plain import shop binds only the module name, and the other lines use a wrong name or swap module and function."
+  },
+  {
+    "id": "1.2.1-13",
+    "kind": "single",
+    "objectiveId": "1.2.1",
+    "subpoints": [
+      "1.2.1.4"
+    ],
+    "stem": "A program imports the module tools (tools.py) from its own folder and runs without errors. Which statement about the folder __pycache__ is true?",
+    "options": [
+      {
+        "text": "Python stores the compiled bytecode of the imported module there, so the next import can skip the compile step.",
+        "correct": true,
+        "rationale": "The .pyc file in __pycache__ is a cache of the compiled module; Python reuses it while the source is unchanged."
+      },
+      {
+        "text": "The folder holds a backup copy of tools.py, which Python runs instead of the source after each edit.",
+        "correct": false,
+        "rationale": "It contains compiled bytecode, not source code, and Python recompiles when the source changes."
+      },
+      {
+        "text": "The folder must be shipped with the program, otherwise the import of tools fails.",
+        "correct": false,
+        "rationale": "It is only a cache; Python creates it again when it is missing."
+      },
+      {
+        "text": "It lists the names that tools exports to other modules.",
+        "correct": false,
+        "rationale": "Exported names come from the module itself, not from __pycache__."
+      }
+    ],
+    "explanation": "When a module is imported, Python compiles its source to bytecode and, by default, saves it as a .pyc file in __pycache__. On later imports, the saved bytecode is loaded if the source has not changed, which saves compile time. The folder is only a cache and can be deleted safely."
+  },
+  {
+    "id": "1.2.1-14",
+    "kind": "single",
+    "objectiveId": "1.2.1",
+    "subpoints": [
+      "1.2.1.5"
+    ],
+    "stem": "What happens when the program below runs? The two modules are shown in the files.",
+    "code": "import first\n\nprint(first.A)",
+    "raises": "ImportError",
+    "files": {
+      "first.py": "from second import B\nA = 1\n",
+      "second.py": "from first import A\nB = 2\n"
+    },
+    "options": [
+      {
+        "text": "It prints 1.",
+        "correct": false,
+        "rationale": "A is assigned only after the first line of first.py, so second cannot read it yet."
+      },
+      {
+        "text": "It raises ImportError, because first is only partly loaded when second asks for A.",
+        "correct": true,
+        "rationale": "second runs while first is still on its first line, so the name A does not exist yet."
+      },
+      {
+        "text": "It raises RecursionError, because the modules import each other forever.",
+        "correct": false,
+        "rationale": "Python reuses the partly loaded module from sys.modules, so there is no endless loop."
+      },
+      {
+        "text": "It raises NameError, because B is not defined.",
+        "correct": false,
+        "rationale": "The import fails first; the error is an ImportError about the missing name A."
+      }
+    ],
+    "explanation": "import first starts running first.py, whose first line imports second. second.py then tries to import A from first, which is already in sys.modules but has not reached the line A = 1. The name is missing, so Python raises ImportError (cannot import name 'A' from partially initialized module). Moving an import into a function or restructuring the modules breaks the cycle."
   }
 ]

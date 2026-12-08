@@ -362,7 +362,7 @@
       }
     ],
     "output": "Woof\n",
-    "explanation": "Dog.__init__ delegates to the parent with super().__init__(name, \"Woof\"), and Pet.__init__ stores the value as self.sound. Pet.__init__(name, ...) would lack the instance argument, plain super is the class and not a proxy object, and self.__init__ would call Dog.__init__ again, recursing endlessly."
+    "explanation": "Dog.__init__ delegates to the parent with super().__init__(name, \"Woof\"), and Pet.__init__ stores the value as self.sound. Pet.__init__(name, ...) would lack the instance argument, plain super is the class and not a proxy object, and `self.__init__(name, \"Woof\")` would call `Dog.__init__` itself with too many arguments and raise `TypeError`."
   },
   {
     "id": "4.6.1-11",
@@ -417,5 +417,41 @@
       }
     ],
     "explanation": "Square.__init__ replaces Shape.__init__, so it must call it to set name. super().__init__(\"square\") runs Shape's initializer on the same object with name=\"square\". Leaving out the argument fails, passing side stores the wrong value, and calling through the class name omits self."
+  },
+  {
+    "id": "4.6.1-13",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.2",
+      "4.6.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Order:\n    def __init__(self, item, qty=1, gift=False):\n        self.item = item\n        self.qty = qty\n        self.gift = gift\n\na = Order(\"pen\")\nb = Order(\"ink\", gift=True)\nprint(a.qty, a.gift, b.qty, b.gift)",
+    "output": "1 False 1 True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "1 False 1 False",
+        "correct": false,
+        "rationale": "The keyword argument gift=True replaces the default for b only."
+      },
+      {
+        "text": "1 False 1 True",
+        "correct": true,
+        "rationale": "Omitted arguments take their defaults (qty=1, gift=False); b overrides only gift."
+      },
+      {
+        "text": "1 False True True",
+        "correct": false,
+        "rationale": "b.qty is not changed by gift=True; it keeps its default 1."
+      },
+      {
+        "text": "TypeError",
+        "correct": false,
+        "rationale": "qty and gift have defaults, so both calls are valid with fewer arguments."
+      }
+    ],
+    "explanation": "Parameters with a default are optional. `Order(\"pen\")` uses qty=1 and gift=False. `Order(\"ink\", gift=True)` overrides only gift by keyword and leaves qty at its default 1, so the output is `1 False 1 True`. Nothing is shared between the two objects, and no argument is missing, so there is no TypeError."
   }
 ]

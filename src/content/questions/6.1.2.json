@@ -64,7 +64,9 @@
         "correct": false,
         "rationale": "The loop is never reached; the problem is grammar, not an exception raised during execution."
       }
-    ]
+    ],
+    "raises": "SyntaxError",
+    "output": ""
   },
   {
     "id": "6.1.2-03",

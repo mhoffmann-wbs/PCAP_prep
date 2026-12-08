@@ -402,5 +402,39 @@
       }
     ],
     "output": "tests passed\n"
+  },
+  {
+    "id": "6.1.1-13",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.4",
+      "6.1.1.5"
+    ],
+    "stem": "Each test below passes when it is run alone. When the whole file is run in the order shown, `test_sell_two` fails. What is the problem?",
+    "code": "stock = {\"tea\": 2}\n\ndef test_sell_one():\n    stock[\"tea\"] -= 1\n    assert stock[\"tea\"] == 1\n\ndef test_sell_two():\n    stock[\"tea\"] -= 1\n    assert stock[\"tea\"] == 1",
+    "options": [
+      {
+        "text": "The tests share the module-level `stock`, so the second test depends on the first having run.",
+        "correct": true,
+        "rationale": "A test must set up its own data; shared state makes results depend on order."
+      },
+      {
+        "text": "A test may contain only one `assert`, so `test_sell_two` is invalid.",
+        "correct": false,
+        "rationale": "One test can have several asserts; the problem is the shared data."
+      },
+      {
+        "text": "The expected value `1` is wrong and should be `0`.",
+        "correct": false,
+        "rationale": "Run alone, the test really leaves 1 in stock; the failure comes from the data the first test left behind."
+      },
+      {
+        "text": "The function names must not contain numbers or words such as `two`.",
+        "correct": false,
+        "rationale": "The names are fine; test isolation is the problem."
+      }
+    ],
+    "explanation": "Both tests change the same dictionary. Run alone, each starts from 2 and ends with 1, so it passes. Run after `test_sell_one`, `test_sell_two` starts from 1 and ends with 0, so its assert fails. Each test should create its own data (for example a fresh dictionary inside the test), so that it gives the same result alone or in any order and focuses on one behaviour."
   }
 ]

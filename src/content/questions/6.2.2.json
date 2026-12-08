@@ -47,7 +47,7 @@
         "rationale": "Unrelated changes make the review harder, and the reviewers do not learn that the bug existed."
       },
       {
-        "text": "Mention it in a chat message and do nothing else; the team will remember it when somebody has time, and then decide who takes it on.",
+        "text": "Mention it in a chat message and do nothing else.",
         "correct": false,
         "rationale": "Chat messages get lost; an issue is the durable record that others can find and assign."
       },
@@ -84,7 +84,7 @@
         "rationale": "It is about the person's taste, not about the code, and offers nothing to act on."
       },
       {
-        "text": "Rewrite the whole function because in my experience sorting inside a function is always a bad idea and nobody on this team does it.",
+        "text": "Rewrite the whole function, because sorting inside a function is always a bad idea.",
         "correct": false,
         "rationale": "No reason and no direction; the author cannot tell what is wrong."
       },
@@ -107,7 +107,7 @@
     "explanation": "A review and automated tests answer different questions. Tests show that checked behaviour still works; the reviewer judged readability. The author responds by revising the code or by explaining the decision, until the reviewer's concern is resolved. Only then is the change ready to merge.",
     "options": [
       {
-        "text": "Merge anyway, because passing tests prove the code is fine and the reviewer can raise the naming issue again in some later pull request if it still matters.",
+        "text": "Merge anyway, because passing tests prove the code is fine.",
         "correct": false,
         "rationale": "Tests check behaviour, not names or clarity; an open review comment still counts."
       },
@@ -140,7 +140,7 @@
     "explanation": "Review feedback is not an order, and disagreement is normal. The author clarifies the decision with reasons, takes the other view seriously, and records the result in the pull request or the issue. Then the decision, and the reason for it, can be found by anyone later.",
     "options": [
       {
-        "text": "Ignore the comment, because you wrote the code, because you wrote the code and the teammate can raise the point again in a later pull request.",
+        "text": "Ignore the comment, because you wrote the code.",
         "correct": false,
         "rationale": "Ignoring feedback blocks the review and ignores a possible improvement."
       },
@@ -183,7 +183,7 @@
         "rationale": "That is exactly the situation CI is meant to catch: code that only works locally."
       },
       {
-        "text": "Disable the failing check so that the request can be merged and plan to enable it again later, when somebody finds out why it fails on the server.",
+        "text": "Disable the failing check so that the request can be merged.",
         "correct": false,
         "rationale": "Removing the check hides the problem and weakens the checks for everyone."
       },
@@ -241,7 +241,7 @@
     "explanation": "For `[1, 2, 3, 4]` the length is even, so `mid` is 2 and the function returns `ordered[2]`, which is 3 instead of the correct median 2.5. For `[5, 1, 3]` the length is odd, `mid` is 1 and it returns `(1 + 3) / 2`, which is 2.0 instead of 3. A good review comment names the branches and suggests swapping them, and asks for tests with an even and an odd number of items.",
     "options": [
       {
-        "text": "`2.5 3`. The function is correct, and no comment is needed Both calls give the right median, so the reviewer can approve the pull request as it is and move on to the next one.",
+        "text": "`2.5 3`. The function is correct and needs no comment.",
         "correct": false,
         "rationale": "That would be the right median, but the code does not compute it: the branches are swapped."
       },
@@ -392,5 +392,38 @@
       "Merge when the checks pass and the review is approved"
     ],
     "rationale": "The issue comes first as the record of the problem, the fix is made on a branch, the pull request starts CI and the review, and the merge comes last when both are satisfied."
+  },
+  {
+    "id": "6.2.2-13",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.4",
+      "6.2.2.5"
+    ],
+    "stem": "A contributor changes the function `parse_price` and checks only the screen that uses it. Two other modules also call it. How do the project's automated tests help here?",
+    "explanation": "Automated tests run the same checks for every change, including the parts the contributor did not look at. A test of a module that calls `parse_price` fails when the change breaks it, and the author learns about it before the merge. Tests do not prevent edit conflicts, do not prove the absence of bugs and do not replace review.",
+    "options": [
+      {
+        "text": "They prevent the contributor from editing a function that other modules use.",
+        "correct": false,
+        "rationale": "Tests do not lock code; they report afterwards whether behaviour broke."
+      },
+      {
+        "text": "They prove that none of the three modules contains a bug any more.",
+        "correct": false,
+        "rationale": "Tests only cover the cases that were written; they cannot prove the absence of bugs."
+      },
+      {
+        "text": "They run the existing checks of all modules, so a test fails if the change breaks a caller, before it is merged.",
+        "correct": true,
+        "rationale": "Repeatable checks of every module are what reveal a regression caused by someone else's change."
+      },
+      {
+        "text": "They make the review of the change unnecessary.",
+        "correct": false,
+        "rationale": "Tests check behaviour, not design or clarity; review is still needed."
+      }
+    ]
   }
 ]

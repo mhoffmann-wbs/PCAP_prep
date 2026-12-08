@@ -76,11 +76,11 @@ Reading the list: `Loaf` is a class, `OVEN_TEMP` a constant, `bake` a function a
 ```python
 import math
 
-print([n for n in ("pi", "sqrt", "floor") if callable(getattr(math, n))])
+print(callable(math.pi), callable(math.sqrt), callable(math.floor))
 ```
 
 ```output
-['sqrt', 'floor']
+False True True
 ```
 
 

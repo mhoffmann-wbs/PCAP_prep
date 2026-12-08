@@ -8,6 +8,7 @@ export type Feature =
   | 'match-case'
   | 'loop else'
   | 'pathlib'
+  | 'getattr'
   // PCAP-31-03 only
   | 'platform'
   | 'errno'
@@ -17,6 +18,7 @@ export const FEATURE_EXAM: Record<Feature, ExamId> = {
   'match-case': '31-04',
   'loop else': '31-04',
   pathlib: '31-04',
+  getattr: '31-04',
   platform: '31-03',
   errno: '31-03',
 }
@@ -55,6 +57,7 @@ export function detectFeatures(source: string): Set<Feature> {
   add('match-case', /^[ \t]*match\s+.+:[ \t]*$/m.test(code) && /^[ \t]*case\s+.+:/m.test(code))
   add('loop else', hasLoopElse(source))
   add('pathlib', /\b(import|from)\s+pathlib\b/.test(code))
+  add('getattr', /\bgetattr\(/.test(code))
   add('platform', /\b(import|from)\s+platform\b/.test(code))
   add('errno', /\berrno\b/.test(code))
   return found
@@ -65,6 +68,7 @@ export const FEATURE_HOME: Record<Feature, string[]> = {
   'match-case': ['5.2.1'],
   'loop else': ['5.2.2'],
   pathlib: ['5.4.3'],
+  getattr: ['4.4.1'],
   platform: ['x.3'],
   errno: ['x.8'],
 }

@@ -33,6 +33,7 @@ export function ItemView({ item, response, onChange, revealed = false, keyboard 
       <p className="whitespace-pre-line text-lg leading-relaxed">
         <Inline text={item.stem} />
       </p>
+      {item.files && <ItemFiles files={item.files} program={item.kind === 'order' ? item.mode === 'code' : !!item.code} />}
       {item.kind === 'single' || item.kind === 'multi' ? (
         <>
           {item.code && <CodeBlock code={item.code} />}
@@ -60,6 +61,23 @@ export function ItemView({ item, response, onChange, revealed = false, keyboard 
         </section>
       )}
     </article>
+  )
+}
+
+/** The files in the program's folder (modules it imports, data it reads), each under its path. */
+function ItemFiles({ files, program }: { files: Record<string, string>; program: boolean }) {
+  return (
+    <section aria-label="Files in the program's folder" className="space-y-2">
+      {Object.entries(files).map(([path, text]) => (
+        <div key={path}>
+          <p className="font-mono text-xs font-medium text-slate-500">{path}</p>
+          <div className="mt-1">
+            <CodeBlock code={text === '' ? '(empty file)' : text.replace(/\n$/, '')} />
+          </div>
+        </div>
+      ))}
+      {program && <p className="font-mono text-xs font-medium text-slate-500">main.py (the program)</p>}
+    </section>
   )
 }
 
