@@ -1,0 +1,25 @@
+[
+  {
+    "id": "x.3-e1",
+    "objectiveId": "x.3",
+    "subpoints": ["x.3.2", "x.3.3"],
+    "kind": "function",
+    "title": "Host report",
+    "prompt": "A support tool prints a short report about the machine it runs on. Write two functions using the `platform` module.\n\n1. `version_numbers()` returns the Python version as a tuple of three `int` values, for example `(3, 12, 1)`.\n2. `host_line()` returns a string `system/machine`, built from `platform.system()` and `platform.machine()`, for example `\"Linux/x86_64\"`.\n\nThe values depend on the machine, so the checks only look at types and shapes.",
+    "starter": "import platform\n\n\ndef version_numbers():\n    # python_version_tuple() holds strings\n    pass\n\n\ndef host_line():\n    # system and machine joined with a slash\n    pass\n",
+    "solution": "import platform\n\n\ndef version_numbers():\n    return tuple(int(part) for part in platform.python_version_tuple())\n\n\ndef host_line():\n    return platform.system() + \"/\" + platform.machine()\n",
+    "hints": [
+      "`platform.python_version_tuple()` returns a tuple of strings, not numbers.",
+      "Convert each part with `int()` and wrap the result in `tuple(...)`.",
+      "For `host_line`, join `platform.system()`, a `\"/\"` and `platform.machine()`."
+    ],
+    "checks": [
+      { "call": "type(version_numbers())", "expect": "tuple" },
+      { "call": "len(version_numbers())", "expect": "3" },
+      { "call": "all(type(p) is int for p in version_numbers())", "expect": "True" },
+      { "call": "version_numbers()[0]", "expect": "3" },
+      { "call": "host_line() == platform.system() + \"/\" + platform.machine()", "expect": "True" },
+      { "call": "host_line().count(\"/\")", "expect": "1" }
+    ]
+  }
+]

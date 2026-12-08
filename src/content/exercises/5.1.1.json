@@ -1,0 +1,44 @@
+[
+  {
+    "id": "5.1.1-e1",
+    "objectiveId": "5.1.1",
+    "subpoints": ["5.1.1.1", "5.1.1.4"],
+    "kind": "function",
+    "title": "Ticket prices",
+    "prompt": "A cinema sells tickets at 5 euros for children under 12 and for seniors aged 65 or more, and at 10 euros for everyone else.\n\nWrite a function `ticket_prices(ages)` that takes a list of ages and returns a list with the price for each person, in the same order. Use a list comprehension.\n\nFor example, `ticket_prices([8, 30, 70])` returns `[5, 10, 5]`.",
+    "starter": "def ticket_prices(ages):\n    # return one price per age\n    pass\n",
+    "solution": "def ticket_prices(ages):\n    return [5 if age < 12 or age >= 65 else 10 for age in ages]\n",
+    "hints": [
+      "A list comprehension has the form `[expression for item in source]`.",
+      "The price depends on the age, so the expression is a conditional expression: `value_a if condition else value_b`.",
+      "Try `[5 if age < 12 or age >= 65 else 10 for age in ages]`."
+    ],
+    "checks": [
+      { "call": "ticket_prices([8, 30, 70])", "expect": "[5, 10, 5]" },
+      { "call": "ticket_prices([11, 12, 64, 65])", "expect": "[5, 10, 10, 5]" },
+      { "call": "ticket_prices([])", "expect": "[]" },
+      { "call": "ticket_prices([40])", "expect": "[10]" }
+    ]
+  },
+  {
+    "id": "5.1.1-e2",
+    "objectiveId": "5.1.1",
+    "subpoints": ["5.1.1.1", "5.1.1.2", "5.1.1.3"],
+    "kind": "function",
+    "title": "Long words",
+    "prompt": "Write a function `long_words(text, n)` that splits `text` into words (with `split()`) and returns a dictionary that maps each word of at least `n` characters to its length. Use a dictionary comprehension. If a word appears twice, it appears once in the result.\n\nFor example, `long_words(\"red tulips and roses\", 5)` returns `{\"tulips\": 6, \"roses\": 5}`.",
+    "starter": "def long_words(text, n):\n    # return {word: length} for words with at least n characters\n    pass\n",
+    "solution": "def long_words(text, n):\n    return {word: len(word) for word in text.split() if len(word) >= n}\n",
+    "hints": [
+      "A dictionary comprehension looks like `{key: value for item in source}`.",
+      "Use the word as key and `len(word)` as value, and add an `if` clause at the end to filter by length.",
+      "`{word: len(word) for word in text.split() if len(word) >= n}`"
+    ],
+    "checks": [
+      { "call": "long_words(\"red tulips and roses\", 5)", "expect": "{\"tulips\": 6, \"roses\": 5}" },
+      { "call": "long_words(\"go go gadget\", 2)", "expect": "{\"go\": 2, \"gadget\": 6}" },
+      { "call": "long_words(\"a bb\", 3)", "expect": "{}" },
+      { "call": "long_words(\"\", 1)", "expect": "{}" }
+    ]
+  }
+]

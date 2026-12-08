@@ -1,0 +1,23 @@
+[
+  {
+    "id": "5.3.2-e1",
+    "objectiveId": "5.3.2",
+    "subpoints": ["5.3.2.1", "5.3.2.2", "5.3.2.3", "5.3.2.4"],
+    "kind": "function",
+    "title": "Passed exams",
+    "prompt": "A test is marked out of 40 points. Write a function `pass_percentages(marks)` that keeps only the marks of 20 or more (a pass) and returns them as whole percentages in a list, in the same order. Use `filter()` and `map()`, and return a real list.\n\nFor example, `pass_percentages([30, 10, 40, 20])` returns `[75, 100, 50]`. A percentage is `mark * 100 // 40`.",
+    "starter": "def pass_percentages(marks):\n    # filter the passes, map them to percentages, return a list\n    pass\n",
+    "solution": "def pass_percentages(marks):\n    passed = filter(lambda m: m >= 20, marks)\n    return list(map(lambda m: m * 100 // 40, passed))\n",
+    "hints": [
+      "`filter(function, iterable)` keeps the items for which the function returns true. `map(function, iterable)` applies the function to every item.",
+      "First filter with `lambda m: m >= 20`, then map the result with `lambda m: m * 100 // 40`.",
+      "Both return iterators in Python 3, so wrap the final result in `list(...)`."
+    ],
+    "checks": [
+      { "call": "pass_percentages([30, 10, 40, 20])", "expect": "[75, 100, 50]" },
+      { "call": "pass_percentages([5, 19])", "expect": "[]" },
+      { "call": "pass_percentages([])", "expect": "[]" },
+      { "call": "type(pass_percentages([40]))", "expect": "list" }
+    ]
+  }
+]

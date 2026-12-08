@@ -1,0 +1,24 @@
+[
+  {
+    "id": "4.4.2-e1",
+    "objectiveId": "4.4.2",
+    "subpoints": ["4.4.2.1", "4.4.2.2", "4.4.2.3", "4.4.2.4"],
+    "kind": "function",
+    "title": "Class card",
+    "prompt": "Write a function `card(cls)` that takes a class and returns a one-line description in this format: the class name, its direct base classes in parentheses separated by commas and a space, then `\" in \"` and the name of the module where it was defined.\n\nFor example, `card(bool)` returns `\"bool(int) in builtins\"`, and `card(ZeroDivisionError)` returns `\"ZeroDivisionError(ArithmeticError) in builtins\"`. For a class defined in your own program the module name is `\"__main__\"`. The starter code defines three classes of your own to try it on; keep them.",
+    "starter": "class Vehicle:\n    pass\n\n\nclass Electric:\n    pass\n\n\nclass Scooter(Vehicle, Electric):\n    pass\n\n\ndef card(cls):\n    # use __name__, __bases__ and __module__\n    pass\n",
+    "solution": "class Vehicle:\n    pass\n\n\nclass Electric:\n    pass\n\n\nclass Scooter(Vehicle, Electric):\n    pass\n\n\ndef card(cls):\n    bases = \", \".join(base.__name__ for base in cls.__bases__)\n    return f\"{cls.__name__}({bases}) in {cls.__module__}\"\n",
+    "hints": [
+      "A class carries its own name in `cls.__name__`, its module in `cls.__module__` and a tuple of parents in `cls.__bases__`.",
+      "Each base is a class too, so take `base.__name__` for every one and join the names with `\", \"`.",
+      "`bases = \", \".join(base.__name__ for base in cls.__bases__)`, then build the string with an f-string."
+    ],
+    "checks": [
+      { "call": "card(bool)", "expect": "\"bool(int) in builtins\"" },
+      { "call": "card(ZeroDivisionError)", "expect": "\"ZeroDivisionError(ArithmeticError) in builtins\"" },
+      { "call": "card(object)", "expect": "\"object() in builtins\"" },
+      { "call": "card(Vehicle)", "expect": "\"Vehicle(object) in __main__\"" },
+      { "call": "card(Scooter)", "expect": "\"Scooter(Vehicle, Electric) in __main__\"" }
+    ]
+  }
+]

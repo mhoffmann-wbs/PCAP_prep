@@ -1,0 +1,24 @@
+[
+  {
+    "id": "x.1-e1",
+    "objectiveId": "x.1",
+    "subpoints": ["x.1.1", "x.1.3", "x.1.4"],
+    "kind": "function",
+    "title": "Walking distance",
+    "prompt": "A delivery app measures a straight-line walk from the depot, `dx` blocks east and `dy` blocks north (either may be negative). Couriers count whole steps, so a partial step counts as a full one.\n\nWrite a function `walk(dx, dy)` that returns a tuple `(distance, steps)`. `distance` is the straight-line distance as a float, and `steps` is that distance rounded up to the next whole number, as an `int`.\n\nFor example, `walk(3, 4)` returns `(5.0, 5)`, and `walk(1, 1)` returns `(1.4142135623730951, 2)`.",
+    "starter": "import math\n\n\ndef walk(dx, dy):\n    # return (distance, whole steps)\n    pass\n",
+    "solution": "import math\n\n\ndef walk(dx, dy):\n    distance = math.hypot(dx, dy)\n    return distance, math.ceil(distance)\n",
+    "hints": [
+      "`math.hypot(a, b)` gives the length of the hypotenuse, and `math.ceil()` rounds up.",
+      "Compute the distance once, store it, and use the stored value for both parts of the tuple.",
+      "`distance = math.hypot(dx, dy)`, then `return distance, math.ceil(distance)`."
+    ],
+    "checks": [
+      { "call": "walk(3, 4)", "expect": "(5.0, 5)" },
+      { "call": "walk(1, 1)", "expect": "(1.4142135623730951, 2)" },
+      { "call": "walk(-3, -4)", "expect": "(5.0, 5)" },
+      { "call": "walk(0, 0)", "expect": "(0.0, 0)" },
+      { "call": "walk(5, 12)", "expect": "(13.0, 13)" }
+    ]
+  }
+]

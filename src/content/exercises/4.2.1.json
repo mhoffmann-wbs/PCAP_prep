@@ -1,0 +1,49 @@
+[
+  {
+    "id": "4.2.1-e1",
+    "objectiveId": "4.2.1",
+    "subpoints": ["4.2.1.1", "4.2.1.2", "4.2.1.4"],
+    "kind": "function",
+    "title": "Celsius or Fahrenheit",
+    "prompt": "Write a class `Thermometer` with a class variable `unit = \"C\"` and an initializer `__init__(self, value)` that stores `value` on the instance. Its method `label(self)` returns the value followed by the unit, such as `\"21C\"`, and it must read the unit through `self` so that one instance can override it.\n\nSetting `t.unit = \"F\"` on one instance must change only that thermometer: `label()` then returns `\"70F\"` for it, while `Thermometer.unit` and other thermometers still use `\"C\"`.",
+    "starter": "class Thermometer:\n    pass\n",
+    "solution": "class Thermometer:\n    unit = \"C\"\n\n    def __init__(self, value):\n        self.value = value\n\n    def label(self):\n        return f\"{self.value}{self.unit}\"\n",
+    "hints": [
+      "Put `unit = \"C\"` directly in the class body, not inside `__init__`.",
+      "In `label`, use `self.unit`. If the instance has its own `unit`, Python finds that first; otherwise it falls back to the class.",
+      "`return f\"{self.value}{self.unit}\"`"
+    ],
+    "checks": [
+      { "call": "Thermometer(21).label()", "expect": "\"21C\"" },
+      { "call": "Thermometer.unit", "expect": "\"C\"" },
+      { "call": "setattr(hot := Thermometer(70), \"unit\", \"F\")", "expect": "None" },
+      { "call": "hot.label()", "expect": "\"70F\"" },
+      { "call": "Thermometer.unit", "expect": "\"C\"" },
+      { "call": "Thermometer(5).label()", "expect": "\"5C\"" },
+      { "call": "\"unit\" in vars(Thermometer(5))", "expect": "False" }
+    ]
+  },
+  {
+    "id": "4.2.1-e2",
+    "objectiveId": "4.2.1",
+    "subpoints": ["4.2.1.1", "4.2.1.3", "4.2.1.5"],
+    "kind": "function",
+    "title": "Numbered tickets",
+    "prompt": "A queue machine hands out numbered tickets. Write a class `Ticket` with a class variable `issued = 0` that counts how many tickets have been created. Each new `Ticket()` increases `Ticket.issued` by one and stores the new count in its own instance variable `number`.\n\nSo the first ticket ever created has `number == 1`, the second `number == 2`, and `Ticket.issued` always equals the number of the latest ticket.",
+    "starter": "class Ticket:\n    pass\n",
+    "solution": "class Ticket:\n    issued = 0\n\n    def __init__(self):\n        Ticket.issued += 1\n        self.number = Ticket.issued\n",
+    "hints": [
+      "The counter must be shared by all tickets, so it lives on the class; the number belongs to one ticket, so it lives on `self`.",
+      "Inside `__init__`, update the shared counter with `Ticket.issued += 1`. Writing `self.issued += 1` would create an instance variable instead.",
+      "After increasing the counter, copy it: `self.number = Ticket.issued`."
+    ],
+    "checks": [
+      { "call": "(first := Ticket()).number == Ticket.issued", "expect": "True" },
+      { "call": "Ticket().number - first.number", "expect": "1" },
+      { "call": "Ticket.issued - first.number", "expect": "1" },
+      { "call": "[Ticket().number - first.number for _ in range(3)]", "expect": "[2, 3, 4]" },
+      { "call": "first.number == Ticket.issued - 4", "expect": "True" },
+      { "call": "\"issued\" in vars(first)", "expect": "False" }
+    ]
+  }
+]

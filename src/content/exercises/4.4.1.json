@@ -1,0 +1,25 @@
+[
+  {
+    "id": "4.4.1-e1",
+    "objectiveId": "4.4.1",
+    "subpoints": ["4.4.1.2", "4.4.1.4"],
+    "kind": "function",
+    "title": "Which methods does it have?",
+    "prompt": "A logging tool accepts many kinds of objects and needs to know what each one can do. Write a function `capabilities(obj)` that returns a list with those of the names `\"read\"`, `\"write\"` and `\"close\"` that `obj` provides as attributes, in exactly that order.\n\nFor example, an object that has `write` and `close` but no `read` gives `[\"write\", \"close\"]`. A plain list gives `[]`.\n\nThe starter code defines three small classes to try it on; keep them. `Pipe` inherits all three methods from its parents, and a class can be asked as well as an instance. Do not call the methods, only look for them.",
+    "starter": "class Printer:\n    def write(self, text):\n        pass\n\n    def close(self):\n        pass\n\n\nclass Sensor:\n    def read(self):\n        return 21\n\n\nclass Pipe(Sensor, Printer):\n    pass\n\n\ndef capabilities(obj):\n    # check each name with hasattr\n    pass\n",
+    "solution": "class Printer:\n    def write(self, text):\n        pass\n\n    def close(self):\n        pass\n\n\nclass Sensor:\n    def read(self):\n        return 21\n\n\nclass Pipe(Sensor, Printer):\n    pass\n\n\ndef capabilities(obj):\n    return [name for name in (\"read\", \"write\", \"close\") if hasattr(obj, name)]\n",
+    "hints": [
+      "`hasattr(obj, \"read\")` returns `True` or `False`; the name is a string.",
+      "Go through the three names in order and keep the ones for which `hasattr` is true.",
+      "A list comprehension with an `if hasattr(obj, name)` clause does it in one line."
+    ],
+    "checks": [
+      { "call": "capabilities([])", "expect": "[]" },
+      { "call": "capabilities(Printer())", "expect": "[\"write\", \"close\"]" },
+      { "call": "capabilities(Sensor())", "expect": "[\"read\"]" },
+      { "call": "capabilities(Pipe())", "expect": "[\"read\", \"write\", \"close\"]" },
+      { "call": "capabilities(Sensor)", "expect": "[\"read\"]" },
+      { "call": "capabilities(42)", "expect": "[]" }
+    ]
+  }
+]

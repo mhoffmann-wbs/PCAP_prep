@@ -1,0 +1,25 @@
+[
+  {
+    "id": "4.6.1-e1",
+    "objectiveId": "4.6.1",
+    "subpoints": ["4.6.1.1", "4.6.1.2", "4.6.1.3", "4.6.1.4", "4.6.1.5"],
+    "kind": "function",
+    "title": "Pets and puppies",
+    "prompt": "Write a class `Pet` with `__init__(self, name, species=\"dog\")` storing both values as attributes.\n\nThen write `Puppy(Pet)` with `__init__(self, name, age_months=2)`. A puppy is always a dog: its initializer must call the `Pet` initializer with the name and the species `\"dog\"`, and also store `age_months`.\n\nFor example, `Puppy(\"Bo\").age_months` is `2`, and `Pet(\"Tom\", \"cat\").species` is `\"cat\"`.",
+    "starter": "class Pet:\n    pass\n\n\nclass Puppy:\n    pass\n",
+    "solution": "class Pet:\n    def __init__(self, name, species=\"dog\"):\n        self.name = name\n        self.species = species\n\n\nclass Puppy(Pet):\n    def __init__(self, name, age_months=2):\n        super().__init__(name, \"dog\")\n        self.age_months = age_months\n",
+    "hints": [
+      "A default value goes in the signature: `species=\"dog\"`.",
+      "In `Puppy.__init__`, the parent initializer sets `name` and `species`; call it with `super().__init__(...)`.",
+      "`super().__init__(name, \"dog\")`, then `self.age_months = age_months`."
+    ],
+    "checks": [
+      { "call": "Pet(\"Rex\").species", "expect": "\"dog\"" },
+      { "call": "Pet(\"Tom\", \"cat\").species", "expect": "\"cat\"" },
+      { "call": "Puppy(\"Bo\").age_months", "expect": "2" },
+      { "call": "Puppy(\"Bo\", 5).age_months", "expect": "5" },
+      { "call": "Puppy(\"Bo\", 5).species", "expect": "\"dog\"" },
+      { "call": "Puppy(\"Bo\").name", "expect": "\"Bo\"" }
+    ]
+  }
+]

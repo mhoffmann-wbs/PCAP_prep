@@ -1,0 +1,23 @@
+[
+  {
+    "id": "5.1.2-e1",
+    "objectiveId": "5.1.2",
+    "subpoints": ["5.1.2.1", "5.1.2.2", "5.1.2.4"],
+    "kind": "function",
+    "title": "Free seats",
+    "prompt": "A small theatre stores its seating plan as a list of rows. Each row is a string: `\".\"` is a free seat and `\"X\"` is a taken seat.\n\nWrite a function `free_seats(plan)` that returns a list of `(row, seat)` tuples, counted from 0, for every free seat. Rows come first, then seats from left to right. Use one nested list comprehension.\n\nFor example, `free_seats([\"X.\", \"..\"])` returns `[(0, 1), (1, 0), (1, 1)]`.",
+    "starter": "def free_seats(plan):\n    # return the (row, seat) of every free seat\n    pass\n",
+    "solution": "def free_seats(plan):\n    return [(r, s) for r, row in enumerate(plan) for s, seat in enumerate(row) if seat == \".\"]\n",
+    "hints": [
+      "You need two `for` clauses: one over the rows, one over the seats in a row. `enumerate()` gives the numbers.",
+      "The outer clause comes first: `for r, row in enumerate(plan)`, then `for s, seat in enumerate(row)`, then the `if`.",
+      "`[(r, s) for r, row in enumerate(plan) for s, seat in enumerate(row) if seat == \".\"]`"
+    ],
+    "checks": [
+      { "call": "free_seats([\"X.\", \"..\"])", "expect": "[(0, 1), (1, 0), (1, 1)]" },
+      { "call": "free_seats([\"XXX\", \"XXX\"])", "expect": "[]" },
+      { "call": "free_seats([\"..X\", \"X..\"])", "expect": "[(0, 0), (0, 1), (1, 1), (1, 2)]" },
+      { "call": "free_seats([])", "expect": "[]" }
+    ]
+  }
+]

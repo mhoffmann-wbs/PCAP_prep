@@ -1,0 +1,26 @@
+[
+  {
+    "id": "x.5-e1",
+    "objectiveId": "x.5",
+    "subpoints": ["x.5.1", "x.5.2", "x.5.3"],
+    "kind": "function",
+    "title": "Guarded average",
+    "prompt": "A grade book assumes its input is clean. Write two functions.\n\n1. `average(marks)` returns the mean of a list of marks as a float. It must use `assert` twice: the list must not be empty (message `\"no marks\"`), and every mark must be between 0 and 100 inclusive (message `\"marks must be 0-100\"`).\n2. `try_average(marks)` calls `average` and returns its result, or the assertion message (a string) if an `AssertionError` is raised.\n\nFor example, `try_average([60, 80])` returns `70.0`, and `try_average([])` returns `\"no marks\"`.",
+    "starter": "def average(marks):\n    # assert the two assumptions, then compute the mean\n    pass\n\n\ndef try_average(marks):\n    # return the average or the assertion message\n    pass\n",
+    "solution": "def average(marks):\n    assert marks, \"no marks\"\n    assert all(0 <= m <= 100 for m in marks), \"marks must be 0-100\"\n    return sum(marks) / len(marks)\n\n\ndef try_average(marks):\n    try:\n        return average(marks)\n    except AssertionError as err:\n        return str(err)\n",
+    "hints": [
+      "`assert condition, \"message\"` raises `AssertionError(\"message\")` when the condition is false.",
+      "An empty list is falsy, so `assert marks, \"no marks\"` covers the first rule; `all()` covers the second.",
+      "In `try_average`, use `try` / `except AssertionError as err` and return `str(err)`."
+    ],
+    "checks": [
+      { "call": "average([60, 80])", "expect": "70.0" },
+      { "call": "average([100])", "expect": "100.0" },
+      { "call": "average([])", "raises": "AssertionError" },
+      { "call": "average([50, 101])", "raises": "AssertionError" },
+      { "call": "try_average([60, 80])", "expect": "70.0" },
+      { "call": "try_average([])", "expect": "\"no marks\"" },
+      { "call": "try_average([50, 150])", "expect": "\"marks must be 0-100\"" }
+    ]
+  }
+]

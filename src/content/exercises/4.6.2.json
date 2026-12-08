@@ -1,0 +1,26 @@
+[
+  {
+    "id": "4.6.2-e1",
+    "objectiveId": "4.6.2",
+    "subpoints": ["4.6.2.1", "4.6.2.2", "4.6.2.3"],
+    "kind": "function",
+    "title": "Safe orders",
+    "prompt": "Write a class `Order` for a shop. Its initializer is `__init__(self, item, quantity=1, express=False)` and stores the three values as attributes of the same names. It must check its arguments:\n\n- `item` must be a non-empty string; an empty string raises `ValueError`.\n- `quantity` must be an `int`, otherwise raise `TypeError`.\n- `quantity` must be at least 1, otherwise raise `ValueError`.\n\nKeyword arguments must work, so `Order(quantity=3, item=\"pen\")` and `Order(\"pen\", express=True)` are both valid.",
+    "starter": "class Order:\n    pass\n",
+    "solution": "class Order:\n    def __init__(self, item, quantity=1, express=False):\n        if not item:\n            raise ValueError(\"item must not be empty\")\n        if not isinstance(quantity, int):\n            raise TypeError(\"quantity must be an int\")\n        if quantity < 1:\n            raise ValueError(\"quantity must be at least 1\")\n        self.item = item\n        self.quantity = quantity\n        self.express = express\n",
+    "hints": [
+      "Defaults in the signature (`quantity=1`) make those arguments optional.",
+      "Check the arguments at the top of `__init__` and `raise` before assigning anything.",
+      "Use `isinstance(quantity, int)` for the type check (`TypeError`) and `quantity < 1` for the range check (`ValueError`)."
+    ],
+    "checks": [
+      { "call": "Order(\"pen\").quantity", "expect": "1" },
+      { "call": "Order(\"pen\", express=True).express", "expect": "True" },
+      { "call": "Order(quantity=3, item=\"pen\").quantity", "expect": "3" },
+      { "call": "Order(\"pen\").express", "expect": "False" },
+      { "call": "Order(\"\")", "raises": "ValueError" },
+      { "call": "Order(\"pen\", 0)", "raises": "ValueError" },
+      { "call": "Order(\"pen\", \"2\")", "raises": "TypeError" }
+    ]
+  }
+]

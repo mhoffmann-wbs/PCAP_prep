@@ -1,0 +1,24 @@
+[
+  {
+    "id": "6.1.2-e1",
+    "objectiveId": "6.1.2",
+    "subpoints": ["6.1.2.1", "6.1.2.4", "6.1.2.5"],
+    "kind": "function",
+    "title": "Longest winning streak",
+    "prompt": "The function `longest_streak(results)` should return the length of the longest run of consecutive `\"W\"` entries in a list of match results (`\"W\"` for win, `\"L\"` for loss). The code runs without errors, but it sometimes gives the wrong answer. For example, `longest_streak([\"L\", \"W\", \"W\"])` returns `0`, and it should return `2`.\n\nFind the logic error and fix it. Add a `print()` of `best` and `current` inside the loop if you want to watch the values. The function must keep its name and return value.",
+    "starter": "def longest_streak(results):\n    best = 0\n    current = 0\n    for r in results:\n        if r == \"W\":\n            current += 1\n        else:\n            best = max(best, current)\n            current = 0\n    return best\n",
+    "solution": "def longest_streak(results):\n    best = 0\n    current = 0\n    for r in results:\n        if r == \"W\":\n            current += 1\n        else:\n            current = 0\n        best = max(best, current)\n    return best\n",
+    "hints": [
+      "Trace `[\"L\", \"W\", \"W\"]` by hand: when is `best` updated? Look at what happens when the list ends in the middle of a streak.",
+      "`best` is only updated when a loss ends a streak. A streak at the end of the list is never compared.",
+      "Update `best` after every result, not only in the `else` branch, or compare once more after the loop."
+    ],
+    "checks": [
+      { "call": "longest_streak([\"L\", \"W\", \"W\"])", "expect": "2" },
+      { "call": "longest_streak([\"W\", \"W\", \"L\", \"W\"])", "expect": "2" },
+      { "call": "longest_streak([\"W\", \"W\", \"W\"])", "expect": "3" },
+      { "call": "longest_streak([\"L\"])", "expect": "0" },
+      { "call": "longest_streak([])", "expect": "0" }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "5.4.1-e1",
+    "objectiveId": "5.4.1",
+    "subpoints": ["5.4.1.2", "5.4.1.4", "5.4.1.5"],
+    "kind": "io",
+    "title": "Append to the log",
+    "prompt": "A program keeps a log in the file `log.txt`, which already exists. Read one line from the user. If the line is not empty, add it to the end of `log.txt` as a new line (without losing the old content) and print `logged`.\n\nIf the line is empty, write `empty message` to the standard error stream, print nothing to standard output and leave the file alone.\n\nFor example, with `log.txt` containing `start` and the input `disk full`, the file becomes `start` and `disk full` on two lines, and the program prints `logged`.",
+    "starter": "import sys\n\nmessage = input()\n",
+    "solution": "import sys\n\nmessage = input()\nif message:\n    with open(\"log.txt\", \"a\") as log:\n        log.write(message + \"\\n\")\n    print(\"logged\")\nelse:\n    print(\"empty message\", file=sys.stderr)\n",
+    "hints": [
+      "Which mode adds to the end of a file instead of replacing it? Not `w`.",
+      "Open with `\"a\"` inside a `with` block and write `message + \"\\n\"`, because `write()` does not add a newline.",
+      "For the empty line use `print(\"empty message\", file=sys.stderr)`. Output on `sys.stderr` is not part of standard output."
+    ],
+    "cases": [
+      { "stdin": "disk full\n", "stdout": "logged\n", "writes": {"log.txt": "start\ndisk full\n"} },
+      { "stdin": "\n", "stdout": "", "writes": {"log.txt": "start\n"} }
+    ],
+    "files": {
+      "log.txt": "start\n"
+    }
+  }
+]

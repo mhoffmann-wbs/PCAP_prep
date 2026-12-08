@@ -1,0 +1,25 @@
+[
+  {
+    "id": "4.1.1-e1",
+    "objectiveId": "4.1.1",
+    "subpoints": ["4.1.1.2", "4.1.1.5"],
+    "kind": "function",
+    "title": "One checkout, many payment methods",
+    "prompt": "A web shop accepts three payment methods. Each one charges a fee on an amount given in cents, and the checkout code should not care which kind it is handed.\n\nWrite three classes, each with a method `fee(self, amount)` that returns the fee in cents as an `int`:\n\n- `CardPayment`: 2% of the amount, rounded down (use `amount * 2 // 100`).\n- `BankTransfer`: a flat 50.\n- `Voucher`: always 0.\n\nThen write a function `total_fees(methods, amount)` that returns the sum of `fee(amount)` over a list of payment objects. It must only call `fee`, never look at the class of an object.\n\nFor example, `total_fees([CardPayment(), BankTransfer()], 1000)` returns `70`.",
+    "starter": "class CardPayment:\n    pass\n\n\nclass BankTransfer:\n    pass\n\n\nclass Voucher:\n    pass\n\n\ndef total_fees(methods, amount):\n    # add up the fee of every payment method\n    pass\n",
+    "solution": "class CardPayment:\n    def fee(self, amount):\n        return amount * 2 // 100\n\n\nclass BankTransfer:\n    def fee(self, amount):\n        return 50\n\n\nclass Voucher:\n    def fee(self, amount):\n        return 0\n\n\ndef total_fees(methods, amount):\n    return sum(method.fee(amount) for method in methods)\n",
+    "hints": [
+      "Each class needs its own `fee` method; the three methods have the same name and parameters but different bodies.",
+      "`total_fees` can loop over `methods` and call `method.fee(amount)` without checking the type.",
+      "`return sum(method.fee(amount) for method in methods)`"
+    ],
+    "checks": [
+      { "call": "CardPayment().fee(1000)", "expect": "20" },
+      { "call": "BankTransfer().fee(1000)", "expect": "50" },
+      { "call": "Voucher().fee(1000)", "expect": "0" },
+      { "call": "total_fees([CardPayment(), BankTransfer()], 1000)", "expect": "70" },
+      { "call": "total_fees([Voucher(), CardPayment(), CardPayment()], 2500)", "expect": "100" },
+      { "call": "total_fees([], 500)", "expect": "0" }
+    ]
+  }
+]

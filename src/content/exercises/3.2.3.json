@@ -1,0 +1,46 @@
+[
+  {
+    "id": "3.2.3-e1",
+    "objectiveId": "3.2.3",
+    "subpoints": ["3.2.3.1", "3.2.3.3"],
+    "kind": "function",
+    "title": "Every match position",
+    "prompt": "A proofreader wants to know where a word appears in a text.\n\nWrite a function `positions(text, word)` that returns a list with the index of every occurrence of `word` in `text`, in increasing order. Occurrences may overlap. If there is none, return an empty list. Use `find()` with its start argument, not a loop over every index.\n\nFor example, `positions(\"banana\", \"an\")` returns `[1, 3]`, and `positions(\"aaaa\", \"aa\")` returns `[0, 1, 2]`.",
+    "starter": "def positions(text, word):\n    # collect the index of each occurrence\n    pass\n",
+    "solution": "def positions(text, word):\n    found = []\n    i = text.find(word)\n    while i != -1:\n        found.append(i)\n        i = text.find(word, i + 1)\n    return found\n",
+    "hints": [
+      "`text.find(word)` returns the first index or `-1`. A second argument says where to start looking.",
+      "Keep the index of the last match, and search again starting one place after it, until `find()` returns `-1`.",
+      "`i = text.find(word)`, then `while i != -1:` append `i` and set `i = text.find(word, i + 1)`."
+    ],
+    "checks": [
+      { "call": "positions(\"banana\", \"an\")", "expect": "[1, 3]" },
+      { "call": "positions(\"aaaa\", \"aa\")", "expect": "[0, 1, 2]" },
+      { "call": "positions(\"hello\", \"z\")", "expect": "[]" },
+      { "call": "positions(\"abcabc\", \"abc\")", "expect": "[0, 3]" },
+      { "call": "positions(\"\", \"a\")", "expect": "[]" }
+    ]
+  },
+  {
+    "id": "3.2.3-e2",
+    "objectiveId": "3.2.3",
+    "subpoints": ["3.2.3.5"],
+    "kind": "function",
+    "title": "Anagram test",
+    "prompt": "Two words are anagrams if they use the same letters the same number of times, ignoring case.\n\nWrite a function `is_anagram(a, b)` that returns `True` if `a` and `b` are anagrams and `False` otherwise. Use `sorted()` to order the characters.\n\nFor example, `is_anagram(\"Listen\", \"Silent\")` returns `True`, and `is_anagram(\"tea\", \"tee\")` returns `False`.",
+    "starter": "def is_anagram(a, b):\n    # compare the sorted letters\n    pass\n",
+    "solution": "def is_anagram(a, b):\n    return sorted(a.lower()) == sorted(b.lower())\n",
+    "hints": [
+      "`sorted()` on a string returns a list of its characters in order.",
+      "Make both words lowercase first so `L` and `l` count as the same letter.",
+      "Compare `sorted(a.lower())` with `sorted(b.lower())` and return the result."
+    ],
+    "checks": [
+      { "call": "is_anagram(\"Listen\", \"Silent\")", "expect": "True" },
+      { "call": "is_anagram(\"tea\", \"tee\")", "expect": "False" },
+      { "call": "is_anagram(\"abc\", \"abcd\")", "expect": "False" },
+      { "call": "is_anagram(\"\", \"\")", "expect": "True" },
+      { "call": "is_anagram(\"Dusty\", \"Study\")", "expect": "True" }
+    ]
+  }
+]

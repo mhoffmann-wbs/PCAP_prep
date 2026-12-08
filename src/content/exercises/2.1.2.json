@@ -1,0 +1,23 @@
+[
+  {
+    "id": "2.1.2-e1",
+    "objectiveId": "2.1.2",
+    "subpoints": ["2.1.2.1", "2.1.2.2", "2.1.2.4"],
+    "kind": "function",
+    "title": "Trace the conversion",
+    "prompt": "Write a function `convert(text)` that returns a tuple `(value, steps)`. `steps` is a list of strings recording which parts of a `try` statement ran, in order.\n\n- In the `try` block, convert `text` with `int()`, and the value is that number. Add `\"try\"` to `steps` first.\n- If a `ValueError` is raised, add `\"except\"` and let the value be `-1`.\n- If the conversion worked, add `\"else\"`.\n- In every case, add `\"finally\"` last.\n\nFor example, `convert(\"7\")` returns `(7, [\"try\", \"else\", \"finally\"])` and `convert(\"x\")` returns `(-1, [\"try\", \"except\", \"finally\"])`.",
+    "starter": "def convert(text):\n    steps = []\n    # build the try / except / else / finally statement\n    pass\n",
+    "solution": "def convert(text):\n    steps = []\n    value = -1\n    try:\n        steps.append(\"try\")\n        number = int(text)\n    except ValueError:\n        steps.append(\"except\")\n    else:\n        steps.append(\"else\")\n        value = number\n    finally:\n        steps.append(\"finally\")\n    return value, steps\n",
+    "hints": [
+      "`else` runs only when the `try` block raised nothing; `finally` runs in both cases.",
+      "Start with `value = -1`, so the failing path needs no extra code, and set `value` in the `else` branch.",
+      "Return `value, steps` after the whole statement, so `finally` has already added its entry."
+    ],
+    "checks": [
+      { "call": "convert('7')", "expect": "(7, ['try', 'else', 'finally'])" },
+      { "call": "convert('x')", "expect": "(-1, ['try', 'except', 'finally'])" },
+      { "call": "convert('')", "expect": "(-1, ['try', 'except', 'finally'])" },
+      { "call": "convert('-3')", "expect": "(-3, ['try', 'else', 'finally'])" }
+    ]
+  }
+]

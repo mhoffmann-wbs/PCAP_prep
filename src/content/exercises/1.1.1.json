@@ -1,0 +1,52 @@
+[
+  {
+    "id": "1.1.1-e1",
+    "objectiveId": "1.1.1",
+    "subpoints": ["1.1.1.2", "1.1.1.3", "1.1.1.7"],
+    "kind": "function",
+    "title": "Two converters, one name",
+    "prompt": "A trip planner has two helper modules, `metric.py` and `imperial.py`. Both define a function called `convert(value)`: the metric one turns kilometres into metres, the imperial one turns miles into metres.\n\nWrite a function `total_metres(km, miles)` that returns the total distance in metres. Import both `convert` functions so that neither one hides the other, and give each a name that says what it does.\n\nFor example, `total_metres(2, 1)` returns `3609`.",
+    "starter": "# import the two convert functions under different names\n\n\ndef total_metres(km, miles):\n    pass\n",
+    "solution": "from metric import convert as km_to_m\nfrom imperial import convert as miles_to_m\n\n\ndef total_metres(km, miles):\n    return km_to_m(km) + miles_to_m(miles)\n",
+    "hints": [
+      "Two `from ... import convert` lines would collide: the second `convert` replaces the first in your namespace.",
+      "Use `as` to give each imported function its own name, for example `from metric import convert as km_to_m`.",
+      "Import both with aliases, then return `km_to_m(km) + miles_to_m(miles)`."
+    ],
+    "checks": [
+      { "call": "total_metres(2, 1)", "expect": "3609" },
+      { "call": "total_metres(0, 0)", "expect": "0" },
+      { "call": "total_metres(5, 0)", "expect": "5000" },
+      { "call": "total_metres(0, 3)", "expect": "4827" }
+    ],
+    "files": {
+      "metric.py": "def convert(value):\n    return value * 1000\n",
+      "imperial.py": "def convert(value):\n    return value * 1609\n"
+    }
+  },
+  {
+    "id": "1.1.1-e2",
+    "objectiveId": "1.1.1",
+    "subpoints": ["1.1.1.1", "1.1.1.6"],
+    "kind": "io",
+    "title": "Tax through a nested package",
+    "prompt": "The folder holds a package `shop` with a subpackage `shop.pricing`, and inside it a module `tax.py` with a constant `RATE` and a function `add_tax(amount)` that returns the gross price rounded to two decimals.\n\nWrite a program that reads a net price as a `float` and prints two lines: `Gross: ` followed by the gross price with two decimals, and `Rate: ` followed by `RATE` as a whole percentage. Import the module with a plain `import` and use fully qualified names (no `from` and no alias).\n\n```\n10\nGross: 12.00\nRate: 20%\n```",
+    "starter": "price = float(input())\n",
+    "solution": "import shop.pricing.tax\n\nprice = float(input())\nprint(f\"Gross: {shop.pricing.tax.add_tax(price):.2f}\")\nprint(f\"Rate: {shop.pricing.tax.RATE:.0%}\")\n",
+    "hints": [
+      "`import shop.pricing.tax` binds the name `shop`; the module is reached as `shop.pricing.tax`.",
+      "Call `shop.pricing.tax.add_tax(price)` and read `shop.pricing.tax.RATE`.",
+      "The format spec `:.2f` gives two decimals and `:.0%` turns `0.2` into `20%`."
+    ],
+    "cases": [
+      { "stdin": "10\n", "stdout": "Gross: 12.00\nRate: 20%\n" },
+      { "stdin": "49.5\n", "stdout": "Gross: 59.40\nRate: 20%\n" },
+      { "stdin": "0\n", "stdout": "Gross: 0.00\nRate: 20%\n" }
+    ],
+    "files": {
+      "shop/__init__.py": "",
+      "shop/pricing/__init__.py": "",
+      "shop/pricing/tax.py": "RATE = 0.2\n\n\ndef add_tax(amount):\n    return round(amount * (1 + RATE), 2)\n"
+    }
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1.3.1-e1",
+    "objectiveId": "1.3.1",
+    "subpoints": ["1.3.1.3"],
+    "kind": "function",
+    "title": "Read a requirements file",
+    "prompt": "A deployment tool needs the content of a `requirements.txt` as a dictionary. Write a function `parse_requirements(lines)` that takes a list of lines (strings, no newline) and returns a dict that maps each package name to its version requirement, written without spaces.\n\n- `requests==2.31` becomes `\"requests\": \"==2.31\"`; `flask>=2.0` becomes `\"flask\": \">=2.0\"`.\n- A package without a version, such as `rich`, maps to `\"\"`.\n- Blank lines and lines that start with `#` are skipped. A `#` after a requirement starts a comment that is ignored.\n- Spaces around the operator are allowed: `numpy >= 1.26` is the same as `numpy>=1.26`.\n\nOperators you can meet: `==`, `>=`, `<=`, `~=`, `!=`, `>`, `<`.",
+    "starter": "def parse_requirements(lines):\n    # return a dict: name -> version requirement\n    pass\n",
+    "solution": "def parse_requirements(lines):\n    result = {}\n    for line in lines:\n        line = line.split(\"#\")[0].replace(\" \", \"\")\n        if not line:\n            continue\n        end = len(line)\n        for i, ch in enumerate(line):\n            if ch in \"=<>!~\":\n                end = i\n                break\n        result[line[:end]] = line[end:]\n    return result\n",
+    "hints": [
+      "Clean each line first: cut off everything from `#` on with `line.split(\"#\")[0]` and remove the spaces. An empty result means skip the line.",
+      "Every operator starts with one of the characters `=<>!~`. The name ends where the first of them appears.",
+      "Find the index `end` of the first operator character (or `len(line)` if there is none), then store `result[line[:end]] = line[end:]`."
+    ],
+    "checks": [
+      { "call": "parse_requirements(['requests==2.31', 'flask>=2.0'])", "expect": "{'requests': '==2.31', 'flask': '>=2.0'}" },
+      { "call": "parse_requirements(['rich'])", "expect": "{'rich': ''}" },
+      { "call": "parse_requirements(['# web stack', '', 'django~=5.0  # LTS'])", "expect": "{'django': '~=5.0'}" },
+      { "call": "parse_requirements(['numpy >= 1.26', 'pytest<8'])", "expect": "{'numpy': '>=1.26', 'pytest': '<8'}" },
+      { "call": "parse_requirements([])", "expect": "{}" }
+    ]
+  }
+]

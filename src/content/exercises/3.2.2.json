@@ -1,0 +1,45 @@
+[
+  {
+    "id": "3.2.2-e1",
+    "objectiveId": "3.2.2",
+    "subpoints": ["3.2.2.2", "3.2.2.3"],
+    "kind": "function",
+    "title": "Password rules",
+    "prompt": "A sign-up form accepts a password only if it passes three rules: at least 8 characters, at least one digit, and at least one uppercase letter.\n\nWrite a function `password_ok(pw)` that returns `True` when all three rules hold and `False` otherwise.\n\nFor example, `password_ok(\"Tulip2024x\")` returns `True`, and `password_ok(\"tulip2024x\")` returns `False` because it has no uppercase letter.",
+    "starter": "def password_ok(pw):\n    # check length, a digit and an uppercase letter\n    pass\n",
+    "solution": "def password_ok(pw):\n    has_digit = any(ch.isdigit() for ch in pw)\n    has_upper = any(ch.isupper() for ch in pw)\n    return len(pw) >= 8 and has_digit and has_upper\n",
+    "hints": [
+      "Check each character with `isdigit()` and `isupper()`; `any()` over a generator expression fits well.",
+      "Build two Boolean values, `has_digit` and `has_upper`, then combine them with the length test.",
+      "`return len(pw) >= 8 and has_digit and has_upper`, where each flag is `any(ch.isdigit() for ch in pw)` and similar."
+    ],
+    "checks": [
+      { "call": "password_ok(\"Tulip2024x\")", "expect": "True" },
+      { "call": "password_ok(\"tulip2024x\")", "expect": "False" },
+      { "call": "password_ok(\"TULIPTULIP\")", "expect": "False" },
+      { "call": "password_ok(\"Tu1\")", "expect": "False" },
+      { "call": "password_ok(\"Abcdefg1\")", "expect": "True" },
+      { "call": "password_ok(\"\")", "expect": "False" }
+    ]
+  },
+  {
+    "id": "3.2.2-e2",
+    "objectiveId": "3.2.2",
+    "subpoints": ["3.2.2.1", "3.2.2.2"],
+    "kind": "io",
+    "title": "Character census",
+    "prompt": "Read one line of text and sort its characters into four groups: letters, digits, whitespace and everything else. Print one line per group in this order, as the group name and its count.\n\n```\nRoom 42, floor 7!\nletters 9\ndigits 3\nspaces 3\nother 2\n```",
+    "starter": "text = input()\n",
+    "solution": "text = input()\nletters = digits = spaces = other = 0\nfor ch in text:\n    if ch.isalpha():\n        letters += 1\n    elif ch.isdigit():\n        digits += 1\n    elif ch.isspace():\n        spaces += 1\n    else:\n        other += 1\nprint(\"letters\", letters)\nprint(\"digits\", digits)\nprint(\"spaces\", spaces)\nprint(\"other\", other)\n",
+    "hints": [
+      "Loop over the characters and ask each one `isalpha()`, `isdigit()` and `isspace()`.",
+      "Use an `if` / `elif` / `elif` / `else` chain so each character is counted once, with four counters.",
+      "Start the four counters at 0, update the matching one in the chain, and print the four lines after the loop."
+    ],
+    "cases": [
+      { "stdin": "Room 42, floor 7!\n", "stdout": "letters 9\ndigits 3\nspaces 3\nother 2\n" },
+      { "stdin": "\n", "stdout": "letters 0\ndigits 0\nspaces 0\nother 0\n" },
+      { "stdin": "a1 b2\tc3\n", "stdout": "letters 3\ndigits 3\nspaces 2\nother 0\n" }
+    ]
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "x.2-e1",
+    "objectiveId": "x.2",
+    "subpoints": ["x.2.2", "x.2.3", "x.2.4"],
+    "kind": "function",
+    "title": "Raffle draw",
+    "prompt": "A club draws raffle winners from a list of names. To let members check the draw afterwards, it is made repeatable with a seed.\n\nWrite a function `draw(names, k, seed_value)` that seeds the `random` module with `seed_value`, then returns a list of `k` different names chosen with `random.sample()`. If `k` is larger than the number of names, let the error from `sample()` pass through.\n\nCalling `draw` twice with the same arguments must give the same list.",
+    "starter": "import random\n\n\ndef draw(names, k, seed_value):\n    # seed, then sample k names\n    pass\n",
+    "solution": "import random\n\n\ndef draw(names, k, seed_value):\n    random.seed(seed_value)\n    return random.sample(names, k)\n",
+    "hints": [
+      "Call `random.seed(seed_value)` before you pick, so the same seed gives the same picks.",
+      "`random.sample(population, k)` returns `k` unique elements and raises `ValueError` if `k` is too big.",
+      "Two lines: `random.seed(seed_value)` and `return random.sample(names, k)`."
+    ],
+    "checks": [
+      { "call": "draw([\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\", \"Fay\"], 3, 7)", "expect": "['Cy', 'Ben', 'Dee']" },
+      { "call": "draw([\"Ana\", \"Ben\", \"Cy\", \"Dee\"], 2, 5) == draw([\"Ana\", \"Ben\", \"Cy\", \"Dee\"], 2, 5)", "expect": "True" },
+      { "call": "sorted(draw([\"Ana\", \"Ben\", \"Cy\"], 3, 1))", "expect": "[\"Ana\", \"Ben\", \"Cy\"]" },
+      { "call": "draw([\"Ana\", \"Ben\"], 3, 1)", "raises": "ValueError" }
+    ]
+  }
+]

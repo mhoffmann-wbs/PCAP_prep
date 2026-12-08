@@ -1,0 +1,25 @@
+[
+  {
+    "id": "4.5.3-e1",
+    "objectiveId": "4.5.3",
+    "subpoints": ["4.5.3.1", "4.5.3.2"],
+    "kind": "function",
+    "title": "Sorting a mixed list",
+    "prompt": "A data-cleaning script receives lists with mixed values. Write two functions:\n\n- `summary(values)` returns a tuple `(numbers, texts, others)` of counts. A number is an `int` or a `float`, but `True` and `False` are not counted as numbers. A text is a `str`. Everything else, including `None` and booleans, counts as other.\n- `is_missing(value)` returns `True` only when `value` is the object `None`, tested by identity.\n\nFor example, `summary([1, 2.5, \"a\", True, None])` returns `(2, 1, 2)`.",
+    "starter": "def summary(values):\n    # count numbers, texts and others\n    pass\n\n\ndef is_missing(value):\n    # identity test\n    pass\n",
+    "solution": "def summary(values):\n    numbers = texts = others = 0\n    for v in values:\n        if isinstance(v, bool):\n            others += 1\n        elif isinstance(v, (int, float)):\n            numbers += 1\n        elif isinstance(v, str):\n            texts += 1\n        else:\n            others += 1\n    return (numbers, texts, others)\n\n\ndef is_missing(value):\n    return value is None\n",
+    "hints": [
+      "`isinstance(v, (int, float))` accepts either type, but `bool` is a subclass of `int`, so test for `bool` first.",
+      "Use an `if / elif / else` chain with one counter per branch.",
+      "For the second function, `value is None` is all you need."
+    ],
+    "checks": [
+      { "call": "summary([1, 2.5, \"a\", True, None])", "expect": "(2, 1, 2)" },
+      { "call": "summary([])", "expect": "(0, 0, 0)" },
+      { "call": "summary([\"x\", \"y\", 3, False])", "expect": "(1, 2, 1)" },
+      { "call": "is_missing(None)", "expect": "True" },
+      { "call": "is_missing(0)", "expect": "False" },
+      { "call": "is_missing(\"\")", "expect": "False" }
+    ]
+  }
+]

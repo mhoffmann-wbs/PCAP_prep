@@ -1,0 +1,24 @@
+[
+  {
+    "id": "4.5.2-e1",
+    "objectiveId": "4.5.2",
+    "subpoints": ["4.5.2.1", "4.5.2.2", "4.5.2.3", "4.5.2.4", "4.5.2.5"],
+    "kind": "function",
+    "title": "Pizza diamond",
+    "prompt": "A pizza builder uses a diamond-shaped hierarchy. Write four classes, each with a method `steps(self)` that returns a list of strings:\n\n- `Base`: returns `[\"dough\"]`.\n- `Cheese(Base)` and `Ham(Base)`: return what the next class in line returns, plus `\"cheese\"` or `\"ham\"` at the end.\n- `Special(Cheese, Ham)`: returns what the next class in line returns, plus `\"bake\"` at the end.\n\nUse `super().steps()` everywhere (not `Base.steps(self)`), so that each step is run exactly once. Python's method resolution order then puts `Ham` between `Cheese` and `Base`, so `Special().steps()` returns `[\"dough\", \"ham\", \"cheese\", \"bake\"]`.",
+    "starter": "class Base:\n    pass\n\n\nclass Cheese(Base):\n    pass\n\n\nclass Ham(Base):\n    pass\n\n\nclass Special(Cheese, Ham):\n    pass\n",
+    "solution": "class Base:\n    def steps(self):\n        return [\"dough\"]\n\n\nclass Cheese(Base):\n    def steps(self):\n        return super().steps() + [\"cheese\"]\n\n\nclass Ham(Base):\n    def steps(self):\n        return super().steps() + [\"ham\"]\n\n\nclass Special(Cheese, Ham):\n    def steps(self):\n        return super().steps() + [\"bake\"]\n",
+    "hints": [
+      "Only `Base` returns a fixed list; the other three build on `super().steps()`.",
+      "`super()` in `Cheese` does not mean `Base` when the object is a `Special`: it means the next class in the MRO, which is `Ham`.",
+      "Each of the three: `return super().steps() + [\"word\"]`."
+    ],
+    "checks": [
+      { "call": "Base().steps()", "expect": "[\"dough\"]" },
+      { "call": "Cheese().steps()", "expect": "[\"dough\", \"cheese\"]" },
+      { "call": "Ham().steps()", "expect": "[\"dough\", \"ham\"]" },
+      { "call": "Special().steps()", "expect": "[\"dough\", \"ham\", \"cheese\", \"bake\"]" },
+      { "call": "[c.__name__ for c in Special.__mro__]", "expect": "[\"Special\", \"Cheese\", \"Ham\", \"Base\", \"object\"]" }
+    ]
+  }
+]

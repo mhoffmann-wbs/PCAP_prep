@@ -1,0 +1,57 @@
+[
+  {
+    "id": "1.2.2-e1",
+    "objectiveId": "1.2.2",
+    "subpoints": ["1.2.2.2", "1.2.2.3", "1.2.2.4"],
+    "kind": "function",
+    "title": "Use the package front door",
+    "prompt": "The package `shapes` keeps its code in subpackages `shapes.flat` and `shapes.solid`, but its `__init__.py` re-exports the two functions `area(w, h)` and `volume(w, h, d)` so users do not need to know where they live.\n\nWrite a function `describe(w, h, d)` that returns a string like `\"area=6 volume=24\"` for `describe(2, 3, 4)`. Use a single `import shapes` and reach the functions through the package name.",
+    "starter": "# import the package\n\n\ndef describe(w, h, d):\n    pass\n",
+    "solution": "import shapes\n\n\ndef describe(w, h, d):\n    return f\"area={shapes.area(w, h)} volume={shapes.volume(w, h, d)}\"\n",
+    "hints": [
+      "After `import shapes`, the names exported by `shapes/__init__.py` are attributes of `shapes`.",
+      "Call `shapes.area(w, h)` and `shapes.volume(w, h, d)`; `area` takes two arguments and `volume` three.",
+      "Build the string with an f-string: `f\"area={shapes.area(w, h)} volume={shapes.volume(w, h, d)}\"`."
+    ],
+    "checks": [
+      { "call": "describe(2, 3, 4)", "expect": "'area=6 volume=24'" },
+      { "call": "describe(1, 1, 1)", "expect": "'area=1 volume=1'" },
+      { "call": "describe(5, 0, 7)", "expect": "'area=0 volume=0'" }
+    ],
+    "files": {
+      "shapes/__init__.py": "from .flat.rect import area\nfrom .solid.box import volume\n",
+      "shapes/flat/__init__.py": "",
+      "shapes/flat/rect.py": "def area(w, h):\n    return w * h\n",
+      "shapes/solid/__init__.py": "",
+      "shapes/solid/box.py": "def volume(w, h, d):\n    return w * h * d\n"
+    }
+  },
+  {
+    "id": "1.2.2-e2",
+    "objectiveId": "1.2.2",
+    "subpoints": ["1.2.2.4", "1.2.2.5"],
+    "kind": "function",
+    "title": "Which imports are broken?",
+    "prompt": "A build script wants to know which dotted module names in a list cannot be imported from the package `app`.\n\nWrite a function `broken_imports(names)` that tries to import every dotted name in `names` (use `importlib.import_module`) and returns the list of names that fail, in the original order. A name fails when Python raises `ImportError` (this includes `ModuleNotFoundError`). Names that import fine are not in the result.\n\nFor example, `broken_imports([\"app\", \"app.nothing\"])` returns `[\"app.nothing\"]`.",
+    "starter": "import importlib\n\n\ndef broken_imports(names):\n    pass\n",
+    "solution": "import importlib\n\n\ndef broken_imports(names):\n    broken = []\n    for name in names:\n        try:\n            importlib.import_module(name)\n        except ImportError:\n            broken.append(name)\n    return broken\n",
+    "hints": [
+      "`importlib.import_module(\"app.models\")` imports a module from a dotted name and raises an exception when that fails.",
+      "Wrap the call in `try` / `except ImportError` inside a loop, and collect the names that fail.",
+      "`ModuleNotFoundError` is a subclass of `ImportError`, so `except ImportError` also catches a module that exists but fails to import a name."
+    ],
+    "checks": [
+      { "call": "broken_imports(['app', 'app.models.user', 'app.helpers'])", "expect": "[]" },
+      { "call": "broken_imports(['app.model.user', 'app.models.user', 'app.models.admin'])", "expect": "['app.model.user', 'app.models.admin']" },
+      { "call": "broken_imports(['app.broken', 'app.helpers'])", "expect": "['app.broken']" },
+      { "call": "broken_imports([])", "expect": "[]" }
+    ],
+    "files": {
+      "app/__init__.py": "",
+      "app/helpers.py": "def slug(text):\n    return text.lower().replace(\" \", \"-\")\n",
+      "app/broken.py": "from app.models.user import Admin\n",
+      "app/models/__init__.py": "",
+      "app/models/user.py": "class User:\n    pass\n"
+    }
+  }
+]

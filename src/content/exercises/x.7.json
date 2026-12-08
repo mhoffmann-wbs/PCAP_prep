@@ -1,0 +1,25 @@
+[
+  {
+    "id": "x.7-e1",
+    "objectiveId": "x.7",
+    "subpoints": ["x.7.1", "x.7.2", "x.7.3"],
+    "kind": "function",
+    "title": "Make it visible",
+    "prompt": "A log viewer must show hidden characters. Write a function `visible(text)` that returns a copy of `text` in which every tab is replaced by the two characters `\\t`, every newline by `\\n`, and every backslash by two backslashes. All other characters stay as they are.\n\nFor example, `visible(\"a\\tb\")` returns a string of four characters: `a`, a backslash, `t` and `b`. Go through the string one character at a time.",
+    "starter": "def visible(text):\n    # build the new string character by character\n    pass\n",
+    "solution": "SHOWN = {\"\\t\": \"\\\\t\", \"\\n\": \"\\\\n\", \"\\\\\": \"\\\\\\\\\"}\n\n\ndef visible(text):\n    result = \"\"\n    for ch in text:\n        if ch in SHOWN:\n            result += SHOWN[ch]\n        else:\n            result += ch\n    return result\n",
+    "hints": [
+      "In a string literal, a backslash starts an escape sequence, so write `\"\\\\t\"` for the two characters backslash and `t`.",
+      "Loop over `text`; use `ch in \"\\t\\n\\\\\"` or a dictionary to decide whether a character needs replacing.",
+      "A dictionary `{\"\\t\": \"\\\\t\", \"\\n\": \"\\\\n\", \"\\\\\": \"\\\\\\\\\"}` and `result += SHOWN[ch]` for the special characters, otherwise `result += ch`."
+    ],
+    "checks": [
+      { "call": "visible(\"a\\tb\")", "expect": "\"a\\\\tb\"" },
+      { "call": "visible(\"x\\ny\")", "expect": "\"x\\\\ny\"" },
+      { "call": "visible(\"C:\\\\dir\")", "expect": "\"C:\\\\\\\\dir\"" },
+      { "call": "visible(\"plain\")", "expect": "\"plain\"" },
+      { "call": "visible(\"\")", "expect": "\"\"" },
+      { "call": "len(visible(\"\\t\"))", "expect": "2" }
+    ]
+  }
+]

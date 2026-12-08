@@ -1,0 +1,53 @@
+[
+  {
+    "id": "5.4.2-e1",
+    "objectiveId": "5.4.2",
+    "subpoints": ["5.4.2.1", "5.4.2.2", "5.4.2.5"],
+    "kind": "function",
+    "title": "Error lines",
+    "prompt": "Write a function `error_lines(path)` that opens the text file `path` and returns a list of the lines that contain the word `ERROR`, without the line breaks, in file order. If the file does not exist, return an empty list. Use `with` so the file is always closed.\n\nFor example, for a file with the lines `1 INFO ok` and `2 ERROR disk`, the result is `[\"2 ERROR disk\"]`.",
+    "starter": "def error_lines(path):\n    # return the lines that contain ERROR, or [] for a missing file\n    pass\n",
+    "solution": "def error_lines(path):\n    try:\n        with open(path) as f:\n            return [line.rstrip(\"\\n\") for line in f.readlines() if \"ERROR\" in line]\n    except FileNotFoundError:\n        return []\n",
+    "hints": [
+      "`open(path)` inside a `with` block closes the file for you. `readlines()` returns the lines as a list, each ending with `\"\\n\"`.",
+      "A missing file raises `FileNotFoundError` from `open()`. Wrap the `with` block in `try` and catch it.",
+      "Filter with `\"ERROR\" in line` and strip the line break with `line.rstrip(\"\\n\")`."
+    ],
+    "checks": [
+      { "call": "error_lines(\"app.log\")", "expect": "[\"2025-03-01 ERROR disk full\", \"2025-03-02 ERROR timeout\"]" },
+      { "call": "error_lines(\"quiet.log\")", "expect": "[]" },
+      { "call": "error_lines(\"missing.log\")", "expect": "[]" }
+    ],
+    "files": {
+      "app.log": "2025-03-01 INFO started\n2025-03-01 ERROR disk full\n2025-03-02 INFO resumed\n2025-03-02 ERROR timeout\n",
+      "quiet.log": "all fine\n"
+    }
+  },
+  {
+    "id": "5.4.2-e2",
+    "objectiveId": "5.4.2",
+    "subpoints": ["5.4.2.1", "5.4.2.3", "5.4.2.4"],
+    "kind": "function",
+    "title": "Invert a file",
+    "prompt": "Write a function `invert_file(src, dst)` that reads the binary file `src`, and writes a new binary file `dst` in which every byte `b` is replaced by `255 - b`. Return the number of bytes processed.\n\nRead the data into a `bytearray`, change it in place, and write it with `write()`. Open both files with the right binary modes and use `with`.\n\nFor example, the bytes `0, 1, 255` become `255, 254, 0`, and the function returns `3`.\n\nThe work folder holds `hi.bin` (the three bytes of `Hi!`) and an empty `empty.bin`. Inverting a file twice gives back the original.",
+    "starter": "def invert_file(src, dst):\n    # read src, invert every byte, write dst, return the count\n    pass\n",
+    "solution": "def invert_file(src, dst):\n    with open(src, \"rb\") as f:\n        data = bytearray(f.read())\n    for i in range(len(data)):\n        data[i] = 255 - data[i]\n    with open(dst, \"wb\") as f:\n        f.write(data)\n    return len(data)\n",
+    "hints": [
+      "Binary modes are `\"rb\"` to read and `\"wb\"` to write. `read()` then returns `bytes`, which cannot be changed.",
+      "`bytearray(f.read())` makes a mutable copy. Indexing it gives integers, and you can assign to `data[i]`.",
+      "Loop with `for i in range(len(data))`, set `data[i] = 255 - data[i]`, then write the whole bytearray in a second `with` block."
+    ],
+    "checks": [
+      { "call": "invert_file(\"hi.bin\", \"out.bin\")", "expect": "3" },
+      { "call": "open(\"out.bin\", \"rb\").read()", "expect": "b\"\\xb7\\x96\\xde\"" },
+      { "call": "invert_file(\"out.bin\", \"back.bin\")", "expect": "3" },
+      { "call": "open(\"back.bin\", \"rb\").read()", "expect": "b\"Hi!\"" },
+      { "call": "invert_file(\"empty.bin\", \"none.bin\")", "expect": "0" },
+      { "call": "open(\"none.bin\", \"rb\").read()", "expect": "b\"\"" }
+    ],
+    "files": {
+      "hi.bin": "Hi!",
+      "empty.bin": ""
+    }
+  }
+]

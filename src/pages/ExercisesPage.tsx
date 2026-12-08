@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { CodeBlock, Inline } from '../components/Inline'
+import { ProgramFiles } from '../components/ProgramFiles'
 import { ErrorHelp, RunnerPanel } from '../components/RunnerPanel'
 import { EXAM_PROFILES, OBJECTIVES, OBJECTIVE_BY_ID } from '../content/blueprint'
 import { EXERCISES, EXERCISE_BY_ID } from '../content/exercises'
@@ -181,9 +182,9 @@ function ExerciseView({ exercise: ex }: { exercise: Exercise }) {
       <section className="rounded-lg border border-slate-200 bg-white p-4">
         <Prompt text={ex.prompt} />
         {ex.files && (
-          <p className="mt-3 text-sm text-slate-600">
-            Files available to <code className="font-mono">open()</code>: {Object.keys(ex.files).join(', ')}
-          </p>
+          <div className="mt-3">
+            <ProgramFiles files={ex.files} program={false} />
+          </div>
         )}
         {ex.kind === 'io' && ex.cases.some((c) => c.stdin) && (
           <p className="mt-3 text-sm text-slate-600">

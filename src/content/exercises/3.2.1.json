@@ -1,0 +1,25 @@
+[
+  {
+    "id": "3.2.1-e1",
+    "objectiveId": "3.2.1",
+    "subpoints": ["3.2.1.3", "3.2.1.4"],
+    "kind": "function",
+    "title": "Alphabet order check",
+    "prompt": "A library clerk sorts titles by comparing them with the relational operators, with no case folding.\n\nWrite a function `compare(a, b)` that returns `-1` if `a` comes before `b`, `1` if `a` comes after `b`, and `0` if the strings are equal. Use the plain comparison of the strings, so letter case and code points decide.\n\nFor example, `compare(\"apple\", \"banana\")` returns `-1`, and `compare(\"Zebra\", \"apple\")` also returns `-1`, because every uppercase letter comes before every lowercase letter.",
+    "starter": "def compare(a, b):\n    # return -1, 0 or 1\n    pass\n",
+    "solution": "def compare(a, b):\n    if a < b:\n        return -1\n    if a > b:\n        return 1\n    return 0\n",
+    "hints": [
+      "Strings support `<`, `>` and `==` directly. You do not need `lower()`.",
+      "Test `a < b` first, then `a > b`, and fall through to the equal case.",
+      "`if a < b: return -1`, then `if a > b: return 1`, and finally `return 0`."
+    ],
+    "checks": [
+      { "call": "compare(\"apple\", \"banana\")", "expect": "-1" },
+      { "call": "compare(\"Zebra\", \"apple\")", "expect": "-1" },
+      { "call": "compare(\"apple\", \"Apple\")", "expect": "1" },
+      { "call": "compare(\"cat\", \"cat\")", "expect": "0" },
+      { "call": "compare(\"cat\", \"category\")", "expect": "-1" },
+      { "call": "compare(\"\", \"a\")", "expect": "-1" }
+    ]
+  }
+]

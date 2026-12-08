@@ -1,0 +1,26 @@
+[
+  {
+    "id": "x.8-e1",
+    "objectiveId": "x.8",
+    "subpoints": ["x.8.1", "x.8.2", "x.8.3"],
+    "kind": "function",
+    "title": "Status file reader",
+    "prompt": "A monitor reads a status file. Write a function `read_status(path)` that opens the file with `open()`, reads its first line, closes the file with `close()` and returns the line without the newline.\n\nIf the file does not exist, return the string `\"missing\"`. If opening or reading fails for any other operating system reason, return `\"error\"`. Tell the cases apart with the `errno` attribute of the `OSError` and the constant `errno.ENOENT`; never print error numbers.\n\nA file `status.txt` containing `up` is in the work folder.",
+    "starter": "import errno\n\n\ndef read_status(path):\n    # open, read one line, close; handle OSError\n    pass\n",
+    "solution": "import errno\n\n\ndef read_status(path):\n    try:\n        stream = open(path)\n    except OSError as err:\n        if err.errno == errno.ENOENT:\n            return \"missing\"\n        return \"error\"\n    try:\n        return stream.readline().strip()\n    finally:\n        stream.close()\n",
+    "hints": [
+      "`open()` raises `FileNotFoundError`, a kind of `OSError`, for a missing file.",
+      "In `except OSError as err`, compare `err.errno` with `errno.ENOENT`.",
+      "Open inside `try`, handle the error, then read with `readline()` and call `stream.close()` in a `finally` block."
+    ],
+    "files": {
+      "status.txt": "up\n"
+    },
+    "checks": [
+      { "call": "read_status(\"status.txt\")", "expect": "\"up\"" },
+      { "call": "read_status(\"nope.txt\")", "expect": "\"missing\"" },
+      { "call": "read_status(\"no/such/dir/x.txt\")", "expect": "\"missing\"" },
+      { "call": "read_status(\".\")", "expect": "\"error\"" }
+    ]
+  }
+]

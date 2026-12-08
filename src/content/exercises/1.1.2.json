@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1.1.2-e1",
+    "objectiveId": "1.1.2",
+    "subpoints": ["1.1.2.1", "1.1.2.2"],
+    "kind": "function",
+    "title": "Public names of a module",
+    "prompt": "The modules `toolkit.py` and `hidden_only.py` are in the work folder, and the starter code imports both. Write a function `public_names(module)` that takes a module object and returns a list of the names it contains that do not start with an underscore, sorted alphabetically (the order `dir()` already gives).\n\nFor example, if a module has `area`, `Shape`, `_cache` and `__doc__`, the result is `[\"Shape\", \"area\"]`. Your function must work for any module, not only `toolkit`.",
+    "starter": "import toolkit\nimport hidden_only\n\n\ndef public_names(module):\n    # use dir() and keep the names that do not start with \"_\"\n    pass\n",
+    "solution": "import toolkit\nimport hidden_only\n\n\ndef public_names(module):\n    return [name for name in dir(module) if not name.startswith(\"_\")]\n",
+    "hints": [
+      "`dir(module)` returns a sorted list of every name in the module, including the ones with underscores.",
+      "Filter with `name.startswith(\"_\")`; names that start with `_` are skipped.",
+      "`return [name for name in dir(module) if not name.startswith(\"_\")]`"
+    ],
+    "checks": [
+      { "call": "public_names(toolkit)", "expect": "[\"PI\", \"Shape\", \"area\", \"math\"]" },
+      { "call": "public_names(hidden_only)", "expect": "[]" },
+      { "call": "len(dir(hidden_only)) > len(public_names(hidden_only))", "expect": "True" }
+    ],
+    "files": {
+      "toolkit.py": "import math\n\nPI = math.pi\n_cache = {}\n\n\nclass Shape:\n    pass\n\n\ndef area(r):\n    return PI * r * r\n\n\ndef _helper():\n    pass\n",
+      "hidden_only.py": "_secret = 1\n_other = 2\n"
+    }
+  }
+]

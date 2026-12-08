@@ -1,0 +1,23 @@
+[
+  {
+    "id": "x.4-e1",
+    "objectiveId": "x.4",
+    "subpoints": ["x.4.2"],
+    "kind": "io",
+    "title": "Star import audit",
+    "prompt": "The folder contains a module `geometry.py` with the functions `square`, `cube`, `tesseract` and `_check`, and an `__all__` list. Write a program that imports everything with `from geometry import *` and then reports which of the four names ended up in your program.\n\nFor each name, in the order `square`, `cube`, `tesseract`, `_check`, print the name, a space and `True` or `False`: whether the name is available in the program's global names. Predict the answer from `__all__` in the module below, then check it.\n\n```\nsquare True\n```\n\nThe line above shows the format; the other three lines follow the same pattern.",
+    "starter": "# geometry.py is in the same folder\nnames = [\"square\", \"cube\", \"tesseract\", \"_check\"]\n",
+    "solution": "from geometry import *\n\nnames = [\"square\", \"cube\", \"tesseract\", \"_check\"]\nfor name in names:\n    print(name, name in globals())\n",
+    "hints": [
+      "Put `from geometry import *` at the top of your program, then ask for each name.",
+      "`globals()` is a dictionary of the program's global names, so `name in globals()` answers the question.",
+      "Loop over `names` and `print(name, name in globals())`."
+    ],
+    "files": {
+      "geometry.py": "\"\"\"Solid shapes.\"\"\"\n\n__all__ = [\"square\", \"cube\"]\n\n\ndef _check(x):\n    return x > 0\n\n\ndef square(x):\n    return x * x\n\n\ndef cube(x):\n    return x * x * x\n\n\ndef tesseract(x):\n    return x ** 4\n"
+    },
+    "cases": [
+      { "stdin": "", "stdout": "square True\ncube True\ntesseract False\n_check False\n" }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "4.2.2-e1",
+    "objectiveId": "4.2.2",
+    "subpoints": ["4.2.2.1", "4.2.2.2", "4.2.2.4"],
+    "kind": "function",
+    "title": "Peeking into a vault",
+    "prompt": "The class `Vault` below hides its code behind a double underscore. Do not change the class. Write two functions:\n\n- `stored_names(obj)` returns the sorted list of names stored in the instance's namespace (the keys of its `__dict__`).\n- `read_code(vault)` returns the hidden code of a `Vault`, reading the attribute from outside the class.\n\nFor `Vault(\"Ana\", 1234)`, `stored_names` returns `[\"_Vault__code\", \"owner\"]`, which shows that name mangling only renames the attribute, it does not make it private.",
+    "starter": "class Vault:\n    def __init__(self, owner, code):\n        self.owner = owner\n        self.__code = code\n\n\ndef stored_names(obj):\n    # the sorted keys of the instance namespace\n    pass\n\n\ndef read_code(vault):\n    # read the mangled attribute from outside\n    pass\n",
+    "solution": "class Vault:\n    def __init__(self, owner, code):\n        self.owner = owner\n        self.__code = code\n\n\ndef stored_names(obj):\n    return sorted(obj.__dict__)\n\n\ndef read_code(vault):\n    return vault._Vault__code\n",
+    "hints": [
+      "`obj.__dict__` is a dictionary of the instance's attributes; `sorted()` of a dictionary sorts its keys.",
+      "Inside a class, `__code` is stored as `_Vault__code`. From outside you must use that full name.",
+      "`return sorted(obj.__dict__)` and `return vault._Vault__code`"
+    ],
+    "checks": [
+      { "call": "stored_names(Vault(\"Ana\", 1234))", "expect": "[\"_Vault__code\", \"owner\"]" },
+      { "call": "read_code(Vault(\"Ana\", 1234))", "expect": "1234" },
+      { "call": "read_code(Vault(\"Bo\", \"x7\"))", "expect": "\"x7\"" }
+    ]
+  }
+]

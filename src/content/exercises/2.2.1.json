@@ -1,0 +1,48 @@
+[
+  {
+    "id": "2.2.1-e1",
+    "objectiveId": "2.2.1",
+    "subpoints": ["2.2.1.1", "2.2.1.2", "2.2.1.3"],
+    "kind": "function",
+    "title": "Out-of-stock exception",
+    "prompt": "Define a custom exception class `OutOfStock` that inherits from `Exception`. Its constructor takes `item` and `available`, stores them as attributes with the same names, and gives the exception the message `\"<item>: only <available> left\"`, so `str(OutOfStock(\"tea\", 1))` is `\"tea: only 1 left\"`.\n\nThen write `take(stock, item, qty)`: it returns the count left after removing `qty` from `stock[item]` (and updates the dict), or raises `OutOfStock(item, stock[item])` if there are fewer than `qty` units.",
+    "starter": "class OutOfStock(Exception):\n    pass\n\n\ndef take(stock, item, qty):\n    pass\n",
+    "solution": "class OutOfStock(Exception):\n    def __init__(self, item, available):\n        super().__init__(f\"{item}: only {available} left\")\n        self.item = item\n        self.available = available\n\n\ndef take(stock, item, qty):\n    if stock[item] < qty:\n        raise OutOfStock(item, stock[item])\n    stock[item] -= qty\n    return stock[item]\n",
+    "hints": [
+      "Write an `__init__(self, item, available)` and store both values on `self`.",
+      "Call `super().__init__(message)` with the finished message string; that is what `str()` shows.",
+      "In `take`, compare `stock[item]` with `qty`, and `raise OutOfStock(item, stock[item])` when it is too small."
+    ],
+    "checks": [
+      { "call": "str(OutOfStock('tea', 1))", "expect": "'tea: only 1 left'" },
+      { "call": "OutOfStock('tea', 1).item", "expect": "'tea'" },
+      { "call": "OutOfStock('tea', 1).available", "expect": "1" },
+      { "call": "issubclass(OutOfStock, Exception)", "expect": "True" },
+      { "call": "take({'tea': 5}, 'tea', 2)", "expect": "3" },
+      { "call": "take({'tea': 1}, 'tea', 2)", "raises": "OutOfStock" }
+    ]
+  },
+  {
+    "id": "2.2.1-e2",
+    "objectiveId": "2.2.1",
+    "subpoints": ["2.2.1.1", "2.2.1.2", "2.2.1.4"],
+    "kind": "function",
+    "title": "Shop error hierarchy",
+    "prompt": "Build a small exception hierarchy for a checkout.\n\n- `ShopError` inherits from `Exception`.\n- `PaymentError` inherits from `ShopError`.\n- `CardDeclined` inherits from `PaymentError`.\n\nThen write `pay(balance, amount)`. It raises `PaymentError` if `amount` is zero or negative, raises `CardDeclined` if `amount` is larger than `balance`, and otherwise returns the balance after paying. Because of the hierarchy, a caller can catch `ShopError` and get all three families of problem.",
+    "starter": "# define the three exception classes\n\n\ndef pay(balance, amount):\n    pass\n",
+    "solution": "class ShopError(Exception):\n    pass\n\n\nclass PaymentError(ShopError):\n    pass\n\n\nclass CardDeclined(PaymentError):\n    pass\n\n\ndef pay(balance, amount):\n    if amount <= 0:\n        raise PaymentError(\"amount must be positive\")\n    if amount > balance:\n        raise CardDeclined(\"not enough balance\")\n    return balance - amount\n",
+    "hints": [
+      "Each class only needs a name and a base class; the body can be `pass`.",
+      "`class CardDeclined(PaymentError):` makes it a kind of `PaymentError`, and therefore also a kind of `ShopError`.",
+      "In `pay`, check `amount <= 0` first, then `amount > balance`, and return `balance - amount` last."
+    ],
+    "checks": [
+      { "call": "pay(50, 20)", "expect": "30" },
+      { "call": "pay(50, 0)", "raises": "PaymentError" },
+      { "call": "pay(50, 80)", "raises": "CardDeclined" },
+      { "call": "issubclass(CardDeclined, ShopError)", "expect": "True" },
+      { "call": "issubclass(PaymentError, CardDeclined)", "expect": "False" },
+      { "call": "CardDeclined.__mro__[1].__name__", "expect": "'PaymentError'" }
+    ]
+  }
+]

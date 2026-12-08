@@ -1,0 +1,42 @@
+[
+  {
+    "id": "x.6-e1",
+    "objectiveId": "x.6",
+    "subpoints": ["x.6.1", "x.6.3", "x.6.4"],
+    "kind": "function",
+    "title": "Parse a score line",
+    "prompt": "A quiz app receives results as one string with entries separated by commas, each entry written `name:score`. Spaces around names, scores and commas are unreliable.\n\nWrite a function `parse_scores(line)` that returns a dictionary mapping each name to its score as an `int`.\n\nFor example, `parse_scores(\" ann: 5, bob :7 ,cy:  9 \")` returns `{\"ann\": 5, \"bob\": 7, \"cy\": 9}`.",
+    "starter": "def parse_scores(line):\n    # split into entries, then each entry into name and score\n    pass\n",
+    "solution": "def parse_scores(line):\n    scores = {}\n    for entry in line.split(\",\"):\n        name, score = entry.split(\":\")\n        scores[name.strip()] = int(score.strip())\n    return scores\n",
+    "hints": [
+      "Split the line at the commas first, then split every entry at the colon.",
+      "`strip()` removes the surrounding spaces; apply it to the name and to the score.",
+      "`name, score = entry.split(\":\")`, then `scores[name.strip()] = int(score.strip())`."
+    ],
+    "checks": [
+      { "call": "parse_scores(\" ann: 5, bob :7 ,cy:  9 \")", "expect": "{\"ann\": 5, \"bob\": 7, \"cy\": 9}" },
+      { "call": "parse_scores(\"zed:10\")", "expect": "{\"zed\": 10}" },
+      { "call": "parse_scores(\"a:1,b:2,a:3\")", "expect": "{\"a\": 3, \"b\": 2}" }
+    ]
+  },
+  {
+    "id": "x.6-e2",
+    "objectiveId": "x.6",
+    "subpoints": ["x.6.1", "x.6.2", "x.6.3", "x.6.4"],
+    "kind": "io",
+    "title": "Slug maker",
+    "prompt": "Turn a headline into a web address part. Read one line, split it into words (any amount of whitespace between words, and possibly at the ends), make every word lowercase, and join the words with single hyphens. Print the result, then a second line with the number of words and the text `words`.\n\n```\n  Big   News  Today \nbig-news-today\n3 words\n```",
+    "starter": "headline = input()\n",
+    "solution": "headline = input()\nwords = headline.lower().split()\nprint(\"-\".join(words))\nprint(len(words), \"words\")\n",
+    "hints": [
+      "`split()` without an argument splits on any run of whitespace and ignores the ends.",
+      "Make the text lowercase, split it, and keep the list of words.",
+      "`print(\"-\".join(words))`, then `print(len(words), \"words\")`."
+    ],
+    "cases": [
+      { "stdin": "  Big   News  Today \n", "stdout": "big-news-today\n3 words\n" },
+      { "stdin": "Hello\n", "stdout": "hello\n1 words\n" },
+      { "stdin": "Python Is\tFun\n", "stdout": "python-is-fun\n3 words\n" }
+    ]
+  }
+]

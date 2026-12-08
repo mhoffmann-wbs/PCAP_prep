@@ -1,0 +1,46 @@
+[
+  {
+    "id": "2.1.1-e1",
+    "objectiveId": "2.1.1",
+    "subpoints": ["2.1.1.2"],
+    "kind": "function",
+    "title": "Forgiving number reader",
+    "prompt": "A sensor log sometimes contains text that is not a number, and sometimes `None` for a missing reading.\n\nWrite a function `to_number(value)` that returns `int(value)`. If the conversion fails with a `ValueError` or a `TypeError`, return `0` instead. Handle both exceptions in a single `except` branch.\n\nFor example, `to_number(\"12\")` returns `12`, and both `to_number(\"abc\")` and `to_number(None)` return `0`.",
+    "starter": "def to_number(value):\n    pass\n",
+    "solution": "def to_number(value):\n    try:\n        return int(value)\n    except (ValueError, TypeError):\n        return 0\n",
+    "hints": [
+      "`int(\"abc\")` raises `ValueError` and `int(None)` raises `TypeError`.",
+      "One `except` branch can name several exceptions if you put them in a tuple.",
+      "`except (ValueError, TypeError):` then `return 0`."
+    ],
+    "checks": [
+      { "call": "to_number('12')", "expect": "12" },
+      { "call": "to_number('abc')", "expect": "0" },
+      { "call": "to_number(None)", "expect": "0" },
+      { "call": "to_number(3.9)", "expect": "3" },
+      { "call": "to_number('')", "expect": "0" }
+    ]
+  },
+  {
+    "id": "2.1.1-e2",
+    "objectiveId": "2.1.1",
+    "subpoints": ["2.1.1.1", "2.1.1.3", "2.1.1.4", "2.1.1.5"],
+    "kind": "function",
+    "title": "Price per unit report",
+    "prompt": "Write a function `price_per_unit(totals, item, count)` that returns `totals[item] / count`, but never raises for the cases below.\n\n- If `item` is not in `totals`, return `\"unknown item \"` followed by the missing key.\n- For any other `Exception`, return `\"failed: \"` followed by the name of the exception class.\n\nCatch the specific case first and the general one second, and capture the exception object with `as`. For example, `price_per_unit({\"tea\": 10}, \"tea\", 4)` returns `2.5`, `price_per_unit({\"tea\": 10}, \"gin\", 4)` returns `\"unknown item gin\"`, and a count of `0` returns `\"failed: ZeroDivisionError\"`.",
+    "starter": "def price_per_unit(totals, item, count):\n    pass\n",
+    "solution": "def price_per_unit(totals, item, count):\n    try:\n        return totals[item] / count\n    except KeyError as err:\n        return f\"unknown item {err.args[0]}\"\n    except Exception as err:\n        return f\"failed: {type(err).__name__}\"\n",
+    "hints": [
+      "Put the division inside `try:`. A missing key raises `KeyError`, a zero count raises `ZeroDivisionError`.",
+      "Write `except KeyError as err:` before `except Exception as err:`. The key that was missing is `err.args[0]`.",
+      "`type(err).__name__` gives the class name as a string, e.g. `\"ZeroDivisionError\"`."
+    ],
+    "checks": [
+      { "call": "price_per_unit({'tea': 10}, 'tea', 4)", "expect": "2.5" },
+      { "call": "price_per_unit({'tea': 10}, 'gin', 4)", "expect": "'unknown item gin'" },
+      { "call": "price_per_unit({'tea': 10}, 'tea', 0)", "expect": "'failed: ZeroDivisionError'" },
+      { "call": "price_per_unit({'tea': 10}, 'tea', 'x')", "expect": "'failed: TypeError'" },
+      { "call": "price_per_unit({'tea': 10}, 'tea', 5)", "expect": "2.0" }
+    ]
+  }
+]

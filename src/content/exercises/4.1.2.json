@@ -1,0 +1,26 @@
+[
+  {
+    "id": "4.1.2-e1",
+    "objectiveId": "4.1.2",
+    "subpoints": ["4.1.2.1", "4.1.2.2", "4.1.2.4", "4.1.2.5"],
+    "kind": "function",
+    "title": "Plants and trees",
+    "prompt": "A garden app models plants. Write a class `Plant` with a class attribute `kingdom = \"plant\"`, an initializer `__init__(self, name)` that stores the name in an instance attribute `name`, and a method `describe(self)` that returns text like `\"Fern (plant)\"`.\n\nThen write a subclass `Tree(Plant)` whose initializer takes `name` and `height` (in metres), passes the name on to `Plant`, and stores `height` as an instance attribute. `Tree` should inherit `describe` unchanged, so `Tree(\"Oak\", 12).describe()` returns `\"Oak (plant)\"`.",
+    "starter": "class Plant:\n    pass\n\n\nclass Tree:\n    pass\n",
+    "solution": "class Plant:\n    kingdom = \"plant\"\n\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        return f\"{self.name} ({self.kingdom})\"\n\n\nclass Tree(Plant):\n    def __init__(self, name, height):\n        super().__init__(name)\n        self.height = height\n",
+    "hints": [
+      "`kingdom` is written in the class body, outside any method; `name` is set on `self` inside `__init__`.",
+      "`describe` can read both through `self`: `self.name` and `self.kingdom`.",
+      "Declare `class Tree(Plant):` and start its `__init__` with `super().__init__(name)`."
+    ],
+    "checks": [
+      { "call": "Plant.kingdom", "expect": "\"plant\"" },
+      { "call": "Plant(\"Fern\").describe()", "expect": "\"Fern (plant)\"" },
+      { "call": "Tree(\"Oak\", 12).height", "expect": "12" },
+      { "call": "Tree(\"Oak\", 12).describe()", "expect": "\"Oak (plant)\"" },
+      { "call": "issubclass(Tree, Plant)", "expect": "True" },
+      { "call": "isinstance(Tree(\"Elm\", 8), Plant)", "expect": "True" },
+      { "call": "sorted(vars(Tree(\"Oak\", 12)))", "expect": "[\"height\", \"name\"]" }
+    ]
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "4.5.1-e1",
+    "objectiveId": "4.5.1",
+    "subpoints": ["4.5.1.1", "4.5.1.2", "4.5.1.3", "4.5.1.4", "4.5.1.5"],
+    "kind": "function",
+    "title": "Managers get a bonus",
+    "prompt": "A payroll script has an `Employee` class. Write:\n\n- `Employee(name, salary)` with a method `pay(self)` that returns the monthly pay, which is `salary`.\n- `Manager(Employee)` whose initializer takes `name`, `salary` and `bonus`, and whose `pay` returns the employee pay plus the bonus. Reuse the parent's code with `super()` instead of copying it.\n\nFor example, `Manager(\"Eva\", 3000, 500).pay()` returns `3500` and `Employee(\"Tom\", 2000).pay()` returns `2000`.",
+    "starter": "class Employee:\n    pass\n\n\nclass Manager:\n    pass\n",
+    "solution": "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n\n    def pay(self):\n        return self.salary\n\n\nclass Manager(Employee):\n    def __init__(self, name, salary, bonus):\n        super().__init__(name, salary)\n        self.bonus = bonus\n\n    def pay(self):\n        return super().pay() + self.bonus\n",
+    "hints": [
+      "Put the parent in the parentheses: `class Manager(Employee):`.",
+      "`Manager.__init__` should hand `name` and `salary` to the parent with `super().__init__(...)` and keep `bonus` itself.",
+      "`pay` in `Manager` can start from `super().pay()` and add `self.bonus`."
+    ],
+    "checks": [
+      { "call": "Employee(\"Tom\", 2000).pay()", "expect": "2000" },
+      { "call": "Manager(\"Eva\", 3000, 500).pay()", "expect": "3500" },
+      { "call": "Manager(\"Eva\", 3000, 500).name", "expect": "\"Eva\"" },
+      { "call": "isinstance(Manager(\"Eva\", 1, 1), Employee)", "expect": "True" },
+      { "call": "Manager(\"Eva\", 3000, 0).pay() == Employee(\"Eva\", 3000).pay()", "expect": "True" }
+    ]
+  },
+  {
+    "id": "4.5.1-e2",
+    "objectiveId": "4.5.1",
+    "subpoints": ["4.5.1.1", "4.5.1.3", "4.5.1.4", "4.5.1.5"],
+    "kind": "function",
+    "title": "Urgent notices",
+    "prompt": "Write a class `Notice` with `__init__(self, text)` and a method `render(self)` that returns the text unchanged.\n\nThen write `UrgentNotice(Notice)` that overrides `render` so that it returns the parent's rendering in capital letters, wrapped as `\"!!! \"` + text + `\" !!!\"`. Use `super().render()` for the base text.\n\nFor example, `UrgentNotice(\"water off\").render()` returns `\"!!! WATER OFF !!!\"`.",
+    "starter": "class Notice:\n    pass\n\n\nclass UrgentNotice:\n    pass\n",
+    "solution": "class Notice:\n    def __init__(self, text):\n        self.text = text\n\n    def render(self):\n        return self.text\n\n\nclass UrgentNotice(Notice):\n    def render(self):\n        return \"!!! \" + super().render().upper() + \" !!!\"\n",
+    "hints": [
+      "`UrgentNotice` does not need its own `__init__`; it inherits the one from `Notice`.",
+      "Redefine `render` in the subclass and call `super().render()` inside it.",
+      "`return \"!!! \" + super().render().upper() + \" !!!\"`"
+    ],
+    "checks": [
+      { "call": "Notice(\"water off\").render()", "expect": "\"water off\"" },
+      { "call": "UrgentNotice(\"water off\").render()", "expect": "\"!!! WATER OFF !!!\"" },
+      { "call": "UrgentNotice(\"\").render()", "expect": "\"!!!  !!!\"" },
+      { "call": "UrgentNotice.__bases__ == (Notice,)", "expect": "True" }
+    ]
+  }
+]

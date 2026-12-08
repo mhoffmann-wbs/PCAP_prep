@@ -279,6 +279,14 @@ describe('exercises', () => {
     expect(screen.getByRole('link', { name: ex.title })).toHaveAttribute('href', `/exercises/${ex.id}`)
   })
 
+  it('shows the files an exercise brings, with their contents', async () => {
+    const ex = EXERCISES.find((e) => e.files && Object.values(e.files).some((text) => text.includes('def ')))!
+    await renderAt(`/exercises/${ex.id}`)
+    const files = screen.getByRole('region', { name: "Files in the program's folder" })
+    for (const path of Object.keys(ex.files!)) expect(within(files).getByText(path)).toBeInTheDocument()
+    expect(within(files).getAllByText(/def /, { exact: false }).length).toBeGreaterThan(0)
+  })
+
   it('reveals hints one at a time, checks the code and records a solve', async () => {
     const ex = EXERCISES.find((e) => e.kind === 'function')!
     // No worker in jsdom: report every check as passed.

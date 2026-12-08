@@ -1,0 +1,23 @@
+[
+  {
+    "id": "5.2.2-e1",
+    "objectiveId": "5.2.2",
+    "subpoints": ["5.2.2.2", "5.2.2.3", "5.2.2.4"],
+    "kind": "function",
+    "title": "First room that fits",
+    "prompt": "A conference centre keeps its rooms as a list of `(name, capacity)` tuples. Write a function `find_room(rooms, guests)` that returns the name of the first room whose capacity is at least `guests`. If no room is big enough, it returns the string `\"none\"`.\n\nUse a `for` loop with an `else` clause: the loop stops with `break` when a room is found, and the `else` part handles the case that it was not.\n\nFor example, `find_room([(\"Oak\", 10), (\"Elm\", 40)], 25)` returns `\"Elm\"`.",
+    "starter": "def find_room(rooms, guests):\n    # return the first room that fits, or \"none\"\n    pass\n",
+    "solution": "def find_room(rooms, guests):\n    for name, capacity in rooms:\n        if capacity >= guests:\n            found = name\n            break\n    else:\n        found = \"none\"\n    return found\n",
+    "hints": [
+      "Loop over the tuples with `for name, capacity in rooms:` and test the capacity.",
+      "When a room fits, remember its name and `break`. The `else` clause of the loop runs only if the loop was not left by `break`.",
+      "Put `else:` at the same indentation as `for` and set `found = \"none\"` there. Return `found` after both."
+    ],
+    "checks": [
+      { "call": "find_room([(\"Oak\", 10), (\"Elm\", 40)], 25)", "expect": "\"Elm\"" },
+      { "call": "find_room([(\"Oak\", 10), (\"Elm\", 40)], 10)", "expect": "\"Oak\"" },
+      { "call": "find_room([(\"Oak\", 10)], 11)", "expect": "\"none\"" },
+      { "call": "find_room([], 1)", "expect": "\"none\"" }
+    ]
+  }
+]

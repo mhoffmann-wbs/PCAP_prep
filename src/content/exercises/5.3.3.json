@@ -1,0 +1,48 @@
+[
+  {
+    "id": "5.3.3-e1",
+    "objectiveId": "5.3.3",
+    "subpoints": ["5.3.3.1", "5.3.3.2", "5.3.3.4", "5.3.3.5"],
+    "kind": "function",
+    "title": "Discount factory",
+    "prompt": "A web shop wants one function per discount campaign. Write a function `make_discount(percent)` that returns a function. The returned function takes a price in cents and returns the reduced price in cents, rounded down: `price * (100 - percent) // 100`.\n\nFor example, `make_discount(10)(2000)` returns `1800`, and `make_discount(25)(999)` returns `749`.",
+    "starter": "def make_discount(percent):\n    # return a function that applies this discount\n    pass\n",
+    "solution": "def make_discount(percent):\n    def apply(price):\n        return price * (100 - percent) // 100\n    return apply\n",
+    "hints": [
+      "Define a function inside `make_discount` and return it (without calling it).",
+      "The inner function can read `percent` from the enclosing function, so it needs only `price` as a parameter.",
+      "`def apply(price): return price * (100 - percent) // 100`, then `return apply`."
+    ],
+    "checks": [
+      { "call": "make_discount(10)(2000)", "expect": "1800" },
+      { "call": "make_discount(25)(999)", "expect": "749" },
+      { "call": "make_discount(0)(500)", "expect": "500" },
+      { "call": "(ten := make_discount(10))(1000)", "expect": "900" },
+      { "call": "(half := make_discount(50))(1000)", "expect": "500" },
+      { "call": "ten(1000)", "expect": "900" }
+    ]
+  },
+  {
+    "id": "5.3.3-e2",
+    "objectiveId": "5.3.3",
+    "subpoints": ["5.3.3.1", "5.3.3.2", "5.3.3.3"],
+    "kind": "function",
+    "title": "Score keeper",
+    "prompt": "Write a function `make_score_keeper()` that returns a function `add(points)`. Each call of `add` adds `points` to a running total that is remembered between calls, and returns the new total. Every score keeper has its own total, starting at 0.\n\nFor example, after `keeper = make_score_keeper()`, the calls `keeper(5)` and `keeper(10)` return `5` and `15`. A second keeper made later starts again at 0.",
+    "starter": "def make_score_keeper():\n    # return an add(points) function that keeps a running total\n    pass\n",
+    "solution": "def make_score_keeper():\n    total = 0\n\n    def add(points):\n        nonlocal total\n        total += points\n        return total\n\n    return add\n",
+    "hints": [
+      "The total must live in `make_score_keeper`, not in `add`, so it survives between calls.",
+      "Assigning to `total` inside `add` would create a new local variable. Declare it with `nonlocal total` first.",
+      "`total = 0` in the outer function; in `add`: `nonlocal total`, `total += points`, `return total`."
+    ],
+    "checks": [
+      { "call": "(keeper := make_score_keeper())(5)", "expect": "5" },
+      { "call": "keeper(10)", "expect": "15" },
+      { "call": "keeper(-3)", "expect": "12" },
+      { "call": "(other := make_score_keeper())(1)", "expect": "1" },
+      { "call": "keeper(1)", "expect": "13" },
+      { "call": "make_score_keeper()(0)", "expect": "0" }
+    ]
+  }
+]

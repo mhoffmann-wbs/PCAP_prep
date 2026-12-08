@@ -1,0 +1,29 @@
+[
+  {
+    "id": "5.4.3-e1",
+    "objectiveId": "5.4.3",
+    "subpoints": ["5.4.3.1", "5.4.3.3", "5.4.3.4"],
+    "kind": "function",
+    "title": "Combine notes",
+    "prompt": "A folder holds small note files. Write a function `combine_notes(folder)` that uses `pathlib`. It reads every file in `folder` whose name ends with `.txt`, sorted by file name, and writes the file `combined.md` into the same folder. For each note, `combined.md` gets one line: the file name, a colon and a space, and the note's text without surrounding whitespace. The function returns the number of notes it combined.\n\nFor example, `a.txt` with `alpha` and `b.txt` with `beta` give a `combined.md` with the lines `a.txt: alpha` and `b.txt: beta`, and the function returns `2`.\n\nThe order of `iterdir()` is not guaranteed, so sort the paths yourself.",
+    "starter": "from pathlib import Path\n\n\ndef combine_notes(folder):\n    # write folder/combined.md and return the number of notes\n    pass\n",
+    "solution": "from pathlib import Path\n\n\ndef combine_notes(folder):\n    notes = sorted(p for p in Path(folder).iterdir() if p.suffix == \".txt\")\n    lines = [f\"{p.name}: {p.read_text().strip()}\\n\" for p in notes]\n    (Path(folder) / \"combined.md\").write_text(\"\".join(lines))\n    return len(notes)\n",
+    "hints": [
+      "`Path(folder).iterdir()` yields the paths in the folder. A path has `.name`, `.suffix` and `.read_text()`.",
+      "Collect `sorted(...)` of the paths whose `suffix` is `\".txt\"`, then build one line per note.",
+      "Combine paths with `/`: `Path(folder) / \"combined.md\"`, and write all lines at once with `write_text(\"\".join(lines))`."
+    ],
+    "checks": [
+      { "call": "combine_notes(\"notes\")", "expect": "2" },
+      { "call": "(Path(\"notes\") / \"combined.md\").read_text()", "expect": "\"a.txt: alpha\\nb.txt: beta\\n\"" },
+      { "call": "combine_notes(\"empty\")", "expect": "0" },
+      { "call": "Path(\"empty/combined.md\").read_text()", "expect": "\"\"" }
+    ],
+    "files": {
+      "notes/b.txt": "beta\n",
+      "notes/a.txt": "  alpha\n",
+      "notes/skip.md": "ignored\n",
+      "empty/readme.md": "nothing\n"
+    }
+  }
+]

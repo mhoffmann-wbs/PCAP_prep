@@ -1,0 +1,51 @@
+[
+  {
+    "id": "2.1.4-e1",
+    "objectiveId": "2.1.4",
+    "subpoints": ["2.1.4.1", "2.1.4.4"],
+    "kind": "function",
+    "title": "Take from stock",
+    "prompt": "A shop keeps its stock in a dict that maps item names to counts.\n\nWrite a function `take(stock, item, qty)` that removes `qty` units from `stock[item]` and returns the number left.\n\n- If `qty` is not positive, raise `ValueError` with a short message.\n- If there are fewer than `qty` units, raise `RuntimeError(\"out of stock\")`.\n- If `item` is not in `stock`, do not handle it yourself: let the `KeyError` from the dict lookup travel up to the caller.\n\nFor example, with `stock = {\"tea\": 5}`, `take(stock, \"tea\", 2)` returns `3` and leaves `stock[\"tea\"]` at `3`.",
+    "starter": "def take(stock, item, qty):\n    pass\n",
+    "solution": "def take(stock, item, qty):\n    if qty <= 0:\n        raise ValueError(\"quantity must be positive\")\n    if stock[item] < qty:\n        raise RuntimeError(\"out of stock\")\n    stock[item] -= qty\n    return stock[item]\n",
+    "hints": [
+      "Check the quantity first and `raise ValueError(...)` for zero or negative values.",
+      "Looking up `stock[item]` already raises `KeyError` for an unknown item, so you need no extra code for it.",
+      "Compare `stock[item]` with `qty`, raise `RuntimeError(\"out of stock\")` if it is smaller, otherwise subtract and return the new count."
+    ],
+    "checks": [
+      { "call": "take({'tea': 5}, 'tea', 2)", "expect": "3" },
+      { "call": "take({'tea': 5}, 'tea', 5)", "expect": "0" },
+      { "call": "take({'tea': 5}, 'tea', 0)", "raises": "ValueError" },
+      { "call": "take({'tea': 5}, 'tea', 6)", "raises": "RuntimeError" },
+      { "call": "take({'tea': 5}, 'gin', 1)", "raises": "KeyError" },
+      { "call": "take(stock := {'tea': 5}, 'tea', 2)", "expect": "3" },
+      { "call": "stock", "expect": "{'tea': 3}" }
+    ]
+  },
+  {
+    "id": "2.1.4-e2",
+    "objectiveId": "2.1.4",
+    "subpoints": ["2.1.4.2", "2.1.4.3", "2.1.4.4", "2.1.4.5"],
+    "kind": "function",
+    "title": "Log, re-raise, collect",
+    "prompt": "Write two functions that work together.\n\n`read_int(text, errors)` converts `text` with `int()` and returns the number. If that raises `ValueError`, it appends `text` to the list `errors` and then re-raises the same exception with a bare `raise`, so the caller still sees it.\n\n`read_all(texts)` calls `read_int` for every text and returns a tuple `(numbers, errors)`: the numbers that were read, in order, and the list of texts that failed. A bad text must not stop the loop.\n\nFor example, `read_all([\"1\", \"x\", \"3\"])` returns `([1, 3], [\"x\"])`.",
+    "starter": "def read_int(text, errors):\n    pass\n\n\ndef read_all(texts):\n    pass\n",
+    "solution": "def read_int(text, errors):\n    try:\n        return int(text)\n    except ValueError:\n        errors.append(text)\n        raise\n\n\ndef read_all(texts):\n    numbers = []\n    errors = []\n    for text in texts:\n        try:\n            numbers.append(read_int(text, errors))\n        except ValueError:\n            pass\n    return numbers, errors\n",
+    "hints": [
+      "In `read_int`, use `except ValueError:`, record the text, and finish with a bare `raise`; it re-raises the exception being handled.",
+      "The exception travels from `read_int` to `read_all`, so `read_all` needs its own `try` / `except ValueError` around the call.",
+      "In `read_all`, `read_int` has already put the bad text in `errors`; the `except` branch only has to keep the loop going (`pass`)."
+    ],
+    "checks": [
+      { "call": "read_int('7', [])", "expect": "7" },
+      { "call": "read_int('4', errors := [])", "expect": "4" },
+      { "call": "errors", "expect": "[]" },
+      { "call": "read_int('x', errors)", "raises": "ValueError" },
+      { "call": "errors", "expect": "['x']" },
+      { "call": "read_all(['1', 'x', '3'])", "expect": "([1, 3], ['x'])" },
+      { "call": "read_all([])", "expect": "([], [])" },
+      { "call": "read_all(['a', 'b'])", "expect": "([], ['a', 'b'])" }
+    ]
+  }
+]
