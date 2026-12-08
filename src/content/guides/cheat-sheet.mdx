@@ -1,7 +1,7 @@
 export const meta = {
   slug: 'cheat-sheet',
   title: 'Cheat sheet',
-  updated: '2026-12-07',
+  updated: '2026-12-08',
   summary:
     'The facts PCAP questions rely on, one part per syllabus section, with a last part for the PCAP-31-03 extras. Every printed output below was checked by running the code. Read it the night before; each topic has a full lesson.',
 }
@@ -11,7 +11,7 @@ export const meta = {
 - `import math` binds the name `math`; `from math import sqrt` binds only `sqrt`; `import math as m` binds only `m`. `from module import *` imports every public name (not those starting with `_`, or only those in `__all__`) and can silently overwrite names you already have.
 - `dir(obj)` lists the names an object or module provides. `sys.path` is the list of folders Python searches, in order, starting with the script's folder.
 - A module's `__name__` is `"__main__"` when it runs as a script and its module name when it's imported. Imported modules are compiled once into `__pycache__`.
-- A **package** is a folder of modules; `__init__.py` runs on the first import of the package. `pip install name` installs from PyPI; `pip freeze > requirements.txt` records versions, `pip install -r requirements.txt` restores them.
+- A **package** is a folder of modules; `__init__.py` runs on the first import of the package. `pip install name` installs from PyPI; `pip freeze > requirements.txt` records versions, `pip install -r requirements.txt` restores them (pip is PCAP-31-04 only).
 
 ## 2. Exceptions
 
@@ -116,6 +116,8 @@ True Pet True
 
 - Attribute lookup: the instance's `__dict__`, then its class, then the base classes in **MRO** order (`Class.__mro__`). Assigning through `self` creates an instance attribute that hides a class attribute of the same name.
 - `__name` inside a class becomes `_ClassName__name` (name mangling); it is still reachable under that name.
+- `hasattr(obj, "name")` and `getattr(obj, "name", default)` take the attribute name as a string. `Class.__name__`, `Class.__module__` (`"__main__"` for your own program) and `Class.__bases__` (a tuple of the direct bases) describe a class.
+- A default argument is created once: never use `[]` or `{}` as a default in `__init__`; use `None` and create the list inside.
 
 ```python
 class A:
@@ -168,6 +170,67 @@ print(make_adder(5)(1))
 - A loop's `else` runs when the loop ends without `break`.
 - File modes: `r` read (default), `w` write (truncates), `a` append, `x` create (fails if the file exists), `b` binary, `t` text (default), `+` read and write.
 
+```python
+def describe(cmd):
+    match cmd.split():
+        case ["go", place]:
+            return "going " + place
+        case ["quit"] | ["exit"]:
+            return "bye"
+        case _:
+            return "?"
+
+print(describe("go north"), describe("exit"), describe("dance now"))
+
+for n in [3, 5, 7]:
+    if n % 2 == 0:
+        break
+else:
+    print("no even number")
+
+print([*[1, 2], *[3]])
+```
+
+```output
+going north bye ?
+no even number
+[1, 2, 3]
+```
+
+```python
+from pathlib import Path
+
+folder = Path("notes")
+folder.mkdir(exist_ok=True)
+(folder / "b.txt").write_text("beta")
+(folder / "a.txt").write_text("alpha")
+print([p.name for p in sorted(folder.iterdir())], (folder / "a.txt").read_text())
+
+buf = bytearray(b"cat")
+buf[0] = ord("b")
+with open("pet.bin", "wb") as f:
+    f.write(buf)
+with open("pet.bin", "rb") as f:
+    print(f.read())
+```
+
+```output
+['a.txt', 'b.txt'] alpha
+b'bat'
+```
+
+- PCAP-31-04 only: `match`/`case`, loop `else`, unpacking with `*` to flatten, and `pathlib`. `case` patterns are tried top to bottom and only the first match runs; `case _:` is the default. A bare name such as `case x:` captures anything.
+- `with open(...)` closes the file even after an error. `readline()` keeps the `\n`; `readlines()` returns a list of lines. `sys.stderr` is a separate stream from `sys.stdout`.
+
+## 6. Testing, debugging, collaboration and AI (PCAP-31-04 only)
+
+- **Unit test**: checks one small unit (a function or class) in isolation. A test case compares the **actual result** with the **expected result**; a test suite runs many. Test typical, boundary and invalid values, keep tests independent, and rerun them after every change to catch **regressions**.
+- `assert condition, message` raises `AssertionError(message)` when the condition is false.
+- **Syntax error**: the program doesn't start. **Runtime error**: an exception while running. **Logic error**: no error, wrong result. Read a traceback from the bottom: the last line names the exception, the line above it shows where.
+- **Version control**: one logical change per commit with a clear message; work on a branch; merge through a pull request after review and green CI. A merge conflict comes from two branches changing the same lines.
+- **Code review and CI**: feedback is specific and constructive; CI runs the tests on every change. Merge only when the review is resolved and the checks pass.
+- **AI assistance**: give requirements, context, examples and constraints. Keep a human in the loop: review, run and test generated code, check that the functions and packages it names really exist, never paste secrets or personal data, and stay responsible for the result.
+
 ## PCAP-31-03 extras
 
 ```python
@@ -186,3 +249,5 @@ True False 3
 - `random.seed(n)` makes `random()`, `choice()` and `sample()` repeatable; `sample()` never repeats an element.
 - `platform.system()`, `platform.python_version_tuple()` (a tuple of strings) and friends describe the machine; their values depend on where the code runs.
 - `assert condition, message` raises `AssertionError(message)` when the condition is false.
+- `from module import *` skips names starting with `_`; if the module defines `__all__`, it imports exactly the names listed there.
+- An `OSError` has an `errno` attribute: compare it with constants such as `errno.ENOENT` (no such file) and `errno.EEXIST` (file exists), never with numbers.

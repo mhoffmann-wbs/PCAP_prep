@@ -3,7 +3,7 @@ import { EXAM_PROFILES, PCAP_31_03_SUNSET } from '../blueprint'
 export const meta = {
   slug: 'exam-day',
   title: 'Exam day',
-  updated: '2026-12-07',
+  updated: '2026-12-08',
   summary:
     'The format of both PCAP exams, how to pace yourself, how to read code questions without notes, and what to sort out before the day. Facts come from the Python Institute pages linked at the end.',
 }
@@ -14,11 +14,11 @@ export const meta = {
 |---|---|---|
 | Questions | {EXAM_PROFILES['31-04'].items} | {EXAM_PROFILES['31-03'].items} |
 | Time | {EXAM_PROFILES['31-04'].minutes} minutes | {EXAM_PROFILES['31-03'].minutes} minutes, plus 10 minutes for the NDA and tutorial |
-| Pass mark | {EXAM_PROFILES['31-04'].passPercent}% | {EXAM_PROFILES['31-03'].passPercent}% (cumulative average across all blocks) |
-| Question types | single-select, multiple-select, interactive, code-based and scenario-based | single- and multiple-select, interactive and scenario-based |
-| Credential valid for | 5 years | lifetime |
+| Pass mark | {EXAM_PROFILES['31-04'].passPercent}% (the syllabus says the passing standard is set by psychometric analysis, so recheck it before you book) | {EXAM_PROFILES['31-03'].passPercent}% (cumulative average across all blocks) |
+| Question types | single-select, multiple-select, interactive, code-based and scenario-based | single-select, multiple-select, coding, scenario-based and interactive |
+| Credential valid for | 5 years | lifetime (a 31-03 certificate keeps it after the switch) |
 | Delivered through | OpenEDG TestNow | OpenEDG TestNow or Pearson VUE |
-| On sale until | no end date announced | {PCAP_31_03_SUNSET} |
+| Released / on sale until | released October 31, 2026; no end date announced | {PCAP_31_03_SUNSET} |
 
 - PCAP-31-04 adds a sixth section, **Testing, Debugging, Collaborative Development, and AI Assistance**, with scenario questions about tests, debugging, version control, code review and AI-generated code. It drops the `math`, `random` and `platform` modules as separate topics, and adds `pip`, `match-case`, loop `else` and `pathlib`.
 - Most questions show a short program and ask what it prints, which line completes it, or which statement about it is true.
@@ -67,7 +67,7 @@ The [cheat sheet](/guides/cheat-sheet) collects the facts these traps rely on.
 
 ## If you don't pass
 
-- You can **retake after 15 days**. Depending on your voucher, a retake may need a new one.
+- You can **retake after 15 days**, with no limit on the number of attempts. Depending on your voucher, a retake may need a new one.
 - Use the time: open [Progress](/progress), drill your weak spots, and take another mock exam before rebooking.
 
 ## Sources
