@@ -1,0 +1,334 @@
+[
+  {
+    "id": "x.8-01",
+    "kind": "single",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.1"
+    ],
+    "stem": "The file data.txt exists in the working directory. What is the output of the following code?",
+    "code": "f = open(\"data.txt\")\nprint(f.closed, end=\" \")\nf.close()\nprint(f.closed)",
+    "output": "False True\n",
+    "files": {
+      "data.txt": "hello\n"
+    },
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False True",
+        "correct": true,
+        "rationale": "The stream is open until close() is called, and the closed attribute reports that."
+      },
+      {
+        "text": "True True",
+        "correct": false,
+        "rationale": "A stream returned by open() is open, so closed is False at first."
+      },
+      {
+        "text": "False False",
+        "correct": false,
+        "rationale": "close() changes the state; afterwards closed is True."
+      },
+      {
+        "text": "True False",
+        "correct": false,
+        "rationale": "This reverses the states: a new stream is open and a closed one reports True."
+      }
+    ],
+    "explanation": "open() returns an open stream, so closed is False. After close() it is True. The file object stays around after closing, but it can no longer be read or written."
+  },
+  {
+    "id": "x.8-02",
+    "kind": "single",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.1"
+    ],
+    "stem": "The file data.txt exists in the working directory. What happens when the following code runs?",
+    "code": "f = open(\"data.txt\")\nf.close()\nprint(f.read())",
+    "raises": "ValueError",
+    "files": {
+      "data.txt": "hello\n"
+    },
+    "options": [
+      {
+        "text": "It prints the file content, because close() only releases the lock.",
+        "correct": false,
+        "rationale": "Once closed, the stream cannot be read, whatever is in the file."
+      },
+      {
+        "text": "It prints an empty string.",
+        "correct": false,
+        "rationale": "An empty string is what reading a file at its end returns, not what a closed stream does."
+      },
+      {
+        "text": "It raises a ValueError because the stream is closed.",
+        "correct": true,
+        "rationale": "Reading from a closed stream raises ValueError (\"I/O operation on closed file\")."
+      },
+      {
+        "text": "It raises a FileNotFoundError because close() deletes the file.",
+        "correct": false,
+        "rationale": "close() never removes a file; it only ends the connection to it."
+      }
+    ],
+    "explanation": "close() ends the connection between the program and the file. Any later operation on the stream, such as read(), raises ValueError. The file itself is untouched."
+  },
+  {
+    "id": "x.8-03",
+    "kind": "single",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.2"
+    ],
+    "stem": "What is the output of the following code? No file named missing.txt exists.",
+    "code": "try:\n    open(\"missing.txt\")\nexcept OSError as err:\n    print(type(err).__name__)",
+    "output": "FileNotFoundError\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "OSError",
+        "correct": false,
+        "rationale": "The handler catches the exception through its base class, but the object itself is of the subclass."
+      },
+      {
+        "text": "PermissionError",
+        "correct": false,
+        "rationale": "That subclass is for files that exist but may not be accessed."
+      },
+      {
+        "text": "FileExistsError",
+        "correct": false,
+        "rationale": "That subclass is for creating a file that already exists."
+      },
+      {
+        "text": "FileNotFoundError",
+        "correct": true,
+        "rationale": "A missing file raises FileNotFoundError, a subclass of OSError, and type() reports the subclass."
+      }
+    ],
+    "explanation": "Python maps operating system errors to subclasses of OSError. A file that does not exist gives FileNotFoundError. except OSError catches it because of inheritance, but type(err) shows the real class."
+  },
+  {
+    "id": "x.8-04",
+    "kind": "single",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.3",
+      "x.8.2"
+    ],
+    "stem": "What is the output of the following code? No file named missing.txt exists.",
+    "code": "import errno\ntry:\n    open(\"missing.txt\")\nexcept OSError as err:\n    print(err.errno == errno.ENOENT)",
+    "output": "True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False",
+        "correct": false,
+        "rationale": "ENOENT (\"no such file or directory\") is exactly the code for a missing file."
+      },
+      {
+        "text": "True",
+        "correct": true,
+        "rationale": "For a missing file the error number of the OSError equals the constant errno.ENOENT."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "A comparison produces a bool, and errno is set for this error."
+      },
+      {
+        "text": "ENOENT",
+        "correct": false,
+        "rationale": "The comparison prints True or False, not the name of the constant."
+      }
+    ],
+    "explanation": "The errno attribute holds a number. errno.ENOENT is the constant for \"no such file or directory\", so the comparison is True. Comparing with the constant is portable, and a literal number is not."
+  },
+  {
+    "id": "x.8-05",
+    "kind": "single",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.3",
+      "x.8.2"
+    ],
+    "stem": "The file taken.txt exists in the working directory. What is the output of the following code?",
+    "code": "import errno\ntry:\n    open(\"taken.txt\", \"x\")\nexcept OSError as err:\n    print(err.errno == errno.EEXIST, err.errno == errno.ENOENT)",
+    "output": "True False\n",
+    "files": {
+      "taken.txt": "old\n"
+    },
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False True",
+        "correct": false,
+        "rationale": "The file exists, so this is not a \"no such file\" error."
+      },
+      {
+        "text": "True True",
+        "correct": false,
+        "rationale": "One OSError carries one error number, so it cannot equal two different constants."
+      },
+      {
+        "text": "True False",
+        "correct": true,
+        "rationale": "Mode \"x\" creates a file exclusively and fails with EEXIST when it exists already; this is not ENOENT."
+      },
+      {
+        "text": "False False",
+        "correct": false,
+        "rationale": "The error is EEXIST, so the first comparison is True."
+      }
+    ],
+    "explanation": "Opening with mode \"x\" is only allowed when the file does not exist. Here it does, so an OSError (FileExistsError) with errno EEXIST is raised. ENOENT is the error for a missing file, a different constant."
+  },
+  {
+    "id": "x.8-06",
+    "kind": "multi",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.2",
+      "x.8.3"
+    ],
+    "stem": "Which statements about errno and error numbers are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "An OSError object has an errno attribute that holds the error number.",
+        "correct": true,
+        "rationale": "This is how a program finds out which operating system error occurred."
+      },
+      {
+        "text": "Error numbers should be compared with constants such as errno.ENOENT.",
+        "correct": true,
+        "rationale": "The constants are readable and portable; the numbers can differ between systems."
+      },
+      {
+        "text": "The constants of the errno module are strings.",
+        "correct": false,
+        "rationale": "They are integers, like the errno attribute they are compared with."
+      },
+      {
+        "text": "FileNotFoundError is not a subclass of OSError.",
+        "correct": false,
+        "rationale": "It is a subclass, which is why except OSError catches it."
+      },
+      {
+        "text": "Only FileNotFoundError objects have the errno attribute.",
+        "correct": false,
+        "rationale": "The attribute belongs to OSError, so all its subclasses have it."
+      }
+    ],
+    "explanation": "OSError and its subclasses carry errno, an integer, and the errno module offers named constants for those integers. Using the names avoids hard-coded numbers that can differ between platforms. FileNotFoundError and FileExistsError are subclasses of OSError."
+  },
+  {
+    "id": "x.8-07",
+    "kind": "gap",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.1"
+    ],
+    "stem": "Complete the code so that it writes a line, makes sure the data is saved, and prints it back.",
+    "code": "f = open(\"log.txt\", \"__BLANK1__\")\nf.write(\"start\\n\")\nf.__BLANK2__()\nf = open(\"log.txt\")\nprint(f.read(), end=\"\")\nf.close()",
+    "output": "start\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "w",
+          "r"
+        ],
+        "answer": "w",
+        "rationale": "Writing needs write mode; mode \"r\" would fail because the file does not exist and cannot be written."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "close",
+          "read"
+        ],
+        "answer": "close",
+        "rationale": "close() finishes the write; read() is not allowed on a stream opened for writing."
+      }
+    ],
+    "explanation": "The file is opened with mode \"w\", written to, and closed, which guarantees the data is saved. It is then opened for reading, and read() returns \"start\\n\", which print() shows without a second newline."
+  },
+  {
+    "id": "x.8-08",
+    "kind": "order",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.1"
+    ],
+    "stem": "Put the lines in order so that the program writes a file and then prints its content.",
+    "mode": "code",
+    "lines": [
+      "out = open(\"notes.txt\", \"w\")",
+      "out.write(\"hello\")",
+      "out.close()",
+      "inp = open(\"notes.txt\")",
+      "print(inp.read())",
+      "inp.close()"
+    ],
+    "altOrders": [
+      [
+        0,
+        1,
+        3,
+        2,
+        4,
+        5
+      ],
+      [
+        0,
+        3,
+        1,
+        2,
+        4,
+        5
+      ]
+    ],
+    "output": "hello\n",
+    "rationale": "The file is opened for writing, written and closed before it is opened for reading; the stream is read and then closed last.",
+    "explanation": "If the program read the file before out.close() ran, the text could still sit in the write buffer and the file would look empty. Closing the writer first guarantees that hello is in the file."
+  },
+  {
+    "id": "x.8-09",
+    "kind": "insert",
+    "objectiveId": "x.8",
+    "subpoints": [
+      "x.8.2",
+      "x.8.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print no such file? No file named config.ini exists.",
+    "code": "import errno\ntry:\n    open(\"config.ini\")\nexcept OSError as err:\n    # >>> INSERT <<<\n        print(\"no such file\")",
+    "output": "no such file\n",
+    "options": [
+      {
+        "text": "if err.errno == errno.ENOENT:",
+        "correct": true,
+        "rationale": "A missing file gives the error number errno.ENOENT."
+      },
+      {
+        "text": "if err.errno == errno.EEXIST:",
+        "correct": false,
+        "rationale": "EEXIST means \"file exists\", the opposite situation."
+      },
+      {
+        "text": "if err.errno == \"ENOENT\":",
+        "correct": false,
+        "rationale": "errno is a number; comparing it with a string is never true."
+      },
+      {
+        "text": "if err.errno is None:",
+        "correct": false,
+        "rationale": "errno is set for operating system errors, so this is false."
+      }
+    ],
+    "explanation": "The handler compares the errno attribute with the constant for a missing file. The other conditions are false: another constant, a string that can never equal a number, and None."
+  }
+]

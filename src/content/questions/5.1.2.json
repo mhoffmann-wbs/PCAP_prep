@@ -1,0 +1,428 @@
+[
+  {
+    "id": "5.1.2-01",
+    "kind": "single",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.1",
+      "5.1.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print([a + b for a in \"xy\" for b in \"12\"])",
+    "output": "['x1', 'x2', 'y1', 'y2']\n",
+    "options": [
+      {
+        "text": "['x1', 'y1', 'x2', 'y2']",
+        "correct": false,
+        "rationale": "This would need the clauses in the opposite order, with b as the outer loop."
+      },
+      {
+        "text": "['x1', 'x2', 'y1', 'y2']",
+        "correct": true,
+        "rationale": "The first for clause is the outer loop: for each a, the inner loop runs through all of b."
+      },
+      {
+        "text": "['x1', 'y2']",
+        "correct": false,
+        "rationale": "This pairs the strings position by position, like zip(); nested clauses form every combination."
+      },
+      {
+        "text": "['x12', 'y12']",
+        "correct": false,
+        "rationale": "The expression a + b is evaluated for one b at a time, not for the whole string \"12\"."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "Clauses are read from left to right as nested loops, so for a in \"xy\" is the outer loop and for b in \"12\" the inner one. For a = \"x\" the inner loop gives x1, x2; then for a = \"y\" it gives y1, y2."
+  },
+  {
+    "id": "5.1.2-02",
+    "kind": "single",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.2",
+      "5.1.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "rows = [[1, 2, 3], [4, 5], [6]]\na = [x for r in rows for x in r]\nb = [[x * 2 for x in r] for r in rows]\nprint(len(a), len(b), b[1])",
+    "output": "6 3 [8, 10]\n",
+    "options": [
+      {
+        "text": "3 6 [8, 10]",
+        "correct": false,
+        "rationale": "The lengths are swapped: the flat result has six items, the nested one three."
+      },
+      {
+        "text": "6 6 [8, 10]",
+        "correct": false,
+        "rationale": "b keeps one inner list per row, so it has three elements, not six."
+      },
+      {
+        "text": "6 3 [8, 10]",
+        "correct": true,
+        "rationale": "a is flat with six numbers; b is nested with one inner list per row, and its second list is [8, 10]."
+      },
+      {
+        "text": "6 3 [4, 5]",
+        "correct": false,
+        "rationale": "Each value in b is doubled, so the second inner list is [8, 10]."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "a has two for clauses and no brackets around the expression, so it is flat: 3 + 2 + 1 = 6 numbers. b has a list comprehension as its expression, so it holds one list per row (3 lists); the second row [4, 5] becomes [8, 10]."
+  },
+  {
+    "id": "5.1.2-03",
+    "kind": "single",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.4",
+      "5.1.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "rows = [[1, 8], [3, 4], [9, 2]]\nprint([x for r in rows if r[0] > 2 for x in r])",
+    "output": "[3, 4, 9, 2]\n",
+    "options": [
+      {
+        "text": "[3, 4, 9, 2]",
+        "correct": true,
+        "rationale": "The if sits between the clauses, so it filters rows by their first value; the kept rows are then flattened."
+      },
+      {
+        "text": "[8, 3, 4, 9]",
+        "correct": false,
+        "rationale": "That would be the result of testing each single value x > 2 after the inner for clause."
+      },
+      {
+        "text": "[[3, 4], [9, 2]]",
+        "correct": false,
+        "rationale": "There are two for clauses and no inner brackets, so the result is flat."
+      },
+      {
+        "text": "[3, 9]",
+        "correct": false,
+        "rationale": "The filter tests whole rows by r[0], and every item of a kept row is stored, not just r[0]."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The if clause comes after for r in rows and before for x in r, so it is checked once per row: [1, 8] is dropped because 1 is not greater than 2. The rows [3, 4] and [9, 2] pass, and the inner for clause flattens them to [3, 4, 9, 2]."
+  },
+  {
+    "id": "5.1.2-04",
+    "kind": "single",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.2",
+      "5.1.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "grid = [[r * c for c in range(1, 4)] for r in range(1, 3)]\nprint(grid)",
+    "output": "[[1, 2, 3], [2, 4, 6]]\n",
+    "options": [
+      {
+        "text": "[[1, 2], [2, 4], [3, 6]]",
+        "correct": false,
+        "rationale": "This is the transposed shape, with three rows of two; the outer loop here has only two values."
+      },
+      {
+        "text": "[1, 2, 3, 2, 4, 6]",
+        "correct": false,
+        "rationale": "The square brackets around the inner comprehension make it nested, not flat."
+      },
+      {
+        "text": "[[1, 2, 3], [2, 4, 6], [3, 6, 9]]",
+        "correct": false,
+        "rationale": "range(1, 3) has only two values, 1 and 2, so there are two rows."
+      },
+      {
+        "text": "[[1, 2, 3], [2, 4, 6]]",
+        "correct": true,
+        "rationale": "The outer loop runs over two values of r, the inner one builds a row of three products."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The outer comprehension runs r over 1 and 2. For each r the inner comprehension builds [r * 1, r * 2, r * 3]. That gives [1, 2, 3] for r = 1 and [2, 4, 6] for r = 2."
+  },
+  {
+    "id": "5.1.2-05",
+    "kind": "single",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.5",
+      "5.1.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "a = [1, 2]\nb = [3, 4]\nprint(len([a, b]), len([*a, *b]))",
+    "output": "2 4\n",
+    "options": [
+      {
+        "text": "2 2",
+        "correct": false,
+        "rationale": "The star unpacks the lists, so the second list has four items."
+      },
+      {
+        "text": "2 4",
+        "correct": true,
+        "rationale": "[a, b] holds two lists; [*a, *b] unpacks both lists into one list of four numbers."
+      },
+      {
+        "text": "4 4",
+        "correct": false,
+        "rationale": "[a, b] puts the two lists inside a new list as single elements."
+      },
+      {
+        "text": "4 2",
+        "correct": false,
+        "rationale": "The numbers are swapped: nesting gives 2 elements, unpacking gives 4."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "[a, b] is a list with two elements, each of them a list. In [*a, *b] the stars unpack the items of a and b into the new list: [1, 2, 3, 4]."
+  },
+  {
+    "id": "5.1.2-06",
+    "kind": "single",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.5",
+      "5.1.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "from itertools import chain\nrows = [[1, 2], [3], [4, 5]]\nx = list(chain(*rows))\ny = list(chain(rows))\nprint(len(x), len(y))",
+    "output": "5 3\n",
+    "options": [
+      {
+        "text": "3 3",
+        "correct": false,
+        "rationale": "The star hands the three rows to chain as separate iterables, so their items are joined into five."
+      },
+      {
+        "text": "5 5",
+        "correct": false,
+        "rationale": "chain(rows) has only one iterable, the list of rows, so it just yields the three row lists."
+      },
+      {
+        "text": "5 3",
+        "correct": true,
+        "rationale": "chain(*rows) receives each row as its own argument and joins them; chain(rows) receives one argument, the list of rows."
+      },
+      {
+        "text": "3 5",
+        "correct": false,
+        "rationale": "The values are swapped: unpacking flattens to five, without unpacking nothing is flattened."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "In chain(*rows) the star unpacks the list into three arguments, [1, 2], [3] and [4, 5], and chain joins their items: 5 numbers. chain(rows) gets one argument, the list of rows, and yields its three elements (the inner lists) unchanged."
+  },
+  {
+    "id": "5.1.2-07",
+    "kind": "single",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.1",
+      "5.1.2.4"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "rows = [[1, 2], [3, 4]]\nprint([x for x in r for r in rows])",
+    "raises": "NameError",
+    "options": [
+      {
+        "text": "It prints `[1, 2, 3, 4]`.",
+        "correct": false,
+        "rationale": "That needs the clauses the other way round: for r in rows first, then for x in r."
+      },
+      {
+        "text": "It prints `[[1, 2], [3, 4]]`.",
+        "correct": false,
+        "rationale": "Nothing here builds inner lists; the code fails before any result exists."
+      },
+      {
+        "text": "It raises a SyntaxError, because the for clauses are in the wrong order.",
+        "correct": false,
+        "rationale": "The order is not a syntax problem; it is checked only when the code runs, as a NameError."
+      },
+      {
+        "text": "It raises a NameError, because r is used before the clause that creates it.",
+        "correct": true,
+        "rationale": "Clauses run from left to right, so the first for needs r before the second one has defined it."
+      }
+    ],
+    "explanation": "The first for clause, for x in r, is the outer loop and is evaluated first. At that point r does not exist, so Python raises a NameError. The correct flattening is [x for r in rows for x in r]."
+  },
+  {
+    "id": "5.1.2-08",
+    "kind": "multi",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.2",
+      "5.1.2.3",
+      "5.1.2.4"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "m = [[1, 2, 3], [4, 5, 6]]\nt = [[row[i] for row in m] for i in range(3)]",
+    "select": 2,
+    "options": [
+      {
+        "text": "`t` has three elements.",
+        "correct": true,
+        "rationale": "The outer comprehension runs for i in range(3)."
+      },
+      {
+        "text": "`t[0]` is `[1, 4]`.",
+        "correct": true,
+        "rationale": "For i = 0 the inner comprehension takes the first item of every row of m."
+      },
+      {
+        "text": "`t` is `[[1, 2, 3], [4, 5, 6]]`.",
+        "correct": false,
+        "rationale": "That is m itself; t swaps rows and columns."
+      },
+      {
+        "text": "`t[0]` is `[1, 2, 3]`.",
+        "correct": false,
+        "rationale": "The inner comprehension picks column i from each row, not the whole first row."
+      },
+      {
+        "text": "`t` is a flat list with six numbers.",
+        "correct": false,
+        "rationale": "The inner comprehension is in square brackets, so t holds lists."
+      }
+    ],
+    "explanation": "The outer loop uses i = 0, 1, 2 and the inner comprehension collects row[i] from each row, so t is [[1, 4], [2, 5], [3, 6]]: three lists of two. This transposes the matrix."
+  },
+  {
+    "id": "5.1.2-09",
+    "kind": "multi",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.5",
+      "5.1.2.3"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "a = [1, 2]\nb = [3]\nc = [[4, 5], [6]]",
+    "select": 2,
+    "options": [
+      {
+        "text": "`[*a, *b]` evaluates to `[1, 2, 3]`.",
+        "correct": true,
+        "rationale": "Both lists are unpacked into the new list."
+      },
+      {
+        "text": "`[a, b]` evaluates to `[1, 2, 3]`.",
+        "correct": false,
+        "rationale": "That is a list of two lists: [[1, 2], [3]]."
+      },
+      {
+        "text": "`print(*c)` prints `[4, 5] [6]`.",
+        "correct": true,
+        "rationale": "The star passes each inner list as a separate argument, and print separates them with a space."
+      },
+      {
+        "text": "`[*c]` evaluates to `[4, 5, 6]`.",
+        "correct": false,
+        "rationale": "Unpacking c yields its elements, which are the inner lists, so the result is [[4, 5], [6]]."
+      },
+      {
+        "text": "`[*a, *b]` raises a TypeError, because unpacking works only in function calls.",
+        "correct": false,
+        "rationale": "Unpacking is also allowed inside list displays."
+      }
+    ],
+    "explanation": "The star expands one level of a collection. [*a, *b] splices the items of two lists into one list. The elements of c are lists, so print(*c) receives two arguments and prints them separated by a space, and [*c] only copies the outer level."
+  },
+  {
+    "id": "5.1.2-10",
+    "kind": "gap",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.5",
+      "5.1.2.3"
+    ],
+    "stem": "Complete the code so that `joined` is the flat list `[1, 2, 3, 4]`.",
+    "code": "a = [1, 2]\nb = [3, 4]\njoined = [__BLANK1__a, __BLANK2__b]\nprint(joined)",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "rationale": "A single star unpacks the items of a list into the new list.",
+        "choices": [
+          "*",
+          "**",
+          "&"
+        ],
+        "answer": "*"
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "rationale": "The same star is needed for the second list, otherwise b would stay a nested list.",
+        "choices": [
+          "*",
+          "**",
+          "+"
+        ],
+        "answer": "*"
+      }
+    ],
+    "output": "[1, 2, 3, 4]\n",
+    "explanation": "In a list display, *a inserts the items of a one by one. Without the stars the result would be [[1, 2], [3, 4]]. The double star is for dictionaries only."
+  },
+  {
+    "id": "5.1.2-11",
+    "kind": "order",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.1",
+      "5.1.2.4"
+    ],
+    "stem": "Put the lines in order so that the program prints `[(1, 2), (1, 3), (2, 3)]`.",
+    "mode": "code",
+    "lines": [
+      "pairs = [",
+      "    (x, y)",
+      "    for x in range(1, 4)",
+      "    for y in range(x + 1, 4)",
+      "]",
+      "print(pairs)"
+    ],
+    "output": "[(1, 2), (1, 3), (2, 3)]\n",
+    "rationale": "The expression comes first, then the outer for clause, which defines x, and then the inner for clause, which uses x. The closing bracket ends the comprehension before it is printed.",
+    "explanation": "The outer clause for x in range(1, 4) must come before the inner for y in range(x + 1, 4), because the inner range uses x. For x = 1 the inner loop gives y = 2, 3; for x = 2 it gives y = 3; for x = 3 the range is empty."
+  },
+  {
+    "id": "5.1.2-12",
+    "kind": "insert",
+    "objectiveId": "5.1.2",
+    "subpoints": [
+      "5.1.2.2",
+      "5.1.2.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `[[2, 4], [6, 8]]`?",
+    "code": "board = [[1, 2], [3, 4]]\n# >>> INSERT <<<\nprint(doubled)",
+    "options": [
+      {
+        "text": "doubled = [v * 2 for row in board for v in row]",
+        "correct": false,
+        "rationale": "Two for clauses in one list give a flat result, [2, 4, 6, 8]."
+      },
+      {
+        "text": "doubled = [[v * 2 for row in board] for v in row]",
+        "correct": false,
+        "rationale": "The clauses are mixed up: row is used before it exists, which raises a NameError."
+      },
+      {
+        "text": "doubled = [[v * 2 for v in row] for row in board]",
+        "correct": true,
+        "rationale": "The inner comprehension doubles one row, the outer one repeats this for every row and keeps the rows separate."
+      },
+      {
+        "text": "doubled = [[v * 2 for v in board] for row in board]",
+        "correct": false,
+        "rationale": "Here v is a whole row, so v * 2 repeats the list, and the result is a deeply nested list."
+      }
+    ],
+    "output": "[[2, 4], [6, 8]]\n",
+    "explanation": "To keep the rows, the inner comprehension must work on one row and the outer comprehension must produce one inner list per row: [[v * 2 for v in row] for row in board]."
+  }
+]

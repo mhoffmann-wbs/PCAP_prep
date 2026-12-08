@@ -1,0 +1,412 @@
+[
+  {
+    "id": "4.4.1-01",
+    "kind": "single",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.2",
+      "4.4.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Vehicle:\n    wheels = 4\n\nclass Bike(Vehicle):\n    def __init__(self):\n        self.bell = True\n\nb = Bike()\nprint(hasattr(b, \"wheels\"), hasattr(b, \"bell\"), hasattr(Bike, \"bell\"))",
+    "explanation": "`hasattr(b, \"wheels\")` is True because the lookup goes instance, `Bike`, `Vehicle` and finds the class variable there. `hasattr(b, \"bell\")` is True because `__init__` stored `bell` on the instance. `hasattr(Bike, \"bell\")` is False: a class does not have instance variables that are only created when an object is initialized.",
+    "options": [
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "Treats the instance variable `bell` as if the class had it too; it only appears after `__init__` runs on an instance."
+      },
+      {
+        "text": "True True False",
+        "correct": true,
+        "rationale": "`wheels` is inherited from `Vehicle`, `bell` exists on the instance, but the class `Bike` itself has no `bell`."
+      },
+      {
+        "text": "False True False",
+        "correct": false,
+        "rationale": "`hasattr` follows the class hierarchy, so the inherited `wheels` counts as an attribute of the instance."
+      },
+      {
+        "text": "True False False",
+        "correct": false,
+        "rationale": "`bell` is created in `__init__`, which runs when `Bike()` is called, so the instance has it."
+      }
+    ],
+    "output": "True True False\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.1-02",
+    "kind": "single",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Pet:\n    kind = \"animal\"\n\n    def __init__(self, name):\n        self.name = name\n\np = Pet(\"Mia\")\nprint([getattr(p, f, \"?\") for f in [\"name\", \"kind\", \"age\"]])",
+    "explanation": "Each call fetches the value by name: `p.name` is `'Mia'`, `kind` is found on the class and gives `'animal'`, and `age` does not exist, so the default `'?'` is returned instead of an `AttributeError`.",
+    "options": [
+      {
+        "text": "['Mia', 'animal', 'age']",
+        "correct": false,
+        "rationale": "The third argument is only the default; it is returned instead of the missing attribute name."
+      },
+      {
+        "text": "['name', 'kind', '?']",
+        "correct": false,
+        "rationale": "`getattr` returns the attribute's value, not the name string it was given."
+      },
+      {
+        "text": "['Mia', '?', '?']",
+        "correct": false,
+        "rationale": "`getattr` follows the lookup chain, so the class variable `kind` is found."
+      },
+      {
+        "text": "['Mia', 'animal', '?']",
+        "correct": true,
+        "rationale": "`name` and `kind` are found, and the missing `age` yields the default `'?'`."
+      }
+    ],
+    "output": "['Mia', 'animal', '?']\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.1-03",
+    "kind": "single",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.1"
+    ],
+    "stem": "Which statement best describes introspection in Python?",
+    "explanation": "Introspection means a running program looks at itself: it asks an object which attributes it has, what a named attribute contains, or which class it belongs to. `hasattr()` and `getattr()` are the two built-ins for attributes. The other options describe compilation, encapsulation and import aliases.",
+    "options": [
+      {
+        "text": "A program examining its own objects and classes while it runs, for example to check whether an attribute exists.",
+        "correct": true,
+        "rationale": "Introspection is exactly this kind of run-time self-inspection, as done with `hasattr()` and `getattr()`."
+      },
+      {
+        "text": "Converting a program's source into byte code before it runs.",
+        "correct": false,
+        "rationale": "This describes compilation to byte code, not introspection."
+      },
+      {
+        "text": "Hiding attributes of a class so that outside code cannot read them.",
+        "correct": false,
+        "rationale": "This is about encapsulation and name mangling, not about inspecting objects."
+      },
+      {
+        "text": "Importing a module under a shorter name.",
+        "correct": false,
+        "rationale": "That is an import alias, unrelated to inspecting objects."
+      }
+    ]
+  },
+  {
+    "id": "4.4.1-04",
+    "kind": "single",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Animal:\n    sound = \"...\"\n\nclass Dog(Animal):\n    sound = \"woof\"\n\nd = Dog()\nd.sound = \"yip\"\nprint(d.sound, Dog.sound)\ndel d.sound\nprint(d.sound, getattr(Animal, \"sound\"))",
+    "explanation": "`d.sound = \"yip\"` sets an instance variable that hides the class value, so the first line prints `yip woof`. `del d.sound` removes only the instance variable; `d.sound` is then found in `Dog` and is `woof`. `Animal.sound` was never changed and is still `...`.",
+    "options": [
+      {
+        "text": "yip woof, then ... ...",
+        "correct": false,
+        "rationale": "After the delete the lookup still finds `Dog.sound` first, so `d.sound` is not `...`."
+      },
+      {
+        "text": "yip yip, then woof ...",
+        "correct": false,
+        "rationale": "Assigning to `d.sound` creates an instance variable; it does not change the class attribute."
+      },
+      {
+        "text": "yip woof, then woof ...",
+        "correct": true,
+        "rationale": "The instance value hides the class value, and once it is deleted the lookup finds `woof` in `Dog`."
+      },
+      {
+        "text": "yip woof, then AttributeError",
+        "correct": false,
+        "rationale": "The class still provides `sound`, so the lookup after the delete succeeds."
+      }
+    ],
+    "output": "yip woof\nwoof ...\n"
+  },
+  {
+    "id": "4.4.1-05",
+    "kind": "single",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Pet:\n    pass\n\nprint(getattr(Pet(), \"color\"))",
+    "explanation": "`getattr(obj, \"color\")` with only two arguments is the same as `obj.color`. The object has no such attribute, so an `AttributeError` is raised. Only `getattr(obj, \"color\", default)` would return the default instead.",
+    "options": [
+      {
+        "text": "It prints `None`.",
+        "correct": false,
+        "rationale": "`getattr` returns `None` only when `None` is given as the default; without a default a missing attribute raises."
+      },
+      {
+        "text": "It raises an `AttributeError`.",
+        "correct": true,
+        "rationale": "Without a third argument `getattr` behaves like `Pet().color` and raises `AttributeError` for a missing attribute."
+      },
+      {
+        "text": "It prints `False`.",
+        "correct": false,
+        "rationale": "`False` is what `hasattr` would return; `getattr` returns the value or raises."
+      },
+      {
+        "text": "It raises a `NameError` because `color` is not defined.",
+        "correct": false,
+        "rationale": "The name is given as a string, so it is not looked up as a variable."
+      }
+    ],
+    "raises": "AttributeError"
+  },
+  {
+    "id": "4.4.1-06",
+    "kind": "single",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.2",
+      "4.4.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def bump(self):\n        self.hits = 1\n\nc = Counter()\nprint(hasattr(c, \"hits\"), hasattr(Counter, \"count\"))\nc.bump()\nprint(hasattr(c, \"hits\"), hasattr(Counter, \"hits\"))",
+    "explanation": "`count` is created in `__init__` and `hits` in `bump()`, both with `self`, so they are instance variables. The class has neither. Before `bump()` the instance lacks `hits`; afterwards it has it, but `Counter` still does not.",
+    "options": [
+      {
+        "text": "False True, then True True",
+        "correct": false,
+        "rationale": "Neither `count` nor `hits` is ever created on the class, only on the instance."
+      },
+      {
+        "text": "False False, then True True",
+        "correct": false,
+        "rationale": "`hits` is created on the instance by `bump()`, never on the class `Counter`."
+      },
+      {
+        "text": "True False, then True False",
+        "correct": false,
+        "rationale": "`hits` does not exist before `bump()` has run."
+      },
+      {
+        "text": "False False, then True False",
+        "correct": true,
+        "rationale": "`hits` appears on the instance only after `bump()` runs; the class never gets `count` or `hits`."
+      }
+    ],
+    "output": "False False\nTrue False\n"
+  },
+  {
+    "id": "4.4.1-07",
+    "kind": "single",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.1",
+      "4.4.1.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Pet:\n    color = \"brown\"\n\np = Pet()\nprint(hasattr(p, color))",
+    "explanation": "The attribute name must be a string. `color` without quotes is an ordinary variable reference, and there is no global variable `color` (the class variable lives inside `Pet`). Python raises `NameError` while evaluating the arguments. Writing `\"color\"` would give `True`.",
+    "options": [
+      {
+        "text": "It raises a `NameError`.",
+        "correct": true,
+        "rationale": "`color` without quotes is a variable lookup at module level, and no such variable exists; the attribute is only `Pet.color`."
+      },
+      {
+        "text": "It prints `True`.",
+        "correct": false,
+        "rationale": "The attribute does exist, but the code asks about a variable called `color`, which fails before `hasattr` runs."
+      },
+      {
+        "text": "It prints `False`.",
+        "correct": false,
+        "rationale": "`hasattr` is never called with a value, because evaluating the argument already fails."
+      },
+      {
+        "text": "It raises a `TypeError` because the attribute name is not a string.",
+        "correct": false,
+        "rationale": "The argument expression `color` fails with a `NameError` before `hasattr` can complain about its type."
+      }
+    ],
+    "raises": "NameError"
+  },
+  {
+    "id": "4.4.1-08",
+    "kind": "multi",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.2",
+      "4.4.1.4"
+    ],
+    "stem": "Consider the code below. Which statements are true? (Select TWO)",
+    "code": "class Base:\n    x = 1\n\nclass Child(Base):\n    y = 2\n\nc = Child()\nc.z = 3",
+    "explanation": "`hasattr` uses the full lookup (instance, class, superclasses), so it finds the inherited `x`. `__dict__` shows only what is stored on the object itself, which is just `z`. The class `Child` never receives `z`, and `Base` knows nothing about `y`.",
+    "select": 2,
+    "options": [
+      {
+        "text": "`hasattr(c, \"x\")` is `True` although `x` is not stored in the instance.",
+        "correct": true,
+        "rationale": "`hasattr` follows the lookup chain up to `Base`."
+      },
+      {
+        "text": "`list(c.__dict__)` is `['z']`.",
+        "correct": true,
+        "rationale": "`__dict__` holds only the instance's own variables, here `z`."
+      },
+      {
+        "text": "`hasattr(Child, \"z\")` is `True`.",
+        "correct": false,
+        "rationale": "`z` was set on the instance only; the class has no `z`."
+      },
+      {
+        "text": "`\"x\" in c.__dict__` is `True`.",
+        "correct": false,
+        "rationale": "`x` is a class variable of `Base`, so it is not in the instance's `__dict__`."
+      },
+      {
+        "text": "`hasattr(Base, \"y\")` is `True`.",
+        "correct": false,
+        "rationale": "Inheritance goes downwards; the parent does not see attributes of its subclass."
+      }
+    ]
+  },
+  {
+    "id": "4.4.1-09",
+    "kind": "multi",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.1",
+      "4.4.1.3"
+    ],
+    "stem": "Which statements about `getattr()` are true? (Select TWO)",
+    "explanation": "`getattr` fetches an attribute whose name is a string, which makes dynamic names possible. The optional default replaces the `AttributeError`; without it the error is raised, not `None`. It works on classes as well as instances. Unquoted names are variables, not attribute names.",
+    "select": 2,
+    "options": [
+      {
+        "text": "`getattr(obj, \"size\", 0)` returns `0` when `obj` has no attribute `size`.",
+        "correct": true,
+        "rationale": "The third argument is the default for a missing attribute."
+      },
+      {
+        "text": "With `name = \"size\"`, `getattr(obj, name)` is the same as `obj.size`.",
+        "correct": true,
+        "rationale": "The attribute name can come from a variable because it is passed as a string."
+      },
+      {
+        "text": "`getattr(obj, \"size\")` returns `None` when the attribute is missing.",
+        "correct": false,
+        "rationale": "Without a default, a missing attribute raises `AttributeError`."
+      },
+      {
+        "text": "`getattr` works on instances but not on classes.",
+        "correct": false,
+        "rationale": "Classes are objects too, so `getattr(SomeClass, \"x\")` works."
+      },
+      {
+        "text": "`getattr(obj, size)` looks up the attribute called `size`.",
+        "correct": false,
+        "rationale": "Without quotes `size` is a variable whose value is used as the name, or a `NameError` if there is none."
+      }
+    ]
+  },
+  {
+    "id": "4.4.1-10",
+    "kind": "gap",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.3"
+    ],
+    "stem": "Complete the code so that it prints each field of the product, using `n/a` for fields it lacks.",
+    "code": "class Product:\n    currency = \"EUR\"\n\n    def __init__(self, name):\n        self.name = name\n\nitem = Product(\"tea\")\nfor field in [\"name\", \"currency\", \"discount\"]:\n    print(field, __BLANK1__(item, field, __BLANK2__))",
+    "explanation": "`getattr(item, field, \"n/a\")` returns the instance variable `name`, then the class variable `currency`, and the default `n/a` for `discount`, which does not exist. `hasattr` would only give a bool and rejects a third argument.",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "getattr",
+          "hasattr",
+          "setattr"
+        ],
+        "answer": "getattr",
+        "rationale": "`getattr` returns the value and accepts a default; `hasattr` takes no default and `setattr` expects a value to store."
+      },
+      {
+        "n": 2,
+        "kind": "text",
+        "accept": [
+          "\"n/a\"",
+          "'n/a'"
+        ],
+        "rationale": "The default must be the string `\"n/a\"`, including the quotes, to be printed when the attribute is missing."
+      }
+    ],
+    "output": "name tea\ncurrency EUR\ndiscount n/a\n"
+  },
+  {
+    "id": "4.4.1-11",
+    "kind": "order",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.1",
+      "4.4.1.2"
+    ],
+    "stem": "Put the lines in order so the program prints whether the lamp provides each attribute.",
+    "explanation": "The loop asks `hasattr` about the names `\"power\"` and `\"color\"`. The class variable is found, the missing `color` gives `False`. The class statement comes first because the instance needs it.",
+    "mode": "code",
+    "lines": [
+      "class Lamp:",
+      "    power = 40",
+      "lamp = Lamp()",
+      "for name in [\"power\", \"color\"]:",
+      "    print(name, hasattr(lamp, name))"
+    ],
+    "output": "power True\ncolor False\n",
+    "rationale": "The class must exist before the instance is created, and the instance before the loop that tests it; the print belongs inside the loop."
+  },
+  {
+    "id": "4.4.1-12",
+    "kind": "insert",
+    "objectiveId": "4.4.1",
+    "subpoints": [
+      "4.4.1.2",
+      "4.4.1.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `Rex` and then `unknown`?",
+    "code": "class Pet:\n    def __init__(self, name):\n        self.name = name\n\nthings = [Pet(\"Rex\"), \"plain text\"]\nfor t in things:\n    # >>> INSERT <<<\n    print(label)",
+    "explanation": "`getattr(t, \"name\", \"unknown\")` returns `Rex` for the `Pet` and falls back to `unknown` for the string. The other lines print booleans or raise `AttributeError` or `NameError`.",
+    "options": [
+      {
+        "text": "label = hasattr(t, \"name\")",
+        "correct": false,
+        "rationale": "This stores a bool, so the program prints `True` and `False`."
+      },
+      {
+        "text": "label = t.name",
+        "correct": false,
+        "rationale": "The string `\"plain text\"` has no `name`, so this raises `AttributeError` in the second round."
+      },
+      {
+        "text": "label = getattr(t, name, \"unknown\")",
+        "correct": false,
+        "rationale": "`name` without quotes is an undefined variable and raises `NameError`."
+      },
+      {
+        "text": "label = getattr(t, \"name\", \"unknown\")",
+        "correct": true,
+        "rationale": "Returns the name for the `Pet` and the default for the string, which has no `name` attribute."
+      }
+    ],
+    "output": "Rex\nunknown\n"
+  }
+]

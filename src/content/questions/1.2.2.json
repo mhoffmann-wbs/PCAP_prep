@@ -1,0 +1,482 @@
+[
+  {
+    "id": "1.2.2-01",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.3"
+    ],
+    "stem": "In what order is the text printed when the following program runs?",
+    "code": "import pkg.tools\nimport pkg.tools\n\nprint(\"done\")",
+    "output": "init pkg\ninit tools\ndone\n",
+    "files": {
+      "pkg/__init__.py": "print(\"init pkg\")\n",
+      "pkg/tools.py": "print(\"init tools\")\n"
+    },
+    "options": [
+      {
+        "text": "init tools, init pkg, done",
+        "correct": false,
+        "rationale": "The package is always initialised before the module inside it."
+      },
+      {
+        "text": "init pkg, init tools, done",
+        "correct": true,
+        "rationale": "The package __init__.py runs first, then the submodule, then the program continues."
+      },
+      {
+        "text": "init pkg, init tools, init pkg, init tools, done",
+        "correct": false,
+        "rationale": "The second import finds both modules in sys.modules and runs nothing."
+      },
+      {
+        "text": "done, init pkg, init tools",
+        "correct": false,
+        "rationale": "Imports run when the import statement is reached, before the later print."
+      }
+    ],
+    "explanation": "Importing pkg.tools first imports the package pkg, which runs its __init__.py and prints init pkg. Then the submodule tools is loaded and prints init tools. The repeated import changes nothing because both modules are cached, and finally done is printed."
+  },
+  {
+    "id": "1.2.2-02",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.5",
+      "1.2.2.4"
+    ],
+    "stem": "What happens when the following program runs? Assume the layout shown in the files.",
+    "code": "import shop.cart.total\n\nprint(shop.cart.total([2, 3]))",
+    "raises": "ModuleNotFoundError",
+    "files": {
+      "shop/__init__.py": "",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n",
+      "shop/pricing/__init__.py": "",
+      "shop/pricing/tax.py": "def vat(amount):\n    return amount * 0.2\n"
+    },
+    "options": [
+      {
+        "text": "It prints 5, because total is a function in shop.cart.",
+        "correct": false,
+        "rationale": "The import statement treats the last name as a module, not as a function."
+      },
+      {
+        "text": "It raises AttributeError, because shop has no attribute cart.",
+        "correct": false,
+        "rationale": "The failure comes from the import statement itself, not from an attribute lookup."
+      },
+      {
+        "text": "It raises ModuleNotFoundError, because shop.cart is a module and cannot contain another module.",
+        "correct": true,
+        "rationale": "Every part before the last dot must be a package; cart is a plain module, so total cannot be imported as a submodule."
+      },
+      {
+        "text": "It raises NameError, because total is not defined.",
+        "correct": false,
+        "rationale": "The import fails first, so the program never reaches the print."
+      }
+    ],
+    "explanation": "import a.b.c requires a and b to be packages and c to be a module or package. shop is a package and cart is a module (cart.py), which cannot contain submodules, so Python raises ModuleNotFoundError. A function is reached with from shop.cart import total."
+  },
+  {
+    "id": "1.2.2-03",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.2",
+      "1.2.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "from zoo.birds.owl import hoot as call\n\nprint(call(), \"zoo\" in dir(), \"owl\" in dir())",
+    "output": "hoo False False\n",
+    "files": {
+      "zoo/__init__.py": "",
+      "zoo/birds/__init__.py": "",
+      "zoo/birds/owl.py": "def hoot():\n    return \"hoo\"\n"
+    },
+    "options": [
+      {
+        "text": "hoo False False",
+        "correct": true,
+        "rationale": "from zoo.birds.owl import hoot as call binds only call; neither zoo nor owl is bound."
+      },
+      {
+        "text": "hoo True False",
+        "correct": false,
+        "rationale": "A from-import never binds the package name."
+      },
+      {
+        "text": "hoo False True",
+        "correct": false,
+        "rationale": "owl is the module the function comes from, but it is not bound either."
+      },
+      {
+        "text": "hoo True True",
+        "correct": false,
+        "rationale": "The only name created by the statement is the alias call."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The from-form imports the function hoot from the nested module zoo.birds.owl and binds it under the alias call. The package zoo and the module owl are loaded, but neither name is bound in the program, so both checks are False."
+  },
+  {
+    "id": "1.2.2-04",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.4",
+      "1.2.2.5",
+      "1.2.2.3"
+    ],
+    "stem": "What happens when the following program runs? shop/__init__.py is empty.",
+    "code": "import shop\n\nprint(shop.cart.total([1]))",
+    "raises": "AttributeError",
+    "files": {
+      "shop/__init__.py": "",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n",
+      "shop/pricing/__init__.py": "",
+      "shop/pricing/tax.py": "def vat(amount):\n    return amount * 0.2\n"
+    },
+    "options": [
+      {
+        "text": "It raises AttributeError, because importing shop does not import shop.cart.",
+        "correct": true,
+        "rationale": "Submodules are loaded only when something imports them; the empty __init__.py does not."
+      },
+      {
+        "text": "It prints 1, because import shop loads every module in the folder.",
+        "correct": false,
+        "rationale": "Importing a package loads only its __init__.py, not the other files."
+      },
+      {
+        "text": "It raises ModuleNotFoundError, because shop is not a package.",
+        "correct": false,
+        "rationale": "The folder has an __init__.py, so shop imports fine; the error is in the attribute access."
+      },
+      {
+        "text": "It raises NameError, because cart is not defined.",
+        "correct": false,
+        "rationale": "cart is accessed as an attribute of shop, so the error is an AttributeError."
+      }
+    ],
+    "explanation": "import shop runs only shop/__init__.py, which is empty, so the submodule cart has not been loaded and the package object has no attribute cart. The access shop.cart.total raises AttributeError. Either import shop.cart explicitly or import it inside __init__.py."
+  },
+  {
+    "id": "1.2.2-05",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.3",
+      "1.2.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import shop\n\nprint(shop.total([1, 2]))",
+    "output": "3\n",
+    "files": {
+      "shop/__init__.py": "from .cart import total\n",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n"
+    },
+    "options": [
+      {
+        "text": "It raises AttributeError, so nothing is printed.",
+        "correct": false,
+        "rationale": "The relative import in __init__.py binds total in the package namespace."
+      },
+      {
+        "text": "[1, 2]",
+        "correct": false,
+        "rationale": "total sums the list; it does not return it."
+      },
+      {
+        "text": "It raises NameError, because total is not defined in the program.",
+        "correct": false,
+        "rationale": "total is reached as shop.total, a qualified name, so no bare name is needed."
+      },
+      {
+        "text": "3",
+        "correct": true,
+        "rationale": "The __init__.py imports total from cart, so shop.total is available."
+      }
+    ],
+    "explanation": "The line from .cart import total in __init__.py runs when shop is imported and binds total in the package namespace. The program can therefore call shop.total([1, 2]), which is 3. The dot means the module cart in the same package."
+  },
+  {
+    "id": "1.2.2-06",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.3",
+      "1.2.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import shop.cart\n\nprint(shop.VERSION)",
+    "output": "1.0\n",
+    "files": {
+      "shop/__init__.py": "VERSION = \"1.0\"\n",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n"
+    },
+    "options": [
+      {
+        "text": "It raises AttributeError, because VERSION lives in a different file.",
+        "correct": false,
+        "rationale": "The package module itself holds VERSION, and it is loaded before cart."
+      },
+      {
+        "text": "It raises NameError, because VERSION is not bound in the program.",
+        "correct": false,
+        "rationale": "The qualified name shop.VERSION is used, not the bare name."
+      },
+      {
+        "text": "1.0",
+        "correct": true,
+        "rationale": "Names defined in __init__.py become attributes of the package, so shop.VERSION is available even though only shop.cart was imported."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The package has a real value for the attribute."
+      }
+    ],
+    "explanation": "import shop.cart loads the package first, so __init__.py runs and defines VERSION as an attribute of shop. The name shop is bound by the import, so shop.VERSION is \"1.0\"."
+  },
+  {
+    "id": "1.2.2-07",
+    "kind": "single",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.1"
+    ],
+    "stem": "What is the main reason for grouping related modules into a package?",
+    "options": [
+      {
+        "text": "To organise the code and give related modules a shared namespace, such as shop.cart and shop.pricing.",
+        "correct": true,
+        "rationale": "Packages structure a project and avoid clashes between module names."
+      },
+      {
+        "text": "To make the modules run faster than separate files.",
+        "correct": false,
+        "rationale": "Packages do not change execution speed."
+      },
+      {
+        "text": "To be allowed to import more than one module in the same program.",
+        "correct": false,
+        "rationale": "Any program can import as many top-level modules as it needs."
+      },
+      {
+        "text": "To prevent other programs from importing the modules.",
+        "correct": false,
+        "rationale": "Packages are meant to be imported; nothing is hidden."
+      }
+    ],
+    "explanation": "A package is a folder of related modules. Its main benefit is organisation: names are grouped under one qualified prefix, so modules in different packages can share a name without clashing. It has no effect on speed or on what can be imported."
+  },
+  {
+    "id": "1.2.2-08",
+    "kind": "multi",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.1",
+      "1.2.2.2",
+      "1.2.2.3"
+    ],
+    "stem": "Which statements about regular packages are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A directory with an __init__.py file is a regular package, and the file runs when the package is first imported.",
+        "correct": true,
+        "rationale": "This is the defining feature of a regular package."
+      },
+      {
+        "text": "A nested package is a package directory inside another package, each with its own __init__.py.",
+        "correct": true,
+        "rationale": "Nesting gives qualified names such as shop.pricing.tax."
+      },
+      {
+        "text": "__init__.py must contain at least one import statement.",
+        "correct": false,
+        "rationale": "It is usually empty."
+      },
+      {
+        "text": "Importing a package automatically imports all modules in its directory.",
+        "correct": false,
+        "rationale": "Only __init__.py runs; submodules are loaded when imported."
+      },
+      {
+        "text": "A package can contain only modules, never other packages.",
+        "correct": false,
+        "rationale": "Packages nest to any depth."
+      }
+    ],
+    "explanation": "A regular package is a directory with an __init__.py, which runs once on the first import of the package or anything inside it and can be empty. Packages can be nested, giving longer qualified names. Submodules are never imported automatically."
+  },
+  {
+    "id": "1.2.2-09",
+    "kind": "multi",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.4",
+      "1.2.2.5"
+    ],
+    "stem": "The package shop contains __init__.py (empty), cart.py with total(), and the sub-package pricing with __init__.py and tax.py with vat(). Which import lines work? (Select TWO)",
+    "files": {
+      "shop/__init__.py": "",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n",
+      "shop/pricing/__init__.py": "",
+      "shop/pricing/tax.py": "def vat(amount):\n    return amount * 0.2\n"
+    },
+    "select": 2,
+    "options": [
+      {
+        "text": "from shop.pricing import tax",
+        "correct": true,
+        "rationale": "pricing is a package and tax is a module inside it."
+      },
+      {
+        "text": "from shop.cart import total",
+        "correct": true,
+        "rationale": "total is a function defined in the module shop/cart.py."
+      },
+      {
+        "text": "import shop.pricing.tax.vat",
+        "correct": false,
+        "rationale": "vat is a function, not a module, so it cannot be imported with plain import."
+      },
+      {
+        "text": "from shop import tax",
+        "correct": false,
+        "rationale": "tax lives in shop.pricing, not directly in shop."
+      },
+      {
+        "text": "import cart",
+        "correct": false,
+        "rationale": "cart is inside the package shop, so the top-level name cart does not exist."
+      }
+    ],
+    "explanation": "Qualified names follow the folder structure. pricing is a package inside shop and tax a module inside pricing, so from shop.pricing import tax works. total is defined in shop/cart.py and can be imported from it. A plain import can only name modules and packages, tax is not directly under shop, and cart is not a top-level module."
+  },
+  {
+    "id": "1.2.2-10",
+    "kind": "gap",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.4"
+    ],
+    "stem": "Complete the code so that it prints 20.0.",
+    "code": "from shop.__BLANK1__ import tax\n\nprint(tax.__BLANK2__(100))",
+    "output": "20.0\n",
+    "files": {
+      "shop/__init__.py": "",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n",
+      "shop/pricing/__init__.py": "",
+      "shop/pricing/tax.py": "def vat(amount):\n    return amount * 0.2\n"
+    },
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "pricing",
+          "tax",
+          "cart"
+        ],
+        "answer": "pricing",
+        "rationale": "tax is a module inside the sub-package pricing."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "vat",
+          "tax",
+          "total"
+        ],
+        "answer": "vat",
+        "rationale": "vat is the function defined in tax.py; total belongs to cart."
+      }
+    ],
+    "explanation": "The module tax sits in the sub-package shop.pricing, so the import is from shop.pricing import tax. The function inside it is vat, and vat(100) is 20.0."
+  },
+  {
+    "id": "1.2.2-11",
+    "kind": "order",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.4",
+      "1.2.2.2"
+    ],
+    "stem": "Put the lines in order so the program prints 45.0.",
+    "mode": "code",
+    "lines": [
+      "import shop.pricing.tax",
+      "from shop.cart import total",
+      "amount = shop.pricing.tax.vat(200)",
+      "print(total([amount, 5]))"
+    ],
+    "output": "45.0\n",
+    "files": {
+      "shop/__init__.py": "",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n",
+      "shop/pricing/__init__.py": "",
+      "shop/pricing/tax.py": "def vat(amount):\n    return amount * 0.2\n"
+    },
+    "altOrders": [
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        0,
+        2,
+        1,
+        3
+      ]
+    ],
+    "rationale": "Both imports must come before their names are used, amount must exist before it is passed to total, and the print comes last.",
+    "explanation": "The vat of 200 is 40.0 and total sums 40.0 and 5 to 45.0. The two imports are independent, so either may come first, but both precede the lines that use them."
+  },
+  {
+    "id": "1.2.2-12",
+    "kind": "insert",
+    "objectiveId": "1.2.2",
+    "subpoints": [
+      "1.2.2.4",
+      "1.2.2.5"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print 5?",
+    "code": "# >>> INSERT <<<\nprint(shop.cart.total([2, 3]))",
+    "output": "5\n",
+    "files": {
+      "shop/__init__.py": "",
+      "shop/cart.py": "def total(prices):\n    return sum(prices)\n",
+      "shop/pricing/__init__.py": "",
+      "shop/pricing/tax.py": "def vat(amount):\n    return amount * 0.2\n"
+    },
+    "options": [
+      {
+        "text": "import shop",
+        "correct": false,
+        "rationale": "The empty __init__.py does not load cart, so shop.cart raises AttributeError."
+      },
+      {
+        "text": "from shop import cart",
+        "correct": false,
+        "rationale": "This binds only cart, so the name shop in the print line is not defined (NameError)."
+      },
+      {
+        "text": "import shop.cart",
+        "correct": true,
+        "rationale": "Loads the package and the module and binds shop, so the qualified name works."
+      },
+      {
+        "text": "import cart",
+        "correct": false,
+        "rationale": "cart is not a top-level module, so this raises ModuleNotFoundError."
+      }
+    ],
+    "explanation": "The print line uses the qualified name shop.cart.total, so the name shop must be bound and the submodule cart must be loaded. Only import shop.cart does both. The package alone does not load its submodules, the from-form does not bind shop, and cart is not a top-level module."
+  }
+]

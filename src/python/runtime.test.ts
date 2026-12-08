@@ -68,6 +68,10 @@ describe('runPython', () => {
     expect(run('print(input())', { stdin: 'still here' })).toMatchObject({ stdout: 'still here\n', error: null })
   })
 
+  it('keeps its own exit() and quit() out of the program globals', () => {
+    expect(run('print("exit" in dir(), "quit" in globals(), callable(exit))').stdout).toBe('False False True\n')
+  })
+
   it('starts every run with fresh globals', () => {
     run('secret = 42')
     expect(run('print(secret)').error?.type).toBe('NameError')

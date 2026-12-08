@@ -1,0 +1,416 @@
+[
+  {
+    "id": "2.1.4-01",
+    "kind": "single",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.1",
+      "2.1.4.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"insufficient funds\")\n    return balance - amount\n\ntry:\n    print(withdraw(50, 20))\n    print(withdraw(50, 80))\n    print(\"after\")\nexcept ValueError as err:\n    print(\"error:\", err)",
+    "output": "30\nerror: insufficient funds\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "30\nerror: insufficient funds\nafter",
+        "correct": false,
+        "rationale": "After an exception, the rest of the try block is skipped, so after is never printed."
+      },
+      {
+        "text": "30\nerror: insufficient funds",
+        "correct": true,
+        "rationale": "The first call succeeds; the second raises and control jumps to the handler, skipping the print(\"after\") line."
+      },
+      {
+        "text": "error: insufficient funds",
+        "correct": false,
+        "rationale": "The first call returns 30 and is printed before the failing call."
+      },
+      {
+        "text": "30\nafter",
+        "correct": false,
+        "rationale": "The second call raises, so the print and the handler output are different from this."
+      }
+    ],
+    "explanation": "withdraw(50, 20) returns 30, which is printed. withdraw(50, 80) executes the raise statement, so the rest of the try block, including print(\"after\"), is skipped. The handler prints the message passed to ValueError."
+  },
+  {
+    "id": "2.1.4-02",
+    "kind": "single",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.2",
+      "2.1.4.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def convert(text):\n    try:\n        return int(text)\n    except ValueError:\n        print(\"converting failed\")\n        raise\n\ntry:\n    convert(\"abc\")\nexcept ValueError as err:\n    print(\"outer:\", err)",
+    "output": "converting failed\nouter: invalid literal for int() with base 10: 'abc'\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "outer: invalid literal for int() with base 10: 'abc'",
+        "correct": false,
+        "rationale": "The inner handler prints first; its message is also part of the output."
+      },
+      {
+        "text": "converting failed",
+        "correct": false,
+        "rationale": "The bare raise passes the same exception on, and the outer handler prints its text too."
+      },
+      {
+        "text": "converting failed\nouter: converting failed",
+        "correct": false,
+        "rationale": "The re-raised exception is the original ValueError with its own message, not the printed text."
+      },
+      {
+        "text": "converting failed\nouter: invalid literal for int() with base 10: 'abc'",
+        "correct": true,
+        "rationale": "The inner handler logs and re-raises the active exception with a bare raise; the outer handler then catches it."
+      }
+    ],
+    "explanation": "int(\"abc\") raises ValueError inside convert(). The handler prints converting failed and executes a bare raise, which re-raises the exception being handled. It leaves the function and is caught by the outer except branch, which prints its original message."
+  },
+  {
+    "id": "2.1.4-03",
+    "kind": "single",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.4",
+      "2.1.4.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def inner():\n    print(\"i1\")\n    raise KeyError(\"k\")\n    print(\"i2\")\n\ndef middle():\n    print(\"m1\")\n    inner()\n    print(\"m2\")\n\ndef outer():\n    print(\"o1\")\n    middle()\n    print(\"o2\")\n\nouter()\nprint(\"end\")",
+    "output": "o1\nm1\ni1\n",
+    "raises": "KeyError",
+    "options": [
+      {
+        "text": "o1\nm1\ni1\ni2\nm2\no2\nend",
+        "correct": false,
+        "rationale": "Execution does not continue after a raise in inner(); the exception unwinds the call stack."
+      },
+      {
+        "text": "o1\nm1\ni1",
+        "correct": true,
+        "rationale": "The exception leaves inner, middle and outer without being handled; the lines after each call are skipped and the traceback ends the program."
+      },
+      {
+        "text": "o1\nm1\ni1\nend",
+        "correct": false,
+        "rationale": "The exception is unhandled, so end is never reached."
+      },
+      {
+        "text": "o1\nm1\ni1\nm2\no2",
+        "correct": false,
+        "rationale": "m2 and o2 are skipped as well, because the exception passes through those functions."
+      }
+    ],
+    "explanation": "The calls print o1, m1 and i1 in turn. inner() then raises KeyError, so i2 is skipped. Nothing handles the exception in inner, middle, outer or at module level, so it propagates through all of them, skipping m2, o2 and end, and ends the program with a traceback."
+  },
+  {
+    "id": "2.1.4-04",
+    "kind": "single",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.4",
+      "2.1.4.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def a():\n    try:\n        b()\n    finally:\n        print(\"a-finally\")\n\ndef b():\n    try:\n        raise RuntimeError(\"boom\")\n    finally:\n        print(\"b-finally\")\n\ntry:\n    a()\nexcept RuntimeError as err:\n    print(\"handled\", err)",
+    "output": "b-finally\na-finally\nhandled boom\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "b-finally\na-finally\nhandled boom",
+        "correct": true,
+        "rationale": "finally runs in each function on the way up, innermost first, and the handler at the top runs last."
+      },
+      {
+        "text": "handled boom\nb-finally\na-finally",
+        "correct": false,
+        "rationale": "finally blocks run while the exception propagates, before the handler is reached."
+      },
+      {
+        "text": "a-finally\nb-finally\nhandled boom",
+        "correct": false,
+        "rationale": "The innermost function unwinds first, so b-finally comes first."
+      },
+      {
+        "text": "b-finally\nhandled boom",
+        "correct": false,
+        "rationale": "a() has a finally clause too, which runs as the exception passes through it."
+      }
+    ],
+    "explanation": "b() raises RuntimeError. Its finally block prints b-finally before the exception leaves the function. The exception then reaches a(), whose finally prints a-finally. Finally the module-level handler catches it and prints handled boom."
+  },
+  {
+    "id": "2.1.4-05",
+    "kind": "single",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"start\")\nraise \"Something went wrong\"\nprint(\"end\")",
+    "output": "start\n",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "start\nSomething went wrong",
+        "correct": false,
+        "rationale": "A string is not an exception; it cannot be raised."
+      },
+      {
+        "text": "start\nend",
+        "correct": false,
+        "rationale": "The raise statement does not just pass through; raising something that is not an exception is an error."
+      },
+      {
+        "text": "start",
+        "correct": true,
+        "rationale": "Printing start is correct, but raising a string raises a TypeError, which stops the program with a traceback."
+      },
+      {
+        "text": "Nothing, because raise with a string is a SyntaxError.",
+        "correct": false,
+        "rationale": "The code is syntactically valid; the error occurs at run time when the raise is executed."
+      }
+    ],
+    "explanation": "start is printed. raise requires an exception class or instance; a str is neither, so Python raises TypeError (exceptions must derive from BaseException). The program ends and the last line never runs. Because the statement is valid syntax, start is printed first."
+  },
+  {
+    "id": "2.1.4-06",
+    "kind": "single",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"a\")\nraise\nprint(\"b\")",
+    "output": "a\n",
+    "raises": "RuntimeError",
+    "options": [
+      {
+        "text": "a\nb",
+        "correct": false,
+        "rationale": "A bare raise with no active exception is an error and ends the program."
+      },
+      {
+        "text": "a\nRuntimeError",
+        "correct": false,
+        "rationale": "RuntimeError is raised, not printed; the traceback goes to stderr."
+      },
+      {
+        "text": "a",
+        "correct": true,
+        "rationale": "a is printed, then the bare raise fails because there is no exception being handled; the error is a RuntimeError, so b is not printed."
+      },
+      {
+        "text": "Nothing is printed because the code is a SyntaxError.",
+        "correct": false,
+        "rationale": "A bare raise outside a handler is valid syntax; it fails when executed."
+      }
+    ],
+    "explanation": "A bare raise re-raises the exception currently being handled. Outside any except block there is none, so Python raises RuntimeError (\"No active exception to reraise\"). The first print has already run; the last one does not."
+  },
+  {
+    "id": "2.1.4-07",
+    "kind": "single",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.1",
+      "2.1.4.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def level2():\n    return 1 / 0\n\ndef level1():\n    try:\n        return level2()\n    except KeyError:\n        return \"key\"\n    finally:\n        print(\"level1 done\")\n\ndef level0():\n    try:\n        return level1()\n    except ZeroDivisionError:\n        return \"zero\"\n\nprint(level0())\nprint(\"next\")",
+    "output": "level1 done\nzero\nnext\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "level1 done\nzero\nnext",
+        "correct": true,
+        "rationale": "level1 cannot handle ZeroDivisionError but its finally runs; level0 handles it and returns zero."
+      },
+      {
+        "text": "zero\nnext",
+        "correct": false,
+        "rationale": "level1's finally block runs on the way up, before level0's handler."
+      },
+      {
+        "text": "level1 done\nkey\nnext",
+        "correct": false,
+        "rationale": "level1 only handles KeyError, which is never raised."
+      },
+      {
+        "text": "level1 done\nzero",
+        "correct": false,
+        "rationale": "Once level0 handles the exception, the program continues normally and prints next."
+      }
+    ],
+    "explanation": "level2 raises ZeroDivisionError, which propagates to level1. Its except branch is for KeyError, so it does not match, but the finally clause prints level1 done. level0 has a matching handler that returns zero, so the program prints zero and carries on with next."
+  },
+  {
+    "id": "2.1.4-08",
+    "kind": "multi",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.2",
+      "2.1.4.3"
+    ],
+    "stem": "Which statements about re-raising are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A bare `raise` inside an `except` block raises the exception currently being handled again.",
+        "correct": true,
+        "rationale": "That is its purpose; it needs an active exception."
+      },
+      {
+        "text": "`raise err` inside `except ... as err` also lets the same exception object continue to the caller.",
+        "correct": true,
+        "rationale": "It raises the captured object again, so the caller still sees the same exception, though the traceback gains the current line."
+      },
+      {
+        "text": "A bare `raise` creates a new exception object of the same class.",
+        "correct": false,
+        "rationale": "It re-raises the existing object; nothing is created."
+      },
+      {
+        "text": "A bare `raise` outside any handler is ignored.",
+        "correct": false,
+        "rationale": "It raises a RuntimeError because there is no active exception."
+      },
+      {
+        "text": "After `raise` inside an `except` block, the remaining lines of that block still run.",
+        "correct": false,
+        "rationale": "raise leaves the block immediately."
+      }
+    ],
+    "explanation": "A bare raise and raise err both pass the same exception object up the call stack. Only the bare form needs an active exception, and in both cases the rest of the handler is skipped."
+  },
+  {
+    "id": "2.1.4-09",
+    "kind": "multi",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.4",
+      "2.1.4.5"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "def f():\n    g()\n    print(\"f\")\n\ndef g():\n    print(\"g\")\n    raise ValueError(\"x\")\n\ntry:\n    f()\nexcept ValueError:\n    print(\"caught\")",
+    "output": "g\ncaught\n",
+    "select": 2,
+    "options": [
+      {
+        "text": "`g` is printed before `caught`.",
+        "correct": true,
+        "rationale": "g runs until the raise, so its print executes first."
+      },
+      {
+        "text": "The exception passes through `f` without running its last line.",
+        "correct": true,
+        "rationale": "print(\"f\") is skipped because the call to g() ended with an exception."
+      },
+      {
+        "text": "`f` is printed.",
+        "correct": false,
+        "rationale": "The line after g() in f is never reached."
+      },
+      {
+        "text": "The program ends with a traceback.",
+        "correct": false,
+        "rationale": "The module-level try statement handles the ValueError."
+      },
+      {
+        "text": "`caught` is printed before `g`.",
+        "correct": false,
+        "rationale": "The handler runs only after the exception has propagated out of g and f."
+      }
+    ],
+    "explanation": "f() calls g(), which prints g and raises ValueError. The exception leaves g and f, skipping print(\"f\"), and is handled by the module-level except branch, which prints caught."
+  },
+  {
+    "id": "2.1.4-10",
+    "kind": "gap",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.1",
+      "2.1.4.2"
+    ],
+    "stem": "Complete the code so that the handler logs the error and then lets the same exception continue, so the program prints `log` and ends with a `ValueError`.",
+    "code": "try:\n    int(\"z\")\nexcept ValueError:\n    print(\"log\")\n    __BLANK1__",
+    "output": "log\n",
+    "raises": "ValueError",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "text",
+        "accept": [
+          "raise"
+        ],
+        "rationale": "A bare raise re-raises the active ValueError; raise ValueError would create a new one with no message, which prints the same here, but the bare form is what the task asks for."
+      }
+    ],
+    "explanation": "The bare raise re-raises the exception currently being handled. After log is printed, the ValueError continues to propagate and ends the program."
+  },
+  {
+    "id": "2.1.4-11",
+    "kind": "order",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.3",
+      "2.1.4.4"
+    ],
+    "stem": "Put the lines in order so that the program prints `stop 3` and then `done`.",
+    "mode": "code",
+    "lines": [
+      "def check(n):",
+      "    if n > 2:",
+      "        raise ValueError(n)",
+      "try:",
+      "    check(3)",
+      "except ValueError as err:",
+      "    print(\"stop\", err)",
+      "print(\"done\")"
+    ],
+    "output": "stop 3\ndone\n",
+    "rationale": "The function is defined first, with its condition and raise inside. The try statement calls it and the handler prints the exception's value, and the last print follows.",
+    "explanation": "check(3) raises ValueError(3). The handler prints stop followed by str(err), which is 3, and execution continues after the try statement with done."
+  },
+  {
+    "id": "2.1.4-12",
+    "kind": "insert",
+    "objectiveId": "2.1.4",
+    "subpoints": [
+      "2.1.4.2",
+      "2.1.4.3",
+      "2.1.4.5"
+    ],
+    "stem": "Which statement, inserted at the marked spot, makes the program print `fixing`, `outer: bad` and nothing else?",
+    "code": "def load():\n    try:\n        raise ValueError(\"bad\")\n    except ValueError:\n        print(\"fixing\")\n        # >>> INSERT <<<\n\ntry:\n    load()\nexcept ValueError as err:\n    print(\"outer:\", err)",
+    "output": "fixing\nouter: bad\n",
+    "options": [
+      {
+        "text": "raise RuntimeError",
+        "correct": false,
+        "rationale": "A RuntimeError escapes, which the outer ValueError handler does not catch."
+      },
+      {
+        "text": "return",
+        "correct": false,
+        "rationale": "The handler finishes quietly, so the exception is swallowed and no outer line is printed."
+      },
+      {
+        "text": "pass",
+        "correct": false,
+        "rationale": "Nothing happens; the exception is considered handled and the outer handler never runs."
+      },
+      {
+        "text": "raise",
+        "correct": true,
+        "rationale": "A bare raise re-raises the ValueError being handled, so the outer handler prints outer: bad."
+      }
+    ],
+    "explanation": "After fixing is printed, the exception must continue to the caller. A bare raise does that, and the outer handler prints the original message. return and pass end the handler without a new exception, and a RuntimeError is not a ValueError."
+  }
+]

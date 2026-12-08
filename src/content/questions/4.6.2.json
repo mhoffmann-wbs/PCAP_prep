@@ -1,0 +1,419 @@
+[
+  {
+    "id": "4.6.2-01",
+    "kind": "single",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Light:\n    def __init__(self, name, brightness=5):\n        self.name = name\n        self.brightness = brightness\n\na = Light(brightness=9, name=\"lamp\")\nb = Light(9, \"lamp\")\nprint(a.name, b.name)",
+    "output": "lamp 9\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "lamp 9",
+        "correct": true,
+        "rationale": "lamp 9"
+      },
+      {
+        "text": "9 lamp",
+        "correct": false,
+        "rationale": "With keywords the order does not matter: name=\"lamp\" goes to name."
+      },
+      {
+        "text": "lamp lamp",
+        "correct": false,
+        "rationale": "Positionally the first value goes to name, so b.name is 9, not \"lamp\"."
+      },
+      {
+        "text": "9 9",
+        "correct": false,
+        "rationale": "The keyword call assigns each value by name, so a.name is \"lamp\"."
+      }
+    ],
+    "explanation": "Keyword arguments are matched by name, so the first call sets name=\"lamp\" and brightness=9 in any order. The positional call fills the parameters left to right, so name becomes 9 and brightness becomes \"lamp\". Positional order matters, keyword order does not."
+  },
+  {
+    "id": "4.6.2-02",
+    "kind": "single",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.1",
+      "4.6.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Pizza:\n    def __init__(self, size=\"medium\", cheese=True):\n        self.size = size\n        self.cheese = cheese\n\np = Pizza(cheese=False)\nprint(p.size, p.cheese)",
+    "output": "medium False\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False True",
+        "correct": false,
+        "rationale": "A keyword argument is matched by name, so False goes to cheese, not to the first parameter."
+      },
+      {
+        "text": "medium False",
+        "correct": true,
+        "rationale": "medium False"
+      },
+      {
+        "text": "medium True",
+        "correct": false,
+        "rationale": "cheese=False was given explicitly and replaces the default True."
+      },
+      {
+        "text": "None False",
+        "correct": false,
+        "rationale": "size was left out, so it takes its default \"medium\", not None."
+      }
+    ],
+    "explanation": "Pizza(cheese=False) passes only cheese, by name. size is left out and takes its default \"medium\", so the object is only partly specified by the caller but fully initialized."
+  },
+  {
+    "id": "4.6.2-03",
+    "kind": "single",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Temp:\n    def __init__(self, kelvin):\n        if kelvin < 0:\n            raise ValueError(\"below absolute zero\")\n        self.kelvin = kelvin\n\ntry:\n    t = Temp(-5)\n    print(\"created\")\nexcept ValueError as e:\n    print(\"bad:\", e)",
+    "output": "bad: below absolute zero\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "created",
+        "correct": false,
+        "rationale": "The check runs inside __init__ while the object is being built, so the exception happens before Temp(-5) returns."
+      },
+      {
+        "text": "bad:",
+        "correct": false,
+        "rationale": "The exception message is the argument given to ValueError and is printed after the label."
+      },
+      {
+        "text": "bad: below absolute zero",
+        "correct": true,
+        "rationale": "bad: below absolute zero"
+      },
+      {
+        "text": "ValueError: below absolute zero",
+        "correct": false,
+        "rationale": "The exception is caught by the except clause, so the program prints its own text instead of a traceback."
+      }
+    ],
+    "explanation": "-5 is below zero, so __init__ raises ValueError before the object is handed back. The assignment to t never happens, print(\"created\") is skipped and the except block prints the label followed by the message."
+  },
+  {
+    "id": "4.6.2-04",
+    "kind": "single",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Cup:\n    def __init__(self, ml):\n        if not isinstance(ml, int):\n            raise TypeError(\"ml must be an int\")\n        if ml <= 0:\n            raise ValueError(\"ml must be positive\")\n        self.ml = ml\n\nresults = []\nfor arg in (250, \"250\", -1):\n    try:\n        Cup(arg)\n        results.append(\"ok\")\n    except (TypeError, ValueError) as e:\n        results.append(type(e).__name__)\nprint(results)",
+    "output": "['ok', 'TypeError', 'ValueError']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['ok', 'ValueError', 'ValueError']",
+        "correct": false,
+        "rationale": "The string \"250\" fails the isinstance test, which raises TypeError, not ValueError."
+      },
+      {
+        "text": "['ok', 'TypeError', 'TypeError']",
+        "correct": false,
+        "rationale": "-1 is an int, so it passes the type test and fails the range test with ValueError."
+      },
+      {
+        "text": "['ok', 'ok', 'ValueError']",
+        "correct": false,
+        "rationale": "The type check rejects \"250\" even though it looks like a number."
+      },
+      {
+        "text": "['ok', 'TypeError', 'ValueError']",
+        "correct": true,
+        "rationale": "['ok', 'TypeError', 'ValueError']"
+      }
+    ],
+    "explanation": "250 passes both checks. \"250\" is not an int, so the first check raises TypeError (wrong type). -1 is an int but not positive, so the second check raises ValueError (right type, bad value). The loop records the exception class names."
+  },
+  {
+    "id": "4.6.2-05",
+    "kind": "single",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Basket:\n    def __init__(self, items=[]):\n        self.items = items\n\n    def add(self, item):\n        self.items.append(item)\n\na = Basket()\nb = Basket()\na.add(\"apple\")\nprint(b.items)",
+    "output": "['apple']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "[]",
+        "correct": false,
+        "rationale": "This would be right if every call created a new list. The default list is created once and both baskets share it."
+      },
+      {
+        "text": "['apple', 'apple']",
+        "correct": false,
+        "rationale": "The item was added only once; the list is shared but not doubled."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The default is an empty list, not None, and the same list is used by every basket that omits the argument."
+      },
+      {
+        "text": "['apple']",
+        "correct": true,
+        "rationale": "['apple']"
+      }
+    ],
+    "explanation": "The default value [] is evaluated once, when the def statement runs. Both Basket() calls store that same list in self.items, so a.add(\"apple\") changes the list b sees as well. The usual fix is a default of None and creating a fresh list inside __init__."
+  },
+  {
+    "id": "4.6.2-06",
+    "kind": "single",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Tagged:\n    def __init__(self, tags=[]):\n        tags = tags + [\"new\"]\n        self.tags = tags\n\na = Tagged()\nb = Tagged()\nprint(a.tags, b.tags, Tagged.__init__.__defaults__)",
+    "output": "['new'] ['new'] ([],)\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['new'] ['new', 'new'] (['new', 'new'],)",
+        "correct": false,
+        "rationale": "tags + [\"new\"] builds a new list each time and does not change the default."
+      },
+      {
+        "text": "['new'] ['new'] ([],)",
+        "correct": true,
+        "rationale": "['new'] ['new'] ([],)"
+      },
+      {
+        "text": "['new', 'new'] ['new', 'new'] (['new', 'new'],)",
+        "correct": false,
+        "rationale": "Concatenation with + creates a new list instead of mutating the shared default."
+      },
+      {
+        "text": "['new'] ['new'] (['new'],)",
+        "correct": false,
+        "rationale": "The default list was never modified, so it is still empty."
+      }
+    ],
+    "explanation": "tags + [\"new\"] creates a new list and rebinds the local name tags; the shared default list is never mutated. Each object gets its own list and the stored default stays []. The bug only appears with in-place changes such as append, extend or +=."
+  },
+  {
+    "id": "4.6.2-07",
+    "kind": "single",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.2",
+      "4.6.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Team:\n    def __init__(self, members=None):\n        if members is None:\n            members = []\n        self.members = members\n\na = Team()\nb = Team()\na.members.append(\"Ann\")\nroster = []\nc = Team(roster)\nc.members.append(\"Bo\")\nprint(b.members, roster)",
+    "output": "[] ['Bo']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['Ann'] ['Bo']",
+        "correct": false,
+        "rationale": "Each call without an argument gets its own new list, so Ann only appears in a's list."
+      },
+      {
+        "text": "[] []",
+        "correct": false,
+        "rationale": "c stores the list passed in, so appending through c changes roster."
+      },
+      {
+        "text": "[] ['Bo']",
+        "correct": true,
+        "rationale": "[] ['Bo']"
+      },
+      {
+        "text": "['Ann'] []",
+        "correct": false,
+        "rationale": "The default is None, so a and b get separate lists, and roster is the list stored by c."
+      }
+    ],
+    "explanation": "With None as the default, every Team() call that omits members creates a fresh list, so b.members stays empty. Team(roster) stores the caller's list itself, so c.members.append(\"Bo\") also shows up in roster."
+  },
+  {
+    "id": "4.6.2-08",
+    "kind": "multi",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.2",
+      "4.6.2.3"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "select": 2,
+    "code": "class Ticket:\n    def __init__(self, price, currency=\"EUR\"):\n        if price < 0:\n            raise ValueError(\"negative price\")\n        self.price = price\n        self.currency = currency",
+    "options": [
+      {
+        "text": "`Ticket(10).currency` is `\"EUR\"`.",
+        "correct": true,
+        "rationale": "currency has a default, so the caller may omit it."
+      },
+      {
+        "text": "`Ticket(-1)` raises `ValueError` and no `Ticket` object is returned.",
+        "correct": true,
+        "rationale": "The exception ends __init__ and the call, so the caller never receives the half-built object."
+      },
+      {
+        "text": "`Ticket(currency=\"USD\")` creates a ticket with price 0.",
+        "correct": false,
+        "rationale": "price has no default, so omitting it raises TypeError."
+      },
+      {
+        "text": "`Ticket(-1)` returns an object with price -1 and the error is only printed.",
+        "correct": false,
+        "rationale": "An uncaught exception propagates; nothing is returned."
+      },
+      {
+        "text": "`Ticket(5, \"USD\", 1)` is allowed, extra values are ignored.",
+        "correct": false,
+        "rationale": "Extra positional arguments raise TypeError."
+      }
+    ],
+    "explanation": "Parameters with defaults can be left out, so currency becomes \"EUR\". price has no default, and the validation line raises ValueError for negative values; since the exception leaves __init__ the construction fails and no object is returned. Missing required or extra arguments raise TypeError."
+  },
+  {
+    "id": "4.6.2-09",
+    "kind": "multi",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.4"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "select": 2,
+    "code": "class Notes:\n    def __init__(self, tags=[]):\n        self.tags = tags",
+    "options": [
+      {
+        "text": "The default list is created once, when the `def` statement runs.",
+        "correct": true,
+        "rationale": "Defaults are evaluated at definition time and stored with the function."
+      },
+      {
+        "text": "Two `Notes()` objects share the same `tags` list.",
+        "correct": true,
+        "rationale": "Both store a reference to the single default list."
+      },
+      {
+        "text": "Every call to `Notes()` creates a fresh empty list.",
+        "correct": false,
+        "rationale": "A new list per call would require creating it inside __init__."
+      },
+      {
+        "text": "The problem disappears if the default is changed to a tuple `()` and the code uses `self.tags += [\"x\"]`.",
+        "correct": false,
+        "rationale": "A tuple cannot be extended with a list, so += raises TypeError; the fix is a None default with a new list created in the body."
+      },
+      {
+        "text": "`self.tags = tags + [\"x\"]` changes the shared default list.",
+        "correct": false,
+        "rationale": "Concatenation builds a new list; it does not mutate the default."
+      }
+    ],
+    "explanation": "The default [] is evaluated once and kept with the function, so every object that does not receive its own list stores the same one. Creating a new list in the body avoids it; new lists built by + do not touch the default. Immutable defaults such as None or tuples are safe because they cannot be changed in place."
+  },
+  {
+    "id": "4.6.2-10",
+    "kind": "gap",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.1",
+      "4.6.2.3"
+    ],
+    "stem": "Complete the code so that it prints `rejected: level must be positive`.",
+    "code": "class Player:\n    def __init__(self, name, level=1):\n        if level < 1:\n            raise ValueError(\"level must be positive\")\n        self.name = name\n        self.level = level\n\ntry:\n    Player(__BLANK2__=\"Zed\", level=0)\nexcept __BLANK1__ as e:\n    print(\"rejected:\", e)",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "ValueError",
+          "TypeError",
+          "KeyError"
+        ],
+        "answer": "ValueError",
+        "rationale": "The initializer raises ValueError for a bad value, so that is the class the except clause must name."
+      },
+      {
+        "n": 2,
+        "kind": "text",
+        "accept": [
+          "name"
+        ],
+        "rationale": "A keyword argument must use the parameter's exact name, here name."
+      }
+    ],
+    "output": "rejected: level must be positive\n",
+    "explanation": "The call uses a keyword for the first parameter, name, and level=0 triggers the check, which raises ValueError. The except clause must name that class; TypeError or KeyError would let the ValueError escape."
+  },
+  {
+    "id": "4.6.2-11",
+    "kind": "order",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.2",
+      "4.6.2.4"
+    ],
+    "stem": "Put the lines in order so the program prints `[]` and avoids the shared-default problem.",
+    "mode": "code",
+    "lines": [
+      "class Cart:",
+      "    def __init__(self, items=None):",
+      "        if items is None:",
+      "            items = []",
+      "        self.items = items",
+      "c = Cart()",
+      "print(c.items)"
+    ],
+    "output": "[]\n",
+    "rationale": "The class header comes first, then the def, then the None check with its assignment inside, then the attribute assignment, and finally the object is created and printed.",
+    "explanation": "The None default is safe because it is immutable; the body creates a new list when the caller gave none. The check must come before self.items is assigned, and the object has to be created before it is printed."
+  },
+  {
+    "id": "4.6.2-12",
+    "kind": "insert",
+    "objectiveId": "4.6.2",
+    "subpoints": [
+      "4.6.2.3"
+    ],
+    "stem": "Which block, inserted at the marked spot, makes the program print `rejected` and then `5`?",
+    "code": "class Volume:\n    def __init__(self, level):\n        # >>> INSERT <<<\n        self.level = level\n\ntry:\n    Volume(11)\nexcept ValueError:\n    print(\"rejected\")\nprint(Volume(5).level)",
+    "output": "rejected\n5\n",
+    "options": [
+      {
+        "text": "if not 0 <= level <= 10:\n    raise ValueError(\"out of range\")",
+        "correct": true,
+        "rationale": "An invalid value must raise ValueError, which the caller catches."
+      },
+      {
+        "text": "if level > 10:\n    return None",
+        "correct": false,
+        "rationale": "Returning None does not stop the creation: Volume(11) succeeds and rejected is never printed."
+      },
+      {
+        "text": "if level > 10:\n    raise TypeError(\"out of range\")",
+        "correct": false,
+        "rationale": "The wrong exception class: the except clause only catches ValueError, so TypeError escapes and ends the program."
+      },
+      {
+        "text": "if level > 10:\n    level = 10",
+        "correct": false,
+        "rationale": "Clamping the value silently accepts the input; nothing is rejected."
+      }
+    ],
+    "explanation": "A bad level has to stop the construction with an exception of the type the caller expects. Raising ValueError for the out-of-range value satisfies the except clause and prints rejected. Returning early or clamping the value lets the object be built normally, and a TypeError is not caught by except ValueError."
+  }
+]

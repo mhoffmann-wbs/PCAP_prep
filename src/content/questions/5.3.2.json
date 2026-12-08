@@ -1,0 +1,438 @@
+[
+  {
+    "id": "5.3.2-01",
+    "kind": "single",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.1",
+      "5.3.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "m = map(lambda n: n + 1, [10, 20, 30])\nprint(next(m))\nprint(list(m))",
+    "options": [
+      {
+        "text": "11\n[11, 21, 31]",
+        "correct": false,
+        "rationale": "next() consumes the first value from the iterator, so list() does not start from the beginning again."
+      },
+      {
+        "text": "10\n[20, 30]",
+        "correct": false,
+        "rationale": "These are the original values; map applies the lambda, so every result is one larger."
+      },
+      {
+        "text": "11\n[21, 31]",
+        "correct": true,
+        "rationale": "next(m) returns the first result, 11, and uses it up; list(m) then collects the remaining results."
+      },
+      {
+        "text": "11\n[]",
+        "correct": false,
+        "rationale": "list() is not empty here: only one value has been consumed, two remain."
+      }
+    ],
+    "outputKey": true,
+    "output": "11\n[21, 31]\n",
+    "explanation": "map() returns an iterator. next(m) takes the first transformed value, 11. The iterator has then advanced, so list(m) contains only the two remaining results, 21 and 31."
+  },
+  {
+    "id": "5.3.2-02",
+    "kind": "single",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.2",
+      "5.3.2.3",
+      "5.3.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "evens = filter(lambda n: n % 2 == 0, [1, 2, 3, 4, 5, 6])\nprint(list(evens))\nprint(list(evens))",
+    "options": [
+      {
+        "text": "[2, 4, 6]\n[]",
+        "correct": true,
+        "rationale": "The first list() exhausts the iterator, so the second one returns an empty list."
+      },
+      {
+        "text": "[2, 4, 6]\n[2, 4, 6]",
+        "correct": false,
+        "rationale": "A filter object can be consumed only once; the second list() finds nothing left."
+      },
+      {
+        "text": "[1, 3, 5]\n[]",
+        "correct": false,
+        "rationale": "filter keeps the items for which the function returns a true value, here the even numbers, not the odd ones."
+      },
+      {
+        "text": "[2, 4, 6]\nTypeError",
+        "correct": false,
+        "rationale": "Converting an exhausted iterator again is allowed and gives an empty list; it does not raise."
+      }
+    ],
+    "outputKey": true,
+    "output": "[2, 4, 6]\n[]\n",
+    "explanation": "filter() returns an iterator that yields the even numbers. The first list() consumes it and gives [2, 4, 6]. An exhausted iterator yields nothing more, so the second list() returns []."
+  },
+  {
+    "id": "5.3.2-03",
+    "kind": "single",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "m = map(int, [\"1\", \"2\"])\nprint(type(m).__name__, iter(m) is m)",
+    "options": [
+      {
+        "text": "list False",
+        "correct": false,
+        "rationale": "In Python 3, map() returns an iterator, not a list."
+      },
+      {
+        "text": "map False",
+        "correct": false,
+        "rationale": "iter() on an iterator returns the same object, so the comparison is True."
+      },
+      {
+        "text": "tuple True",
+        "correct": false,
+        "rationale": "map() never builds a tuple; it returns a lazy map object."
+      },
+      {
+        "text": "map True",
+        "correct": true,
+        "rationale": "map objects are iterators: iter(m) gives back m itself."
+      }
+    ],
+    "outputKey": true,
+    "output": "map True\n",
+    "explanation": "map() returns a map object, which is its own iterator: calling iter() on it returns the same object, so `iter(m) is m` is True."
+  },
+  {
+    "id": "5.3.2-04",
+    "kind": "single",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "data = [0, 1, \"\", \"a\", None, [], [0]]\nprint(list(filter(None, data)))",
+    "options": [
+      {
+        "text": "[1, 'a']",
+        "correct": false,
+        "rationale": "The list [0] is not empty, so it is truthy even though it contains a falsy value."
+      },
+      {
+        "text": "[1, 'a', [0]]",
+        "correct": true,
+        "rationale": "With None as the function, filter keeps the items that are truthy: 1, 'a' and the non-empty list [0]."
+      },
+      {
+        "text": "[0, 1, '', 'a', None, [], [0]]",
+        "correct": false,
+        "rationale": "filter(None, ...) does not keep everything; it drops all falsy items."
+      },
+      {
+        "text": "[0, '', None, []]",
+        "correct": false,
+        "rationale": "This is the list of falsy items, the opposite of what filter keeps."
+      }
+    ],
+    "outputKey": true,
+    "output": "[1, 'a', [0]]\n",
+    "explanation": "filter(None, iterable) keeps the items whose truth value is True. 0, the empty string, None and the empty list are falsy. The list [0] has one element, so it is truthy and stays."
+  },
+  {
+    "id": "5.3.2-05",
+    "kind": "single",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(list(map(lambda a, b: a * b, [1, 2, 3], [10, 20])))",
+    "options": [
+      {
+        "text": "[10, 40, 0]",
+        "correct": false,
+        "rationale": "Missing values are not filled with 0; map stops at the shorter iterable."
+      },
+      {
+        "text": "[10, 40, 90]",
+        "correct": false,
+        "rationale": "There is no third item in the second list, so no third pair exists."
+      },
+      {
+        "text": "TypeError",
+        "correct": false,
+        "rationale": "Passing two iterables is allowed when the function takes two parameters."
+      },
+      {
+        "text": "[10, 40]",
+        "correct": true,
+        "rationale": "With two iterables, map pairs the items and stops when the shortest one is exhausted."
+      }
+    ],
+    "outputKey": true,
+    "output": "[10, 40]\n",
+    "explanation": "map() takes one item from each iterable per call: 1 * 10 and 2 * 20. The second list is then exhausted, so the third item of the first list is never used."
+  },
+  {
+    "id": "5.3.2-06",
+    "kind": "single",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.1",
+      "5.3.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def show(x):\n    print(\"saw\", x)\n    return x * 2\n\nm = map(show, [1, 2])\nprint(\"built\")\nprint(list(m))",
+    "options": [
+      {
+        "text": "saw 1\nsaw 2\nbuilt\n[2, 4]",
+        "correct": false,
+        "rationale": "This assumes map() calls the function immediately; it is lazy and does nothing until values are requested."
+      },
+      {
+        "text": "built\nsaw 1\nsaw 2\n[2, 4]",
+        "correct": true,
+        "rationale": "map() only creates the iterator, so built comes first. The function runs during list(m), and the list is printed afterwards."
+      },
+      {
+        "text": "built\n[2, 4]",
+        "correct": false,
+        "rationale": "The function show() prints on every call, so the saw lines still appear."
+      },
+      {
+        "text": "saw 1\nbuilt\nsaw 2\n[2, 4]",
+        "correct": false,
+        "rationale": "map() does not call the function for the first item early; it calls nothing until the values are requested."
+      }
+    ],
+    "outputKey": true,
+    "output": "built\nsaw 1\nsaw 2\n[2, 4]\n",
+    "explanation": "map() is lazy: the line `m = map(...)` runs show() zero times, so `built` is printed first. list(m) then pulls both values, which prints the saw lines, and only after that the list itself is printed."
+  },
+  {
+    "id": "5.3.2-07",
+    "kind": "single",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.3",
+      "5.3.2.4"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "m = map(str, [1, 2, 3])\nprint(m[0])",
+    "options": [
+      {
+        "text": "It raises a `TypeError`, because a `map` object is not subscriptable.",
+        "correct": true,
+        "rationale": "Correct. Convert it first, for example `list(m)[0]`, or fetch values with next()."
+      },
+      {
+        "text": "It prints `'1'`.",
+        "correct": false,
+        "rationale": "A map object does not support indexing, so no element is returned."
+      },
+      {
+        "text": "It prints `1`.",
+        "correct": false,
+        "rationale": "Neither the indexing nor the string conversion happens; the code fails first."
+      },
+      {
+        "text": "It raises an `IndexError`.",
+        "correct": false,
+        "rationale": "IndexError is for sequences with an out-of-range index; a map object is not a sequence at all."
+      }
+    ],
+    "raises": "TypeError",
+    "explanation": "map() returns an iterator, and iterators do not support indexing. m[0] raises a TypeError ('map' object is not subscriptable). Use list(m)[0] or next(m) instead."
+  },
+  {
+    "id": "5.3.2-08",
+    "kind": "multi",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.2",
+      "5.3.2.4"
+    ],
+    "stem": "Consider the code below. Which statements are true? (Select TWO)",
+    "code": "data = [4, 0, 7, 0, 9]\nf = filter(lambda x: x, data)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`list(f)` returns `[4, 7, 9]`.",
+        "correct": true,
+        "rationale": "The lambda returns x itself, so only truthy values pass: 4, 7 and 9."
+      },
+      {
+        "text": "The list `data` is not changed by the filter.",
+        "correct": true,
+        "rationale": "filter() builds a new iterator and never modifies the source."
+      },
+      {
+        "text": "`len(f)` returns 3.",
+        "correct": false,
+        "rationale": "A filter object has no length; len() raises a TypeError."
+      },
+      {
+        "text": "`f` is a list, because `data` is a list.",
+        "correct": false,
+        "rationale": "filter() always returns a filter object, an iterator, whatever the input type."
+      },
+      {
+        "text": "Calling `list(f)` twice gives `[4, 7, 9]` both times.",
+        "correct": false,
+        "rationale": "The second call returns an empty list because the iterator is already used up."
+      }
+    ],
+    "explanation": "filter() with a lambda that returns x keeps the truthy items, so list(f) is [4, 7, 9]. The source list is untouched. f is a one-shot iterator without a length, and a second list(f) gives []."
+  },
+  {
+    "id": "5.3.2-09",
+    "kind": "multi",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.1",
+      "5.3.2.2",
+      "5.3.2.4"
+    ],
+    "stem": "Given `nums = [1, 2, 3]`, which expressions evaluate to the list `[2, 4, 6]`? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`list(map(lambda n: n * 2, nums))`",
+        "correct": true,
+        "rationale": "map() applies the doubling to every item; list() collects the results."
+      },
+      {
+        "text": "`[n * 2 for n in nums]`",
+        "correct": true,
+        "rationale": "A list comprehension builds the same list directly."
+      },
+      {
+        "text": "`list(filter(lambda n: n * 2, nums))`",
+        "correct": false,
+        "rationale": "filter() keeps the original items whose doubled value is truthy, which gives [1, 2, 3]."
+      },
+      {
+        "text": "`map(lambda n: n * 2, nums)`",
+        "correct": false,
+        "rationale": "This is a map object; without list() it is not a list."
+      },
+      {
+        "text": "`list(map(nums, lambda n: n * 2))`",
+        "correct": false,
+        "rationale": "The arguments are in the wrong order; the function must come first, and this raises a TypeError."
+      }
+    ],
+    "explanation": "map() transforms, so list(map(...)) doubles each number, and a comprehension does the same. filter() returns the original items, a bare map() is an iterator, and swapping the arguments raises a TypeError."
+  },
+  {
+    "id": "5.3.2-10",
+    "kind": "gap",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.1",
+      "5.3.2.2",
+      "5.3.2.4"
+    ],
+    "stem": "Complete the code so that it prints the amounts below 10 as numbers: `[4.5, 7.25]`.",
+    "code": "prices = [\"4.50\", \"12.00\", \"7.25\"]\nnumbers = __BLANK1__(float, prices)\ncheap = __BLANK2__(lambda p: p < 10, numbers)\nprint(__BLANK3__(cheap))",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "map",
+          "filter",
+          "sorted"
+        ],
+        "answer": "map",
+        "rationale": "map() applies float to every string; filter(float, ...) would only test the strings for truthiness and keep them as strings."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "filter",
+          "map",
+          "any"
+        ],
+        "answer": "filter",
+        "rationale": "filter() keeps the numbers for which the test is true; map() would return the True/False results instead."
+      },
+      {
+        "n": 3,
+        "kind": "choice",
+        "choices": [
+          "list",
+          "len",
+          "sum"
+        ],
+        "answer": "list",
+        "rationale": "list() turns the filter iterator into the printed list; len() and sum() would print a single number (or fail for an iterator)."
+      }
+    ],
+    "output": "[4.5, 7.25]\n",
+    "explanation": "map(float, prices) converts the strings to numbers, filter() with the lambda keeps those below 10, and list() collects the lazy result so print() shows the values rather than an object."
+  },
+  {
+    "id": "5.3.2-11",
+    "kind": "order",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.1",
+      "5.3.2.2",
+      "5.3.2.3",
+      "5.3.2.4"
+    ],
+    "stem": "Put the lines in order so the program prints `['ANN']`, the upper-cased names with more than two letters.",
+    "mode": "code",
+    "lines": [
+      "names = [\"ann\", \"bo\", \"cy\"]",
+      "upper = map(str.upper, names)",
+      "long_ones = filter(lambda s: len(s) > 2, upper)",
+      "result = list(long_ones)",
+      "print(result)"
+    ],
+    "rationale": "Each step needs the name created by the step before it: names, then upper, then long_ones, then the list that is printed.",
+    "output": "['ANN']\n",
+    "explanation": "map() upper-cases the names and filter() keeps those longer than two letters, which leaves only ANN. Both are lazy, so list() is needed to get the values, and print() comes last."
+  },
+  {
+    "id": "5.3.2-12",
+    "kind": "insert",
+    "objectiveId": "5.3.2",
+    "subpoints": [
+      "5.3.2.2",
+      "5.3.2.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `[72, 88]`, the scores of at least 60?",
+    "code": "scores = [72, 45, 88, 59]\n# >>> INSERT <<<\nprint(passed)",
+    "options": [
+      {
+        "text": "passed = filter(lambda s: s >= 60, scores)",
+        "correct": false,
+        "rationale": "This stores the lazy filter object, so print() shows an object and not the values."
+      },
+      {
+        "text": "passed = list(map(lambda s: s >= 60, scores))",
+        "correct": false,
+        "rationale": "map() transforms: it returns the results of the comparison, [True, False, True, False], not the scores."
+      },
+      {
+        "text": "passed = list(filter(scores, lambda s: s >= 60))",
+        "correct": false,
+        "rationale": "The function must come first; with the arguments swapped this raises a TypeError."
+      },
+      {
+        "text": "passed = list(filter(lambda s: s >= 60, scores))",
+        "correct": true,
+        "rationale": "filter() keeps the scores for which the test is true and list() makes them printable."
+      }
+    ],
+    "output": "[72, 88]\n",
+    "explanation": "filter() selects the items for which the function returns a true value, and list() converts the iterator to a list. map() would return the Boolean results, and leaving out list() would print an object."
+  }
+]

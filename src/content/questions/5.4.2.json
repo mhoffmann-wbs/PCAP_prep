@@ -1,0 +1,431 @@
+[
+  {
+    "id": "5.4.2-01",
+    "kind": "single",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "with open(\"menu.txt\") as f:\n    first = f.readline()\n    rest = f.read()\nprint(repr(first), len(rest.splitlines()))",
+    "options": [
+      {
+        "text": "'soup' 3",
+        "correct": false,
+        "rationale": "readline() keeps the newline at the end of the line, and read() continues after the first line, so only two lines remain."
+      },
+      {
+        "text": "'soup\\n' 3",
+        "correct": false,
+        "rationale": "The handle remembers its position: read() starts at line two, so it holds two lines, not three."
+      },
+      {
+        "text": "'soup\\n' 2",
+        "correct": true,
+        "rationale": "readline() returns the first line with its newline; read() then returns the remaining two lines."
+      },
+      {
+        "text": "'soup\\nsalad\\ntea\\n' 0",
+        "correct": false,
+        "rationale": "read() and readline() share one position, so readline() takes only the first line."
+      }
+    ],
+    "outputKey": true,
+    "files": {
+      "menu.txt": "soup\nsalad\ntea\n"
+    },
+    "output": "'soup\\n' 2\n",
+    "explanation": "readline() returns one line including its \"\\n\" and moves the position behind it. read() then returns everything that is left, which is two lines."
+  },
+  {
+    "id": "5.4.2-02",
+    "kind": "single",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "with open(\"menu.txt\") as f:\n    lines = f.readlines()\nprint(lines)",
+    "options": [
+      {
+        "text": "['soup\\n', 'salad\\n', 'tea\\n']",
+        "correct": true,
+        "rationale": "readlines() returns a list with one string per line, each still ending with its newline."
+      },
+      {
+        "text": "['soup', 'salad', 'tea']",
+        "correct": false,
+        "rationale": "readlines() keeps the newline character at the end of each line."
+      },
+      {
+        "text": "soup\\nsalad\\ntea\\n",
+        "correct": false,
+        "rationale": "readlines() returns a list, not a single string, so the output has list brackets."
+      },
+      {
+        "text": "['soup\\nsalad\\ntea\\n']",
+        "correct": false,
+        "rationale": "That would be a list with one element; readlines() splits the content into lines."
+      }
+    ],
+    "outputKey": true,
+    "files": {
+      "menu.txt": "soup\nsalad\ntea\n"
+    },
+    "output": "['soup\\n', 'salad\\n', 'tea\\n']\n",
+    "explanation": "readlines() reads all remaining lines into a list of strings. Each string keeps its trailing newline; strip() or splitlines() would be needed to remove them."
+  },
+  {
+    "id": "5.4.2-03",
+    "kind": "single",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "with open(\"menu.txt\") as f:\n    pass\nprint(f.closed)\nprint(f.read())",
+    "options": [
+      {
+        "text": "`False` and then the file content",
+        "correct": false,
+        "rationale": "The with statement closes the file automatically at the end of its block."
+      },
+      {
+        "text": "`True` and then an empty line",
+        "correct": false,
+        "rationale": "Reading a closed file does not return an empty string; it raises an exception."
+      },
+      {
+        "text": "`True` and then a `NameError`",
+        "correct": false,
+        "rationale": "f is still bound after the with block; the problem is the closed file, not the name."
+      },
+      {
+        "text": "`True` and then a `ValueError`",
+        "correct": true,
+        "rationale": "The with block closes the file when it ends. The name f still exists, but reading from a closed file raises ValueError."
+      }
+    ],
+    "files": {
+      "menu.txt": "soup\nsalad\ntea\n"
+    },
+    "output": "True\n",
+    "raises": "ValueError",
+    "explanation": "The with statement closes the file on leaving the block, so f.closed is True. The variable f still refers to the file object, and read() on a closed file raises ValueError (I/O operation on closed file)."
+  },
+  {
+    "id": "5.4.2-04",
+    "kind": "single",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "buf = bytearray(b\"cat\")\nbuf[0] = ord(\"b\")\nbuf.append(115)\nprint(buf, len(buf))",
+    "options": [
+      {
+        "text": "bytearray(b'cats') 4",
+        "correct": false,
+        "rationale": "The assignment to buf[0] replaces the first byte, so the c is gone."
+      },
+      {
+        "text": "bytearray(b'bats') 4",
+        "correct": true,
+        "rationale": "A bytearray can be changed in place: the first byte becomes b (98) and 115 (s) is appended."
+      },
+      {
+        "text": "TypeError",
+        "correct": false,
+        "rationale": "Item assignment fails for bytes, but bytearray is the mutable variant."
+      },
+      {
+        "text": "bytearray(b'bat115') 6",
+        "correct": false,
+        "rationale": "append() takes an integer byte value, 115, which is the character s; it is not added as text."
+      }
+    ],
+    "outputKey": true,
+    "output": "bytearray(b'bats') 4\n",
+    "explanation": "bytearray is mutable. buf[0] = ord(\"b\") stores 98 in the first position, and append(115) adds the byte for \"s\". The result is bats, 4 bytes long."
+  },
+  {
+    "id": "5.4.2-05",
+    "kind": "single",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "data = bytearray(b\"hello\")\ndata[0:2] = b\"HE\"\ndata.extend(b\"!!\")\nprint(data.decode(), len(data))",
+    "options": [
+      {
+        "text": "HEllo 5",
+        "correct": false,
+        "rationale": "The extend() call adds two bytes, so the length is 7."
+      },
+      {
+        "text": "hello!! 7",
+        "correct": false,
+        "rationale": "The slice assignment changes the first two bytes to HE."
+      },
+      {
+        "text": "TypeError",
+        "correct": false,
+        "rationale": "bytearray supports slice assignment and extend(); only bytes is immutable."
+      },
+      {
+        "text": "HEllo!! 7",
+        "correct": true,
+        "rationale": "Slice assignment replaces the first two bytes, and extend() adds two more."
+      }
+    ],
+    "outputKey": true,
+    "output": "HEllo!! 7\n",
+    "explanation": "A bytearray allows item and slice assignment. The first two bytes become HE, extend() appends two bytes, and decode() turns the 7 bytes back into the string HEllo!!."
+  },
+  {
+    "id": "5.4.2-06",
+    "kind": "single",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.5",
+      "5.4.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    with open(\"missing.txt\") as f:\n        data = f.read()\nexcept FileNotFoundError:\n    print(\"no file\")\nexcept OSError:\n    print(\"os problem\")\nelse:\n    print(\"ok\")\nfinally:\n    print(\"done\")",
+    "options": [
+      {
+        "text": "no file\nos problem\ndone",
+        "correct": false,
+        "rationale": "Only the first matching except clause runs, even though FileNotFoundError is also an OSError."
+      },
+      {
+        "text": "no file\ndone",
+        "correct": true,
+        "rationale": "open() raises FileNotFoundError, the first matching handler runs, and finally always runs."
+      },
+      {
+        "text": "os problem\ndone",
+        "correct": false,
+        "rationale": "The handlers are checked in order, so the more specific FileNotFoundError matches first."
+      },
+      {
+        "text": "no file\nok\ndone",
+        "correct": false,
+        "rationale": "The else clause runs only when no exception occurred."
+      }
+    ],
+    "outputKey": true,
+    "output": "no file\ndone\n",
+    "explanation": "The file does not exist, so open() raises FileNotFoundError. The first handler matches and prints no file; else is skipped, and finally runs in every case."
+  },
+  {
+    "id": "5.4.2-07",
+    "kind": "single",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.3",
+      "5.4.2.5",
+      "5.4.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    with open(\"count.txt\", \"w\") as f:\n        f.write(42)\nexcept TypeError:\n    print(\"TypeError\")\nprint(f.closed)",
+    "options": [
+      {
+        "text": "TypeError\nTrue",
+        "correct": true,
+        "rationale": "write() accepts only str in text mode, so the number raises a TypeError, and with still closes the file."
+      },
+      {
+        "text": "TypeError\nFalse",
+        "correct": false,
+        "rationale": "The with statement closes the file even when an exception happens inside the block."
+      },
+      {
+        "text": "True",
+        "correct": false,
+        "rationale": "The TypeError handler prints its text first."
+      },
+      {
+        "text": "42\nTrue",
+        "correct": false,
+        "rationale": "In text mode write() does not convert numbers; it raises a TypeError."
+      }
+    ],
+    "outputKey": true,
+    "output": "TypeError\nTrue\n",
+    "explanation": "write(42) raises a TypeError because text-mode files accept only str. The with statement closes the file on the way out, so after the handler prints TypeError, f.closed is True."
+  },
+  {
+    "id": "5.4.2-08",
+    "kind": "multi",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.3"
+    ],
+    "stem": "Which statements about the `write()` method of a text file are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`f.write(\"ab\")` returns 2, the number of characters written.",
+        "correct": true,
+        "rationale": "write() returns the number of characters written."
+      },
+      {
+        "text": "`write()` does not add a newline; two calls write the text next to each other.",
+        "correct": true,
+        "rationale": "Unlike print(), write() writes exactly the given string."
+      },
+      {
+        "text": "`write()` accepts an `int` and converts it to text.",
+        "correct": false,
+        "rationale": "It raises a TypeError; convert with str() first."
+      },
+      {
+        "text": "In mode \"w\", each new `write()` call replaces what the previous call wrote.",
+        "correct": false,
+        "rationale": "Only opening the file in \"w\" erases the content; successive writes follow each other."
+      },
+      {
+        "text": "`write()` returns the file object, so calls can be chained.",
+        "correct": false,
+        "rationale": "It returns the number of characters, an int."
+      }
+    ],
+    "explanation": "write() writes the string exactly as given, without a newline, and returns the character count. It does not convert numbers, and later writes in the same open session continue after the earlier ones."
+  },
+  {
+    "id": "5.4.2-09",
+    "kind": "multi",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.2"
+    ],
+    "stem": "Which statements about reading text files are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "At the end of the file, `read()` returns an empty string.",
+        "correct": true,
+        "rationale": "No exception is raised; the empty string signals the end."
+      },
+      {
+        "text": "At the end of the file, `readline()` returns an empty string.",
+        "correct": true,
+        "rationale": "An empty string is the end-of-file signal; an empty line would be \"\\n\"."
+      },
+      {
+        "text": "At the end of the file, `readline()` raises `EOFError`.",
+        "correct": false,
+        "rationale": "EOFError belongs to input(); file methods return an empty string."
+      },
+      {
+        "text": "`readlines()` returns one string with all the lines.",
+        "correct": false,
+        "rationale": "It returns a list of strings."
+      },
+      {
+        "text": "A second `read()` on the same open file returns the same text again.",
+        "correct": false,
+        "rationale": "After the first read() the position is at the end, so the second one returns an empty string."
+      }
+    ],
+    "explanation": "read() and readline() signal the end of the file with an empty string and do not raise. readlines() returns a list, and a second read() on the same handle finds nothing left to read."
+  },
+  {
+    "id": "5.4.2-10",
+    "kind": "gap",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.2"
+    ],
+    "stem": "Complete the code so that it prints `soup 2`: the first line, and the number of remaining lines.",
+    "code": "with open(\"menu.txt\") as f:\n    first = f.__BLANK1__()\n    others = f.__BLANK2__()\nprint(first.strip(), len(others))",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "readline",
+          "readlines",
+          "read"
+        ],
+        "answer": "readline",
+        "rationale": "readline() returns the first line as a string, which has strip(); readlines() would return a list."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "readlines",
+          "readline",
+          "read"
+        ],
+        "answer": "readlines",
+        "rationale": "readlines() returns a list of the remaining two lines, so len() is 2; read() would return a string whose length counts characters."
+      }
+    ],
+    "files": {
+      "menu.txt": "soup\nsalad\ntea\n"
+    },
+    "output": "soup 2\n",
+    "explanation": "readline() takes only the first line, and readlines() then returns the remaining lines as a list of 2 items. Using read() for the rest would give a string, and len() would count its characters."
+  },
+  {
+    "id": "5.4.2-11",
+    "kind": "order",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.3",
+      "5.4.2.4"
+    ],
+    "stem": "Put the lines in order so the program creates a mutable buffer, changes its last byte, writes it to a file and prints `[0, 0, 9]`.",
+    "mode": "code",
+    "lines": [
+      "buf = bytearray(3)",
+      "buf[2] = 9",
+      "with open(\"s.bin\", \"wb\") as f:",
+      "    f.write(buf)",
+      "with open(\"s.bin\", \"rb\") as f:",
+      "    print(list(f.read()))"
+    ],
+    "rationale": "The buffer is created before it is changed; it is written before the file is read; and each indented line follows its with line.",
+    "output": "[0, 0, 9]\n",
+    "explanation": "bytearray(3) creates three zero bytes; the last is set to 9. The buffer is written in binary mode and read back; list() shows the integers 0, 0 and 9."
+  },
+  {
+    "id": "5.4.2-12",
+    "kind": "insert",
+    "objectiveId": "5.4.2",
+    "subpoints": [
+      "5.4.2.1",
+      "5.4.2.5"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `missing`?",
+    "code": "try:\n    # >>> INSERT <<<\n        text = f.read()\nexcept FileNotFoundError:\n    print(\"missing\")",
+    "options": [
+      {
+        "text": "with open(\"absent.txt\", \"w\") as f:",
+        "correct": false,
+        "rationale": "\"w\" creates the file, and reading a write-only file raises UnsupportedOperation, which is not caught."
+      },
+      {
+        "text": "with open(\"absent.txt\", \"a+\") as f:",
+        "correct": false,
+        "rationale": "\"a+\" creates the missing file, so no FileNotFoundError occurs and nothing is printed."
+      },
+      {
+        "text": "f = open(\"absent.txt\")",
+        "correct": false,
+        "rationale": "The next line is indented, so this causes an IndentationError."
+      },
+      {
+        "text": "with open(\"absent.txt\") as f:",
+        "correct": true,
+        "rationale": "The default mode \"r\" needs an existing file, so open() raises FileNotFoundError, which the handler catches."
+      }
+    ],
+    "output": "missing\n",
+    "explanation": "Only a read-mode open of a file that does not exist raises FileNotFoundError. The write and append modes create the file, and a plain assignment would not fit the indented block below it."
+  }
+]

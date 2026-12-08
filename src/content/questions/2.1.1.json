@@ -1,0 +1,422 @@
+[
+  {
+    "id": "2.1.1-01",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.1",
+      "2.1.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    print(10 // 0)\nexcept Exception:\n    print(\"general\")\nexcept ZeroDivisionError:\n    print(\"specific\")",
+    "output": "general\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "specific",
+        "correct": false,
+        "rationale": "The most precise branch does not win; Python tests the branches from top to bottom."
+      },
+      {
+        "text": "general\nspecific",
+        "correct": false,
+        "rationale": "Only one except branch runs, even when several would match."
+      },
+      {
+        "text": "general",
+        "correct": true,
+        "rationale": "ZeroDivisionError is a subclass of Exception, so the first branch matches and the second is never reached."
+      },
+      {
+        "text": "Nothing is printed because the code raises a SyntaxError.",
+        "correct": false,
+        "rationale": "Listing a general class before a specific one is legal; it only makes the later branch unreachable."
+      }
+    ],
+    "explanation": "10 // 0 raises ZeroDivisionError. Python checks the except branches in order and runs the first one whose class matches. ZeroDivisionError inherits from ArithmeticError, which inherits from Exception, so `except Exception` matches immediately and prints general. The second branch is dead code. The code is not a syntax error, and two branches never run for one exception."
+  },
+  {
+    "id": "2.1.1-02",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.2",
+      "2.1.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def check(value):\n    try:\n        return int(value) + 1\n    except (ValueError, TypeError):\n        return -1\n    except KeyError:\n        return -2\n\nprint(check(\"7\"), check(\"x\"), check(None))",
+    "output": "8 -1 -1\n",
+    "options": [
+      {
+        "text": "8 -1 -1",
+        "correct": true,
+        "rationale": "int('x') raises ValueError and int(None) raises TypeError; the tuple branch handles both."
+      },
+      {
+        "text": "8 -1 -2",
+        "correct": false,
+        "rationale": "No KeyError is raised anywhere; int(None) raises TypeError, which the tuple covers."
+      },
+      {
+        "text": "8 -1 and then a TypeError traceback",
+        "correct": false,
+        "rationale": "TypeError is listed in the tuple, so it is handled."
+      },
+      {
+        "text": "8 -2 -1",
+        "correct": false,
+        "rationale": "The branches are mixed up: neither call raises KeyError."
+      }
+    ],
+    "explanation": "check(\"7\") succeeds and returns 8. int(\"x\") raises ValueError and int(None) raises TypeError. Both classes are in the tuple of the first except branch, so both calls return -1. The KeyError branch is never used."
+  },
+  {
+    "id": "2.1.1-03",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.3",
+      "2.1.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "stock = {\"pen\": 4, \"ink\": 2}\ntry:\n    print(stock[\"saw\"])\nexcept KeyError as err:\n    print(str(err), err.args)",
+    "output": "'saw' ('saw',)\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "saw ('saw',)",
+        "correct": false,
+        "rationale": "str() of a KeyError keeps the quotes around the key, and args is a tuple, not a bare string."
+      },
+      {
+        "text": "'saw' 'saw'",
+        "correct": false,
+        "rationale": "args is a tuple, so it prints as ('saw',)."
+      },
+      {
+        "text": "'saw' saw",
+        "correct": false,
+        "rationale": "args is a tuple; it prints with brackets and a comma, not as a bare string."
+      },
+      {
+        "text": "'saw' ('saw',)",
+        "correct": true,
+        "rationale": "str(err) shows the repr of the missing key, and err.args is a tuple holding that key."
+      }
+    ],
+    "explanation": "The missing key `\"saw\"` is the only argument of the KeyError. `str(err)` for a KeyError returns the repr of that key, so it includes the quotes: 'saw'. `err.args` is the tuple ('saw',). The other forms drop the quotes or forget the tuple."
+  },
+  {
+    "id": "2.1.1-04",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    int(\"12x\")\nexcept ValueError as problem:\n    print(\"caught\")\nprint(type(problem).__name__)",
+    "output": "caught\n",
+    "raises": "NameError",
+    "options": [
+      {
+        "text": "caught\nValueError",
+        "correct": false,
+        "rationale": "The name bound by `as` is removed when the except block ends, so it cannot be used afterwards."
+      },
+      {
+        "text": "caught, then the program stops with a NameError",
+        "correct": true,
+        "rationale": "`problem` is deleted at the end of the except block, so the last line raises NameError."
+      },
+      {
+        "text": "caught\nNameError",
+        "correct": false,
+        "rationale": "Nothing prints NameError: the final print raises it, which ends the program with a traceback."
+      },
+      {
+        "text": "caught",
+        "correct": false,
+        "rationale": "The final print is still executed; it fails rather than being skipped."
+      }
+    ],
+    "explanation": "int(\"12x\") raises ValueError, the branch prints caught, and at the end of the except block Python deletes the name `problem`. The last line then evaluates `problem` and raises NameError, which is uncaught. The program prints caught first and then ends with a traceback."
+  },
+  {
+    "id": "2.1.1-05",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.1",
+      "2.1.1.5"
+    ],
+    "stem": "A program loops over several operations. What is the output of the following code?",
+    "code": "def run(n):\n    try:\n        if n == 0:\n            raise ValueError\n        if n == 1:\n            raise KeyError\n        if n == 2:\n            raise ZeroDivisionError\n        return \"ok\"\n    except LookupError:\n        return \"L\"\n    except ArithmeticError:\n        return \"A\"\n    except ValueError:\n        return \"V\"\n\nprint(run(0) + run(1) + run(2) + run(3))",
+    "output": "VLAok\n",
+    "options": [
+      {
+        "text": "VLA",
+        "correct": false,
+        "rationale": "run(3) returns \"ok\" because nothing is raised for n = 3."
+      },
+      {
+        "text": "VVAok",
+        "correct": false,
+        "rationale": "KeyError is not a ValueError; it is a LookupError."
+      },
+      {
+        "text": "VLLok",
+        "correct": false,
+        "rationale": "ZeroDivisionError is an ArithmeticError, not a LookupError."
+      },
+      {
+        "text": "VLAok",
+        "correct": true,
+        "rationale": "Each exception goes to the branch whose class matches: ValueError, KeyError (a LookupError), ZeroDivisionError (an ArithmeticError); n = 3 raises nothing."
+      }
+    ],
+    "explanation": "run(0) raises ValueError, which neither LookupError nor ArithmeticError matches, so the V branch runs. run(1) raises KeyError, a subclass of LookupError, giving L. run(2) raises ZeroDivisionError, a subclass of ArithmeticError, giving A. run(3) raises nothing and returns ok. The result is VLAok."
+  },
+  {
+    "id": "2.1.1-06",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def read(data, i):\n    try:\n        return data[i]\n    except KeyError:\n        return \"missing\"\n\nprint(read({\"a\": 1}, \"a\"))\nprint(read([5, 6], 2))\nprint(\"done\")",
+    "output": "1\n",
+    "raises": "IndexError",
+    "options": [
+      {
+        "text": "1\nmissing\ndone",
+        "correct": false,
+        "rationale": "A list index error is an IndexError, not a KeyError, so this branch does not handle it."
+      },
+      {
+        "text": "1",
+        "correct": true,
+        "rationale": "The first call prints 1 and then the second call raises IndexError, which is not handled; the traceback follows after the first line."
+      },
+      {
+        "text": "1\nmissing",
+        "correct": false,
+        "rationale": "The exception is not handled, so the program never reaches the last print."
+      },
+      {
+        "text": "1\n\ndone",
+        "correct": false,
+        "rationale": "The second call does not return an empty value; the exception is not handled."
+      }
+    ],
+    "explanation": "The first call returns 1, which is printed. The second call raises IndexError, because the list has only indexes 0 and 1. IndexError is a LookupError but not a KeyError, so `except KeyError` does not match and the exception travels up to the top level, ending the program before `print(\"done\")`. Only the first line of output appears before the traceback."
+  },
+  {
+    "id": "2.1.1-07",
+    "kind": "single",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.3",
+      "2.1.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    raise ValueError(\"bad\", 7)\nexcept ValueError as e:\n    print(e)\n    print(e.args)\n    print(e.args[1])",
+    "output": "('bad', 7)\n('bad', 7)\n7\n",
+    "options": [
+      {
+        "text": "('bad', 7)\n('bad', 7)\n7",
+        "correct": true,
+        "rationale": "With two arguments, str(e) is the text of the args tuple, and args[1] is the second argument."
+      },
+      {
+        "text": "bad\n('bad', 7)\n7",
+        "correct": false,
+        "rationale": "str(e) is not the first argument when there are several: it shows the whole args tuple."
+      },
+      {
+        "text": "bad\nbad\n7",
+        "correct": false,
+        "rationale": "args holds all arguments as a tuple; it is not only the first one."
+      },
+      {
+        "text": "('bad', 7)\n('bad', 7)\nbad",
+        "correct": false,
+        "rationale": "e.args[1] is the second argument, 7, not the first."
+      }
+    ],
+    "explanation": "With one argument, str(e) is that argument. With several, str(e) is the text of the whole args tuple, so print(e) shows ('bad', 7). e.args is the same tuple, and args[1] is 7."
+  },
+  {
+    "id": "2.1.1-08",
+    "kind": "multi",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.2"
+    ],
+    "stem": "Which `except` clauses handle both `ValueError` and `TypeError` raised inside the `try` block? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`except (ValueError, TypeError):`",
+        "correct": true,
+        "rationale": "A tuple of classes in round brackets matches an exception of any listed class."
+      },
+      {
+        "text": "`except Exception:`",
+        "correct": true,
+        "rationale": "Both are subclasses of Exception, so the general branch matches them."
+      },
+      {
+        "text": "`except ValueError and TypeError:`",
+        "correct": false,
+        "rationale": "`and` is evaluated first and yields TypeError, so only TypeError is handled."
+      },
+      {
+        "text": "`except [ValueError, TypeError]:`",
+        "correct": false,
+        "rationale": "A list is not an exception class; matching against it raises a TypeError instead of handling anything."
+      },
+      {
+        "text": "`except ValueError or TypeError:`",
+        "correct": false,
+        "rationale": "`or` evaluates to ValueError alone, so TypeError is not handled."
+      }
+    ],
+    "explanation": "A tuple of classes and a common superclass both work. `ValueError and TypeError` is an expression that evaluates to the second operand, TypeError; `ValueError or TypeError` evaluates to the first, ValueError. A list is not accepted as an exception specification at all."
+  },
+  {
+    "id": "2.1.1-09",
+    "kind": "multi",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.3",
+      "2.1.1.4"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "try:\n    int(\"abc\")\nexcept ValueError as exc:\n    note = exc.args[0]\nprint(note)",
+    "output": "invalid literal for int() with base 10: 'abc'\n",
+    "select": 2,
+    "options": [
+      {
+        "text": "The code prints the message text of the `ValueError`.",
+        "correct": true,
+        "rationale": "args[0] is the message: invalid literal for int() with base 10: 'abc'."
+      },
+      {
+        "text": "`exc.args` is a tuple.",
+        "correct": true,
+        "rationale": "args is always a tuple of the arguments the exception was created with."
+      },
+      {
+        "text": "`exc` can still be used after the `try` statement.",
+        "correct": false,
+        "rationale": "The name bound by `as` is deleted when the except block ends."
+      },
+      {
+        "text": "`note` is not available after the `try` statement.",
+        "correct": false,
+        "rationale": "Ordinary names assigned inside the block remain; only the `as` name is deleted."
+      },
+      {
+        "text": "`exc.args[0]` is the integer 0.",
+        "correct": false,
+        "rationale": "args[0] is the first argument, here a message string."
+      }
+    ],
+    "explanation": "The branch runs because int(\"abc\") raises ValueError. exc.args is a tuple whose first item is the message string, which is stored in `note` and printed. Ordinary variables assigned in the except block survive; the `as` name does not."
+  },
+  {
+    "id": "2.1.1-10",
+    "kind": "gap",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.3",
+      "2.1.1.4"
+    ],
+    "stem": "Complete the code so that it prints `bad value` and then the message of the exception.",
+    "code": "try:\n    int(\"x1\")\nexcept __BLANK1__ __BLANK2__ err:\n    print(\"bad value\")\n    print(err.args[0])",
+    "output": "bad value\ninvalid literal for int() with base 10: 'x1'\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "ValueError",
+          "KeyError",
+          "TypeError"
+        ],
+        "answer": "ValueError",
+        "rationale": "int() with a non-numeric string raises ValueError."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "as",
+          "is",
+          "from"
+        ],
+        "answer": "as",
+        "rationale": "`as` binds the exception object to a name."
+      }
+    ],
+    "explanation": "int(\"x1\") raises ValueError, so the clause must name that class. `except ValueError as err` binds the exception object to `err`, and err.args[0] is its message."
+  },
+  {
+    "id": "2.1.1-11",
+    "kind": "order",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.3",
+      "2.1.1.5"
+    ],
+    "stem": "Put the lines in order so that the program prints `IndexError` and then `done`.",
+    "mode": "code",
+    "lines": [
+      "items = []",
+      "try:",
+      "    print(items[0])",
+      "except IndexError as err:",
+      "    print(type(err).__name__)",
+      "print(\"done\")"
+    ],
+    "output": "IndexError\ndone\n",
+    "rationale": "The list must exist first; the failing statement goes under try, the handler with `as err` follows it, and the final print sits outside the statement.",
+    "explanation": "items[0] on an empty list raises IndexError. The handler binds the exception object to err and prints the name of its class, IndexError. Execution then continues after the try statement with done."
+  },
+  {
+    "id": "2.1.1-12",
+    "kind": "insert",
+    "objectiveId": "2.1.1",
+    "subpoints": [
+      "2.1.1.2",
+      "2.1.1.5"
+    ],
+    "stem": "Which clause, inserted at the marked spot, makes the program print `2 none none`?",
+    "code": "def load(items, i):\n    try:\n        return items[i]\n    # >>> INSERT <<<\n        return \"none\"\n\nprint(load([1, 2], 1), load([1, 2], 5), load({}, \"k\"))",
+    "output": "2 none none\n",
+    "options": [
+      {
+        "text": "except IndexError:",
+        "correct": false,
+        "rationale": "The list case is handled, but the empty dictionary raises KeyError, which is not an IndexError, so the program ends with a traceback."
+      },
+      {
+        "text": "except KeyError:",
+        "correct": false,
+        "rationale": "The dictionary case is handled, but the out-of-range list index raises IndexError and is not caught."
+      },
+      {
+        "text": "except (IndexError, KeyError):",
+        "correct": true,
+        "rationale": "Both exception classes are listed in one tuple, so both failing calls return \"none\"."
+      },
+      {
+        "text": "except ValueError:",
+        "correct": false,
+        "rationale": "Neither failing lookup raises ValueError, so nothing is handled."
+      }
+    ],
+    "explanation": "load([1, 2], 1) returns 2. load([1, 2], 5) raises IndexError and load({}, \"k\") raises KeyError. A tuple of both classes handles both calls. A single class handles only one of them, and the other exception escapes, so the print is never reached."
+  }
+]

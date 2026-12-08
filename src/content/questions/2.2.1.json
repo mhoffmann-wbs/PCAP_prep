@@ -1,0 +1,413 @@
+[
+  {
+    "id": "2.2.1-01",
+    "kind": "single",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.1",
+      "2.2.1.2",
+      "2.2.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class LibraryError(Exception):\n    pass\n\nclass BookNotFound(LibraryError):\n    pass\n\ndef find(title):\n    if title != \"Dune\":\n        raise BookNotFound(title)\n    return title\n\nfor t in [\"Dune\", \"Emma\"]:\n    try:\n        print(\"found\", find(t))\n    except LibraryError as err:\n        print(\"missing\", err)",
+    "output": "found Dune\nmissing Emma\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "found Dune",
+        "correct": false,
+        "rationale": "The exception is caught inside the loop, so the second iteration prints missing Emma."
+      },
+      {
+        "text": "found Dune\nBookNotFound",
+        "correct": false,
+        "rationale": "err prints the message, not the class name."
+      },
+      {
+        "text": "found Dune\nmissing Emma",
+        "correct": true,
+        "rationale": "BookNotFound is a LibraryError, so the base-class handler catches it; err prints its single argument."
+      },
+      {
+        "text": "found Dune\nmissing ('Emma',)",
+        "correct": false,
+        "rationale": "str(err) of a one-argument exception is that argument, not the tuple."
+      }
+    ],
+    "explanation": "The first iteration prints found Dune. For \"Emma\", find() raises BookNotFound(\"Emma\"). Because BookNotFound inherits from LibraryError, `except LibraryError` handles it and prints the stored text."
+  },
+  {
+    "id": "2.2.1-02",
+    "kind": "single",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.2",
+      "2.2.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class ShopError(Exception):\n    pass\n\nclass OutOfStock(ShopError):\n    pass\n\ndef order(n):\n    print(\"ordering\")\n    if n == 0:\n        raise ShopError(\"empty cart\")\n    raise OutOfStock(\"sold out\")\n\ntry:\n    order(0)\nexcept OutOfStock:\n    print(\"stock\")",
+    "output": "ordering\n",
+    "raises": "ShopError",
+    "options": [
+      {
+        "text": "ordering",
+        "correct": true,
+        "rationale": "The program prints ordering and then ends with an uncaught ShopError, because a handler for a subclass does not catch a plain base-class exception."
+      },
+      {
+        "text": "ordering\nstock",
+        "correct": false,
+        "rationale": "OutOfStock is a subclass; it does not catch the parent class's exception."
+      },
+      {
+        "text": "stock",
+        "correct": false,
+        "rationale": "ordering is printed before the exception is raised."
+      },
+      {
+        "text": "ordering\nempty cart",
+        "correct": false,
+        "rationale": "Nothing prints the message; no handler matches the exception."
+      }
+    ],
+    "explanation": "order(0) prints ordering and raises ShopError, the base class. `except OutOfStock` only catches OutOfStock and its subclasses, so the ShopError escapes and ends the program with a traceback."
+  },
+  {
+    "id": "2.2.1-03",
+    "kind": "single",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.1",
+      "2.2.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class ReadingError(Exception):\n    pass\n\ntry:\n    raise ReadingError(\"sensor\", 42)\nexcept ReadingError as err:\n    print(err.args)\n    print(str(err))",
+    "output": "('sensor', 42)\n('sensor', 42)\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "ReadingError\n('sensor', 42)",
+        "correct": false,
+        "rationale": "Printing err.args does not give the class name."
+      },
+      {
+        "text": "sensor\n42",
+        "correct": false,
+        "rationale": "args is a tuple of both arguments, printed with brackets."
+      },
+      {
+        "text": "('sensor', 42)\nsensor",
+        "correct": false,
+        "rationale": "str() shows the whole tuple when there are several arguments, not only the first."
+      },
+      {
+        "text": "('sensor', 42)\n('sensor', 42)",
+        "correct": true,
+        "rationale": "The constructor arguments are stored in args, and str() of an exception with two arguments shows the tuple."
+      }
+    ],
+    "explanation": "A custom exception without its own __init__ uses the one of BaseException, which stores all positional arguments in args. With two arguments, str(err) is the text of that tuple."
+  },
+  {
+    "id": "2.2.1-04",
+    "kind": "single",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class LowBalance(Exception):\n    def __init__(self, missing):\n        super().__init__(f\"short by {missing}\")\n        self.missing = missing\n\ntry:\n    raise LowBalance(15)\nexcept LowBalance as err:\n    print(err)\n    print(err.args)\n    print(err.missing)",
+    "output": "short by 15\n('short by 15',)\n15\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "15\n(15,)\n15",
+        "correct": false,
+        "rationale": "The message passed to super().__init__ replaces the raw constructor argument in args."
+      },
+      {
+        "text": "short by 15\n('short by 15',)\n15",
+        "correct": true,
+        "rationale": "super().__init__ received the formatted message, so that is what args and str() show; the attribute holds the number."
+      },
+      {
+        "text": "short by 15\n(15,)\n15",
+        "correct": false,
+        "rationale": "args reflects what was passed to super().__init__, the message, not the original number."
+      },
+      {
+        "text": "short by 15\n('short by 15',)\nshort by 15",
+        "correct": false,
+        "rationale": "The attribute missing stores the number 15, not the message."
+      }
+    ],
+    "explanation": "The constructor passes the formatted message to the base class, so args is ('short by 15',) and str(err) is the message. The separate attribute missing keeps the original number."
+  },
+  {
+    "id": "2.2.1-05",
+    "kind": "single",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class PaymentError(Exception):\n    def __init__(self, code):\n        self.code = code\n\ne = PaymentError(402)\nprint(e.args)\nprint(e.code)",
+    "output": "(402,)\n402\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "402\n402",
+        "correct": false,
+        "rationale": "args is a tuple, not the bare value."
+      },
+      {
+        "text": "()\n402",
+        "correct": false,
+        "rationale": "args is filled in when the object is created, before __init__ runs, so it is not empty."
+      },
+      {
+        "text": "(402,)\nAttributeError",
+        "correct": false,
+        "rationale": "The attribute code is set by __init__, so it exists."
+      },
+      {
+        "text": "(402,)\n402",
+        "correct": true,
+        "rationale": "BaseException stores the constructor arguments in args even when the subclass __init__ does not call super().__init__()."
+      }
+    ],
+    "explanation": "BaseException.__new__ records the constructor arguments in args, so skipping super().__init__() does not leave args empty. Here __init__ also sets the attribute code, which is why both lines print."
+  },
+  {
+    "id": "2.2.1-06",
+    "kind": "single",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.2",
+      "2.2.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class AppError(Exception):\n    pass\n\nclass InputError(AppError):\n    pass\n\nclass RangeProblem(InputError):\n    pass\n\ndef check(n):\n    if n < 0:\n        raise RangeProblem(\"negative\")\n    if n > 100:\n        raise InputError(\"too big\")\n    return n\n\nfor value in (5, -1, 500):\n    try:\n        print(check(value))\n    except RangeProblem:\n        print(\"range\")\n    except AppError:\n        print(\"app\")",
+    "output": "5\nrange\napp\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "5\nrange\nrange",
+        "correct": false,
+        "rationale": "InputError is the parent of RangeProblem, not a subclass of it."
+      },
+      {
+        "text": "5\nrange\napp",
+        "correct": true,
+        "rationale": "RangeProblem is handled by the first branch; InputError is not a RangeProblem, so it falls through to AppError."
+      },
+      {
+        "text": "5\napp\napp",
+        "correct": false,
+        "rationale": "RangeProblem is matched by the earlier, more specific branch."
+      },
+      {
+        "text": "5\nrange\ninput",
+        "correct": false,
+        "rationale": "There is no handler that prints input."
+      }
+    ],
+    "explanation": "check(5) returns 5. check(-1) raises RangeProblem, which the first branch handles. check(500) raises InputError; the first branch does not match because InputError is a parent class, but AppError is a superclass of InputError, so the second branch prints app."
+  },
+  {
+    "id": "2.2.1-07",
+    "kind": "single",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.1",
+      "2.2.1.4"
+    ],
+    "stem": "A function raises one of three exception classes from a hierarchy. What is the output of the following code?",
+    "code": "class StorageError(Exception):\n    pass\n\nclass DiskFull(StorageError):\n    pass\n\nclass DiskMissing(StorageError):\n    pass\n\nresults = []\nfor cls in (DiskFull, DiskMissing, StorageError):\n    try:\n        raise cls\n    except StorageError as err:\n        results.append(type(err).__name__)\nprint(results)",
+    "output": "['DiskFull', 'DiskMissing', 'StorageError']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['DiskFull', 'DiskMissing', 'StorageError']",
+        "correct": true,
+        "rationale": "One handler for the base class catches all three, and type(err) shows the actual class raised."
+      },
+      {
+        "text": "['StorageError', 'StorageError', 'StorageError']",
+        "correct": false,
+        "rationale": "The object keeps its own class; it is not converted to the base class."
+      },
+      {
+        "text": "['DiskFull', 'DiskMissing']",
+        "correct": false,
+        "rationale": "The plain StorageError is caught as well, because a class is an instance of itself."
+      },
+      {
+        "text": "['DiskFull']",
+        "correct": false,
+        "rationale": "The loop continues because every exception is handled."
+      }
+    ],
+    "explanation": "raise cls instantiates the class and raises it. All three are StorageError or subclasses of it, so the single handler runs each time. type(err).__name__ reveals which class was actually raised."
+  },
+  {
+    "id": "2.2.1-08",
+    "kind": "multi",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.1",
+      "2.2.1.4"
+    ],
+    "stem": "Which class definitions create a usable custom exception that `except Exception` also handles? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`class QuotaError(Exception):\n    pass`",
+        "correct": true,
+        "rationale": "Inheriting from Exception with an empty body is the standard minimal custom exception."
+      },
+      {
+        "text": "`class QuotaError(ValueError):\n    \"\"\"Raised when a quota is exceeded.\"\"\"`",
+        "correct": true,
+        "rationale": "A docstring is a complete body, and ValueError is itself an Exception subclass."
+      },
+      {
+        "text": "`class QuotaError:\n    pass`",
+        "correct": false,
+        "rationale": "A class that does not inherit from BaseException cannot be raised; raising it gives a TypeError."
+      },
+      {
+        "text": "`class QuotaError(BaseException):\n    pass`",
+        "correct": false,
+        "rationale": "It can be raised, but `except Exception` does not catch it because it is outside the Exception branch."
+      },
+      {
+        "text": "`def QuotaError(Exception):\n    pass`",
+        "correct": false,
+        "rationale": "def creates a function, not a class."
+      }
+    ],
+    "explanation": "A custom exception must inherit from an exception class, and Exception or one of its subclasses is the proper choice so that ordinary handlers work. pass or a docstring is a complete class body."
+  },
+  {
+    "id": "2.2.1-09",
+    "kind": "multi",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.2",
+      "2.2.1.4"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "class AppError(Exception):\n    pass\n\nclass DbError(AppError):\n    pass\n\ntry:\n    raise DbError(\"lost\")\nexcept AppError as err:\n    print(type(err).__name__)",
+    "output": "DbError\n",
+    "select": 2,
+    "options": [
+      {
+        "text": "The code prints `DbError`.",
+        "correct": true,
+        "rationale": "type(err) is the class of the object that was raised."
+      },
+      {
+        "text": "`except DbError` would also handle this exception.",
+        "correct": true,
+        "rationale": "The raised object is a DbError."
+      },
+      {
+        "text": "The code prints `AppError`.",
+        "correct": false,
+        "rationale": "The handler matches through inheritance but the object keeps its class."
+      },
+      {
+        "text": "`except AppError` handles it only if `DbError` is also listed in the same clause.",
+        "correct": false,
+        "rationale": "A base class handler catches its subclasses without listing them."
+      },
+      {
+        "text": "Raising `AppError(\"lost\")` would be caught by `except DbError`.",
+        "correct": false,
+        "rationale": "A parent instance is not a DbError."
+      }
+    ],
+    "explanation": "A handler for a base class catches instances of its subclasses, and the object keeps its real class, so type(err).__name__ is DbError. A handler for the subclass handles this exception too, but not a plain AppError."
+  },
+  {
+    "id": "2.2.1-10",
+    "kind": "gap",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.1",
+      "2.2.1.3"
+    ],
+    "stem": "Complete the code so that the exception stores the temperature and prints `Too hot: 41`.",
+    "code": "class HotError(Exception):\n    def __init__(self, degrees):\n        __BLANK1__.__init__(f\"Too hot: {degrees}\")\n\ntry:\n    raise HotError(41)\nexcept HotError as err:\n    print(err)",
+    "output": "Too hot: 41\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "text",
+        "accept": [
+          "super()"
+        ],
+        "rationale": "super().__init__ passes the message to BaseException, which stores it in args and uses it for str(err)."
+      }
+    ],
+    "explanation": "super().__init__(...) calls the base-class constructor with the message. Without that call, str(err) would show the raw constructor argument, 41."
+  },
+  {
+    "id": "2.2.1-11",
+    "kind": "order",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.1",
+      "2.2.1.2"
+    ],
+    "stem": "Put the lines in order so that the program prints `caught disk`.",
+    "mode": "code",
+    "lines": [
+      "class AppError(Exception):",
+      "    pass",
+      "try:",
+      "    raise AppError(\"disk\")",
+      "except AppError as err:",
+      "    print(\"caught\", err)"
+    ],
+    "output": "caught disk\n",
+    "rationale": "The class and its body come first so the name exists; then the try statement raises the exception and the handler prints it.",
+    "explanation": "AppError is defined as an empty subclass of Exception. The try block raises it with the message disk, and the handler prints caught followed by the message."
+  },
+  {
+    "id": "2.2.1-12",
+    "kind": "insert",
+    "objectiveId": "2.2.1",
+    "subpoints": [
+      "2.2.1.2",
+      "2.2.1.4"
+    ],
+    "stem": "Which clause, inserted at the marked spot, makes the program print `handled`?",
+    "code": "class AppError(Exception):\n    pass\n\nclass DbError(AppError):\n    pass\n\ntry:\n    raise AppError(\"lost\")\n# >>> INSERT <<<\n    print(\"handled\")",
+    "output": "handled\n",
+    "options": [
+      {
+        "text": "except DbError:",
+        "correct": false,
+        "rationale": "DbError is a subclass; a plain AppError is not an instance of it, so nothing is handled."
+      },
+      {
+        "text": "except ValueError:",
+        "correct": false,
+        "rationale": "ValueError is unrelated to the custom hierarchy."
+      },
+      {
+        "text": "except AppError:",
+        "correct": true,
+        "rationale": "The raised class itself is named, so the handler runs."
+      },
+      {
+        "text": "except KeyError:",
+        "correct": false,
+        "rationale": "KeyError is unrelated to the custom hierarchy."
+      }
+    ],
+    "explanation": "The program raises the base class AppError. A handler for AppError matches; a handler for its subclass DbError does not, and the built-in classes are unrelated."
+  }
+]

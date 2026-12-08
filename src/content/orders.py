@@ -12,6 +12,7 @@ import shutil
 import sys
 
 WORK = "/home/pyodide/orders"
+_SYS_PATH = list(sys.path)
 LINE_LIMIT = 5000
 # random is reseeded before every run, so an order that forgets random.seed()
 # gives fixed (but different) output instead of matching the key by chance.
@@ -34,6 +35,7 @@ def _run(code, files, seed):
         paths = [getattr(module, "__file__", None) or "", *(getattr(module, "__path__", None) or [])]
         if any(p.startswith("/home/pyodide/") for p in paths):
             del sys.modules[module_name]
+    sys.path[:] = _SYS_PATH
     importlib.invalidate_caches()
     for name, text in files.items():
         os.makedirs(os.path.dirname(os.path.join(WORK, name)), exist_ok=True)

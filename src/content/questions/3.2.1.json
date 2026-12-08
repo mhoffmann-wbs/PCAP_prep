@@ -1,0 +1,428 @@
+[
+  {
+    "id": "3.2.1-01",
+    "kind": "single",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1",
+      "3.2.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "s = \"python\"\ns.upper()\ns.replace(\"p\", \"P\")\nprint(s)",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "PYTHON",
+        "correct": false,
+        "rationale": "upper() returns a new string; since the result is never assigned, s is not changed."
+      },
+      {
+        "text": "python",
+        "correct": true,
+        "rationale": "Both method calls return new strings that are thrown away; s still refers to the original text."
+      },
+      {
+        "text": "Python",
+        "correct": false,
+        "rationale": "replace() does not modify s either; its result is discarded."
+      },
+      {
+        "text": "pYTHON",
+        "correct": false,
+        "rationale": "Neither method changes the original string, so no characters are altered."
+      }
+    ],
+    "output": "python\n",
+    "explanation": "Strings are immutable, so upper() and replace() cannot change s. Each call returns a new string, but the code does not store or print those results. print(s) therefore shows the original \"python\". To keep a result you must assign it, for example s = s.upper()."
+  },
+  {
+    "id": "3.2.1-02",
+    "kind": "single",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1"
+    ],
+    "stem": "What happens when the following code is run?",
+    "code": "word = \"stone\"\nword[0] = \"b\"\nprint(word)",
+    "options": [
+      {
+        "text": "A TypeError is raised, because a str does not support item assignment.",
+        "correct": true,
+        "rationale": "Strings are immutable; assigning to an index fails with TypeError."
+      },
+      {
+        "text": "It prints btone.",
+        "correct": false,
+        "rationale": "This would require changing the string in place, which Python does not allow."
+      },
+      {
+        "text": "It prints bone.",
+        "correct": false,
+        "rationale": "The assignment cannot replace the first character at all, and nothing is removed."
+      },
+      {
+        "text": "An IndexError is raised, because index 0 cannot be assigned.",
+        "correct": false,
+        "rationale": "Index 0 is valid for reading; the failure is a TypeError because the object is immutable."
+      }
+    ],
+    "raises": "TypeError",
+    "explanation": "Indexing a string reads a character, but assigning to word[0] would modify the object. Strings are immutable, so Python raises a TypeError (\"str object does not support item assignment\"). The index is fine, so it is not an IndexError. To get \"btone\" you would build a new string: \"b\" + word[1:]."
+  },
+  {
+    "id": "3.2.1-03",
+    "kind": "single",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1",
+      "3.2.1.2",
+      "3.2.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "a = \"ab\"\nb = a * 2 + a[::-1]\nprint(a, b)",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "ba ababba",
+        "correct": false,
+        "rationale": "Slicing creates a new string; it does not reverse a in place."
+      },
+      {
+        "text": "ab abababab",
+        "correct": false,
+        "rationale": "The reversed slice is \"ba\", not another copy of \"ab\"."
+      },
+      {
+        "text": "ab ababab",
+        "correct": false,
+        "rationale": "a[::-1] reverses \"ab\" to \"ba\", so the result ends with \"ba\", not \"ab\"."
+      },
+      {
+        "text": "ab ababba",
+        "correct": true,
+        "rationale": "a * 2 is \"abab\", a[::-1] is \"ba\", and the combined new string is \"ababba\"; a itself never changes."
+      }
+    ],
+    "output": "ab ababba\n",
+    "explanation": "Repetition gives \"abab\" and the slice with step -1 gives \"ba\". The + operator joins them into a third new string, \"ababba\", that b refers to. None of these operations touch a, so it is still \"ab\"."
+  },
+  {
+    "id": "3.2.1-04",
+    "kind": "single",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.3",
+      "3.2.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"apple\" < \"Apple\", \"10\" < \"9\", \"abc\" < \"abcd\")",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "Lowercase letters have higher code points than uppercase ones, so \"apple\" < \"Apple\" is False."
+      },
+      {
+        "text": "True False True",
+        "correct": false,
+        "rationale": "Strings of digits compare character by character as text, so \"10\" < \"9\" is True."
+      },
+      {
+        "text": "False True True",
+        "correct": true,
+        "rationale": "\"a\" (97) is greater than \"A\" (65); \"1\" (49) is less than \"9\" (57); and a shorter prefix is smaller."
+      },
+      {
+        "text": "False False True",
+        "correct": false,
+        "rationale": "Comparison is not numeric: \"1\" comes before \"9\", so \"10\" < \"9\" is True."
+      }
+    ],
+    "output": "False True True\n",
+    "explanation": "Strings are compared character by character using code points. \"a\" is 97 and \"A\" is 65, so \"apple\" < \"Apple\" is False. \"10\" and \"9\" differ at the first character, and \"1\" (49) < \"9\" (57), so the result is True even though 10 is numerically greater. \"abc\" is a prefix of \"abcd\", and the shorter string is smaller."
+  },
+  {
+    "id": "3.2.1-05",
+    "kind": "single",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.4",
+      "3.2.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(min(\"apple\", \"Banana\", \"cherry\")[:3].upper())",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "APP",
+        "correct": false,
+        "rationale": "This sorts alphabetically while ignoring case, but min() compares code points and \"B\" (66) is smaller than \"a\" (97)."
+      },
+      {
+        "text": "BAN",
+        "correct": true,
+        "rationale": "Uppercase letters have lower code points, so \"Banana\" is the smallest string; its first three characters in capitals are BAN."
+      },
+      {
+        "text": "CHE",
+        "correct": false,
+        "rationale": "The largest word is \"cherry\", but min() looks for the smallest."
+      },
+      {
+        "text": "BANANA",
+        "correct": false,
+        "rationale": "The slice [:3] keeps only three characters before upper() is applied."
+      }
+    ],
+    "output": "BAN\n",
+    "explanation": "min() compares the strings by code point. \"B\" is 66, while \"a\" and \"c\" are 97 and 99, so \"Banana\" is smallest. Slicing with [:3] creates the new string \"Ban\" and upper() creates \"BAN\"."
+  },
+  {
+    "id": "3.2.1-06",
+    "kind": "single",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1"
+    ],
+    "stem": "What happens when the following code is run?",
+    "code": "text = \"tree\"\nprint(repr(text[10:]))\nprint(text[10])",
+    "options": [
+      {
+        "text": "An IndexError is raised by the first print call; nothing is printed.",
+        "correct": false,
+        "rationale": "Slicing never raises for out-of-range bounds, so the first line is printed."
+      },
+      {
+        "text": "It prints '' twice.",
+        "correct": false,
+        "rationale": "text[10] is an index, not a slice, and indexing past the end raises an exception."
+      },
+      {
+        "text": "It prints '' and then raises an IndexError.",
+        "correct": true,
+        "rationale": "A slice outside the range gives an empty string; only the single-index access fails."
+      },
+      {
+        "text": "It prints 'tree' and then raises an IndexError.",
+        "correct": false,
+        "rationale": "text[10:] starts beyond the end, so the slice is empty, not the whole string."
+      }
+    ],
+    "output": "''\n",
+    "raises": "IndexError",
+    "explanation": "Slices are forgiving: text[10:] is a new empty string, so repr() shows two quotes. A single index such as text[10] must exist, and since the string has only four characters Python raises an IndexError on the second line."
+  },
+  {
+    "id": "3.2.1-07",
+    "kind": "single",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1",
+      "3.2.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "a = \"ice\"\nb = a\na += \"cream\"\nprint(a, b)",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "icecream icecream",
+        "correct": false,
+        "rationale": "This assumes += changes the shared string in place, which immutability rules out."
+      },
+      {
+        "text": "ice ice",
+        "correct": false,
+        "rationale": "a is rebound to the new string, so it is no longer \"ice\"."
+      },
+      {
+        "text": "ice icecream",
+        "correct": false,
+        "rationale": "The roles are reversed: a receives the new string, b keeps the old one."
+      },
+      {
+        "text": "icecream ice",
+        "correct": true,
+        "rationale": "+= builds a new string and rebinds a; b still refers to the original \"ice\"."
+      }
+    ],
+    "output": "icecream ice\n",
+    "explanation": "Both names first refer to the same \"ice\" object. a += \"cream\" is a = a + \"cream\": it creates a new string \"icecream\" and rebinds a. The original object is untouched, so b still shows \"ice\"."
+  },
+  {
+    "id": "3.2.1-08",
+    "kind": "multi",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1",
+      "3.2.1.2"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "name = \"Ada\"\ngreeting = \"Hi \" + name\nname = name.upper()\nprint(greeting, name)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`greeting` still contains `Ada`, because the concatenation created a separate new string.",
+        "correct": true,
+        "rationale": "The value was combined into a new object; later changes to name do not reach it."
+      },
+      {
+        "text": "`name.upper()` creates a new string, and the assignment rebinds `name` to it.",
+        "correct": true,
+        "rationale": "upper() never changes the old object; the assignment makes name point to the new one."
+      },
+      {
+        "text": "`greeting` is now `Hi ADA`.",
+        "correct": false,
+        "rationale": "greeting was built before the upper() call and is not linked to name."
+      },
+      {
+        "text": "`upper()` changes the original string object in place.",
+        "correct": false,
+        "rationale": "Strings are immutable; no method can change them in place."
+      },
+      {
+        "text": "`name = name.upper()` raises an error, because strings are immutable.",
+        "correct": false,
+        "rationale": "Rebinding a name is always allowed; only changing the object itself is not."
+      }
+    ],
+    "output": "Hi Ada ADA\n",
+    "explanation": "Strings cannot be changed, so \"Hi \" + name produces a brand-new string that is independent of name. name.upper() likewise returns a new string; assigning it to name only moves the name. The code prints Hi Ada ADA."
+  },
+  {
+    "id": "3.2.1-09",
+    "kind": "multi",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.3",
+      "3.2.1.4"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "print(\"Zebra\" < \"apple\", \"zebra\" < \"apple\", \"a\" < \"B\", \"9\" < \"10\")",
+    "select": 2,
+    "options": [
+      {
+        "text": "`\"Zebra\" < \"apple\"` is True, because uppercase letters have lower code points than lowercase ones.",
+        "correct": true,
+        "rationale": "\"Z\" is 90 and \"a\" is 97."
+      },
+      {
+        "text": "`\"9\" < \"10\"` is False, because strings are compared character by character, not by numeric value.",
+        "correct": true,
+        "rationale": "\"9\" (57) is greater than \"1\" (49), decided at the first character."
+      },
+      {
+        "text": "`\"a\" < \"B\"` is True, because a comes first in the alphabet.",
+        "correct": false,
+        "rationale": "Comparison uses code points: \"a\" is 97 and \"B\" is 66, so the result is False."
+      },
+      {
+        "text": "`\"9\" < \"10\"` is True, because 9 is less than 10.",
+        "correct": false,
+        "rationale": "Strings are not converted to numbers for comparison."
+      },
+      {
+        "text": "`\"zebra\" < \"apple\"` is True, because the word is longer.",
+        "correct": false,
+        "rationale": "Length only matters when one string is a prefix of the other; here \"z\" is greater than \"a\"."
+      }
+    ],
+    "output": "True False False False\n",
+    "explanation": "Relational operators compare strings position by position using code points. Z (90) is below a (97), so the first result is True, while the lowercase comparison and \"a\" < \"B\" are False. \"9\" and \"10\" differ at the first character, where \"9\" is larger, so that result is False. The program prints True False False False."
+  },
+  {
+    "id": "3.2.1-10",
+    "kind": "gap",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.3",
+      "3.2.1.4",
+      "3.2.1.5"
+    ],
+    "stem": "Complete the code so that it prints `True`: the program should detect that `\"Level\"` reads the same backwards when case is ignored.",
+    "code": "word = \"Level\"\nprint(word.__BLANK1__() == word[__BLANK2__].lower())",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "lower",
+          "upper",
+          "title"
+        ],
+        "answer": "lower",
+        "rationale": "Both sides must be lowercase for the comparison to ignore case; lower() returns the new lowercase string."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "::-1",
+          ":-1",
+          "-1:"
+        ],
+        "answer": "::-1",
+        "rationale": "A step of -1 reverses the whole string; [:-1] only drops the last character and [-1:] keeps only it."
+      }
+    ],
+    "output": "True\n",
+    "explanation": "word.lower() creates \"level\". word[::-1] creates \"leveL\", and its lower() gives \"level\" again. Equal strings compare as True. Equality is case-sensitive, so without lowercasing both sides \"Level\" and \"leveL\" would differ."
+  },
+  {
+    "id": "3.2.1-11",
+    "kind": "order",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1",
+      "3.2.1.2"
+    ],
+    "stem": "Put the lines in order so the program prints `abc` and then `abab`.",
+    "mode": "code",
+    "lines": [
+      "tag = \"ab\"",
+      "longer = tag * 2",
+      "tag = tag + \"c\"",
+      "print(tag)",
+      "print(longer)"
+    ],
+    "rationale": "longer must be created while tag is still \"ab\", then tag is rebound, and finally the two values are printed in the required order.",
+    "output": "abc\nabab\n",
+    "explanation": "tag * 2 creates the new string \"abab\" and longer keeps it. tag + \"c\" creates another new string \"abc\" and rebinds tag, which does not affect longer. Swapping the first two steps would give \"abcabc\"."
+  },
+  {
+    "id": "3.2.1-12",
+    "kind": "insert",
+    "objectiveId": "3.2.1",
+    "subpoints": [
+      "3.2.1.1",
+      "3.2.1.2"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `River`?",
+    "code": "word = \"river\"\n# >>> INSERT <<<\nprint(word)",
+    "options": [
+      {
+        "text": "word = word.title()",
+        "correct": true,
+        "rationale": "title() returns a new capitalised string and the assignment rebinds word to it."
+      },
+      {
+        "text": "word.title()",
+        "correct": false,
+        "rationale": "The new string is created and immediately discarded, so word still prints river."
+      },
+      {
+        "text": "word[0] = \"R\"",
+        "correct": false,
+        "rationale": "Strings do not support item assignment; this raises a TypeError."
+      },
+      {
+        "text": "word = word[0].upper()",
+        "correct": false,
+        "rationale": "This replaces the whole string with just \"R\"; the rest of the word is lost."
+      }
+    ],
+    "output": "River\n",
+    "explanation": "Because strings are immutable, a method call alone changes nothing. Only word = word.title() stores the new string under the name word."
+  }
+]

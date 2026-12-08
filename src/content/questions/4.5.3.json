@@ -1,0 +1,417 @@
+[
+  {
+    "id": "4.5.3-01",
+    "kind": "single",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\nd = Dog()\nprint(isinstance(d, Animal), isinstance(Animal(), Dog), type(d) == Animal)",
+    "output": "True False False\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True False False",
+        "correct": true,
+        "rationale": "True False False"
+      },
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "A parent object is not an instance of its subclass, and type(d) is exactly Dog, not Animal."
+      },
+      {
+        "text": "True False True",
+        "correct": false,
+        "rationale": "isinstance accepts subclasses, but type(d) == Animal compares exact types and Dog is not Animal."
+      },
+      {
+        "text": "False False False",
+        "correct": false,
+        "rationale": "isinstance(d, Animal) is True because Dog is a subclass of Animal."
+      }
+    ],
+    "explanation": "isinstance(d, Animal) is True because a Dog is also an Animal. isinstance(Animal(), Dog) is False: a parent object is not an instance of its child class. type(d) is Dog, so comparing it with Animal gives False; unlike isinstance, type() equality ignores inheritance."
+  },
+  {
+    "id": "4.5.3-02",
+    "kind": "single",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(isinstance(True, int),\n      isinstance(3, bool),\n      isinstance(1.0, int),\n      isinstance(\"1\", (int, str)))",
+    "output": "True False False True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False False False True",
+        "correct": false,
+        "rationale": "bool is a subclass of int, so True counts as an int."
+      },
+      {
+        "text": "True False False True",
+        "correct": true,
+        "rationale": "True False False True"
+      },
+      {
+        "text": "True True False True",
+        "correct": false,
+        "rationale": "3 is an int but not a bool; the inheritance goes from bool to int, not the other way round."
+      },
+      {
+        "text": "True False True True",
+        "correct": false,
+        "rationale": "1.0 is a float; float is not a subclass of int, even though the value looks whole."
+      }
+    ],
+    "explanation": "bool inherits from int, so isinstance(True, int) is True. The reverse is false: 3 is not a bool. 1.0 is a float, and float is not derived from int. A tuple as the second argument means any of these classes, and \"1\" is a str."
+  },
+  {
+    "id": "4.5.3-03",
+    "kind": "single",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "a = [1, 2]\nb = [1, 2]\nc = a\nprint(a == b, a is b, a is c, a is not b)",
+    "output": "True False True True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True True False",
+        "correct": false,
+        "rationale": "Two lists created by separate literals are equal but they are two different objects."
+      },
+      {
+        "text": "False False True True",
+        "correct": false,
+        "rationale": "The lists have equal contents, so == is True."
+      },
+      {
+        "text": "True False True True",
+        "correct": true,
+        "rationale": "True False True True"
+      },
+      {
+        "text": "True False False True",
+        "correct": false,
+        "rationale": "c = a does not copy the list; c is another name for the same object, so a is c is True."
+      }
+    ],
+    "explanation": "== compares values and the two lists hold the same items, so it is True. They were built separately, so they are different objects and a is b is False. The assignment c = a only copies the reference, so a is c is True. a is not b is the negation of a is b and is True."
+  },
+  {
+    "id": "4.5.3-04",
+    "kind": "single",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\np = Point(1, 2)\nq = Point(1, 2)\nr = p\nprint(p == q, p is q, p == r, p is r)",
+    "output": "False False True True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True False True True",
+        "correct": false,
+        "rationale": "Without __eq__ the default == compares identity, so equal attributes do not make two Points equal."
+      },
+      {
+        "text": "True True True True",
+        "correct": false,
+        "rationale": "p and q are two different objects created by two calls, so p is q is False."
+      },
+      {
+        "text": "False False False True",
+        "correct": false,
+        "rationale": "r is another name for p, so p == r is True under identity comparison too."
+      },
+      {
+        "text": "False False True True",
+        "correct": true,
+        "rationale": "False False True True"
+      }
+    ],
+    "explanation": "Point defines no __eq__, so == falls back to object identity. p and q are separate objects: both comparisons are False even though their attributes are equal. r = p binds a second name to the same object, so p == r and p is r are True."
+  },
+  {
+    "id": "4.5.3-05",
+    "kind": "single",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.1",
+      "4.5.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Pet:\n    pass\n\nclass Dog(Pet):\n    def speak(self):\n        return \"Woof\"\n\nclass Cat(Pet):\n    def speak(self):\n        return \"Meow\"\n\nclass Robot:\n    def speak(self):\n        return \"Beep\"\n\nitems = [Dog(), Robot(), Cat()]\nprint(\", \".join(x.speak() for x in items), sum(isinstance(x, Pet) for x in items))",
+    "output": "Woof, Beep, Meow 2\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "Woof, Beep, Meow 3",
+        "correct": false,
+        "rationale": "Robot has a speak() method but is not derived from Pet, so isinstance(Robot(), Pet) is False."
+      },
+      {
+        "text": "Woof, Beep, Meow 2",
+        "correct": true,
+        "rationale": "Woof, Beep, Meow 2"
+      },
+      {
+        "text": "Woof, Meow 2",
+        "correct": false,
+        "rationale": "speak() works on every object that has it, whether or not it is a Pet; Robot is not skipped."
+      },
+      {
+        "text": "Woof, Beep, Meow 1",
+        "correct": false,
+        "rationale": "Dog and Cat are both subclasses of Pet, so two objects match."
+      }
+    ],
+    "explanation": "The generator calls speak() on each object; all three have the method, so the loop works for Dog, Robot and Cat alike (polymorphism by compatible behavior). isinstance checks the class hierarchy instead: only Dog and Cat derive from Pet, so the sum is 2."
+  },
+  {
+    "id": "4.5.3-06",
+    "kind": "single",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "x = [1, 2, 3]\ny = x[:]\nz = x\nz.append(4)\nprint(x is z, x is y, x == y, y)",
+    "output": "True False False [1, 2, 3]\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True False [1, 2, 3]",
+        "correct": false,
+        "rationale": "x[:] creates a new list, so x is y is False."
+      },
+      {
+        "text": "True False True [1, 2, 3]",
+        "correct": false,
+        "rationale": "z.append(4) changed the object x refers to, so x now has four items and no longer equals y."
+      },
+      {
+        "text": "True False False [1, 2, 3]",
+        "correct": true,
+        "rationale": "True False False [1, 2, 3]"
+      },
+      {
+        "text": "False False False [1, 2, 3, 4]",
+        "correct": false,
+        "rationale": "z is the same object as x, so x is z is True, and y is a copy that was not changed."
+      }
+    ],
+    "explanation": "z = x gives the same object another name, so x is z is True and the append through z changes x too. y = x[:] made a copy before the append, so it is a different object and keeps [1, 2, 3]. Now x has four items, hence x == y is False."
+  },
+  {
+    "id": "4.5.3-07",
+    "kind": "single",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Duck:\n    def swim(self):\n        print(\"duck swims\")\n\nclass Fish:\n    def swim(self):\n        print(\"fish swims\")\n\nclass Rock:\n    pass\n\ndef race(things):\n    for t in things:\n        t.swim()\n\nrace([Duck(), Rock(), Fish()])",
+    "output": "duck swims\n",
+    "raises": "AttributeError",
+    "options": [
+      {
+        "text": "It prints duck swims, then raises AttributeError for the Rock",
+        "correct": true,
+        "rationale": "Polymorphism here is duck typing: each object is only asked for swim() when its turn comes."
+      },
+      {
+        "text": "It prints duck swims and fish swims; the Rock is skipped because it is not a swimmer",
+        "correct": false,
+        "rationale": "Python does not skip objects silently; calling a missing method raises an error."
+      },
+      {
+        "text": "It raises TypeError before anything is printed, because the three classes share no base class",
+        "correct": false,
+        "rationale": "Python does not check classes before the loop; it looks up swim on each object when the call happens."
+      },
+      {
+        "text": "It prints nothing, because race() only accepts classes that share a common parent",
+        "correct": false,
+        "rationale": "Functions are not restricted by class unless the code checks it; any object with swim() works."
+      }
+    ],
+    "explanation": "race() works with any object that has a swim() method, regardless of its class, so Duck prints first. Rock has no swim, so the attribute lookup fails with AttributeError and the loop stops before the Fish. Python never checks compatibility in advance."
+  },
+  {
+    "id": "4.5.3-08",
+    "kind": "multi",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.1"
+    ],
+    "stem": "Consider the following code. Which expressions evaluate to `True`? (Select TWO)",
+    "select": 2,
+    "code": "class Base:\n    pass\n\nclass Child(Base):\n    pass\n\nobj = Child()",
+    "options": [
+      {
+        "text": "`isinstance(obj, Base)`",
+        "correct": true,
+        "rationale": "isinstance also accepts the parent classes of the object's class."
+      },
+      {
+        "text": "`isinstance(obj, (int, Child))`",
+        "correct": true,
+        "rationale": "A tuple means any of the classes; Child matches."
+      },
+      {
+        "text": "`type(obj) is Base`",
+        "correct": false,
+        "rationale": "type(obj) is Child; type() does not report parent classes."
+      },
+      {
+        "text": "`isinstance(Base(), Child)`",
+        "correct": false,
+        "rationale": "A parent instance is not an instance of the subclass."
+      },
+      {
+        "text": "`isinstance(Child, Base)`",
+        "correct": false,
+        "rationale": "Child is a class (an instance of type), not an instance of Base."
+      }
+    ],
+    "explanation": "obj was created from Child, which inherits from Base, so isinstance(obj, Base) is True, and the tuple form is true when any class matches. type(obj) is exactly Child, a parent object is not an instance of its child class, and the class Child itself is not an instance of Base."
+  },
+  {
+    "id": "4.5.3-09",
+    "kind": "multi",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.2"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "select": 2,
+    "code": "a = [1, 2]\nb = a\nc = list(a)",
+    "options": [
+      {
+        "text": "`a is b` is `True`.",
+        "correct": true,
+        "rationale": "b = a binds a second name to the same list."
+      },
+      {
+        "text": "`a == c` is `True`.",
+        "correct": true,
+        "rationale": "list(a) builds a new list with equal items, so the values are equal."
+      },
+      {
+        "text": "`a is c` is `True`.",
+        "correct": false,
+        "rationale": "list(a) creates a new object, so the identities differ."
+      },
+      {
+        "text": "`b is not a` is `True`.",
+        "correct": false,
+        "rationale": "b and a refer to the same object, so b is not a is False."
+      },
+      {
+        "text": "`c is b` is `True`, because the contents are equal.",
+        "correct": false,
+        "rationale": "Equal contents do not imply the same object; is tests identity only."
+      }
+    ],
+    "explanation": "b = a makes b a second name for the same list, so a is b is True. list(a) copies the items into a new list: equal by == but a different object, so both is checks involving c are False. Identity and equality answer different questions."
+  },
+  {
+    "id": "4.5.3-10",
+    "kind": "gap",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.1"
+    ],
+    "stem": "Complete the code so that `total()` adds only the whole numbers and prints `3`.",
+    "code": "def total(items):\n    s = 0\n    for i in items:\n        if __BLANK1__(i, __BLANK2__):\n            s += i\n    return s\n\nprint(total([1, \"a\", 2, 3.5]))",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "isinstance",
+          "type",
+          "issubclass"
+        ],
+        "answer": "isinstance",
+        "rationale": "isinstance(obj, cls) tests whether an object belongs to a class; type() takes one argument here and issubclass() needs classes, not values."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "int",
+          "(int, float)",
+          "str"
+        ],
+        "answer": "int",
+        "rationale": "Only int values are wanted; (int, float) would also add 3.5, and str would match only the text."
+      }
+    ],
+    "output": "3\n",
+    "explanation": "isinstance(i, int) is True for 1 and 2 and False for \"a\" and 3.5, so the sum is 3. With (int, float) the sum would be 6.5, with str the addition 0 + \"a\" would fail, and type() or issubclass() are called with the wrong kind of arguments."
+  },
+  {
+    "id": "4.5.3-11",
+    "kind": "order",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.2"
+    ],
+    "stem": "Put the lines in order so the program defines `describe()` and prints `nothing` followed by `got 5`.",
+    "mode": "code",
+    "lines": [
+      "def describe(value):",
+      "    if value is None:",
+      "        return \"nothing\"",
+      "    return \"got \" + str(value)",
+      "print(describe(None))",
+      "print(describe(5))"
+    ],
+    "output": "nothing\ngot 5\n",
+    "rationale": "The def comes first, the None test sits at the top of the body with its return inside, the general return follows, and the calls come after the function. The two prints must keep this order to give the requested output.",
+    "explanation": "value is None tests identity with the single None object. The early return handles that case, so the general return is only reached for other values. The function must exist before it is called, and the prints in the requested order give nothing, then got 5."
+  },
+  {
+    "id": "4.5.3-12",
+    "kind": "insert",
+    "objectiveId": "4.5.3",
+    "subpoints": [
+      "4.5.3.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `3` and then `4`?",
+    "code": "class Circle:\n    def area(self):\n        return 3\n\nclass Square:\n    def area(self):\n        return 4\n\nshapes = [Circle(), Square()]\nfor s in shapes:\n    # >>> INSERT <<<",
+    "output": "3\n4\n",
+    "options": [
+      {
+        "text": "print(area(s))",
+        "correct": false,
+        "rationale": "area is not a function in this program, only a method of each class, so this raises NameError."
+      },
+      {
+        "text": "print(shapes.area())",
+        "correct": false,
+        "rationale": "shapes is a list and has no area method, so this raises AttributeError."
+      },
+      {
+        "text": "print(Circle.area(s))",
+        "correct": false,
+        "rationale": "This always calls Circle's version, so the Square prints 3 as well."
+      },
+      {
+        "text": "print(s.area())",
+        "correct": true,
+        "rationale": "s.area() asks each object for its own area, whatever its class is."
+      }
+    ],
+    "explanation": "The loop is polymorphic: s.area() lets every object use its own implementation, giving 3 for the Circle and 4 for the Square. Calling Circle.area(s) forces one class's code on every object, and the other two lines refer to names that do not exist."
+  }
+]

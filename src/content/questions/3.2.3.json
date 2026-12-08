@@ -1,0 +1,426 @@
+[
+  {
+    "id": "3.2.3-01",
+    "kind": "single",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "s = \"banana\"\nprint(s.find(\"an\"), s.rfind(\"an\"), s.index(\"na\"), s.rindex(\"na\"))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "1 3 2 5",
+        "correct": false,
+        "rationale": "\"na\" last occurs at index 4; index 5 is the final \"a\"."
+      },
+      {
+        "text": "3 1 4 2",
+        "correct": false,
+        "rationale": "find()/index() search from the left and rfind()/rindex() from the right, not the other way round."
+      },
+      {
+        "text": "1 2 2 3",
+        "correct": false,
+        "rationale": "rfind(\"an\") returns the start of the last match (3), not the end of the first."
+      },
+      {
+        "text": "1 3 2 4",
+        "correct": true,
+        "rationale": "The first \"an\" starts at 1 and the last at 3; the first \"na\" starts at 2 and the last at 4."
+      }
+    ],
+    "output": "1 3 2 4\n",
+    "explanation": "find() and index() return the lowest start position, rfind() and rindex() the highest one, always counted from the left. In \"banana\", \"an\" starts at 1 and 3, and \"na\" starts at 2 and 4."
+  },
+  {
+    "id": "3.2.3-02",
+    "kind": "single",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.1",
+      "3.2.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "s = \"hello\"\nprint(s.find(\"z\"), s.rfind(\"l\"), s.find(\"lo\"))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "None 3 3",
+        "correct": false,
+        "rationale": "find() returns -1, not None, when nothing matches."
+      },
+      {
+        "text": "-1 3 3",
+        "correct": true,
+        "rationale": "A missing substring gives -1; the last \"l\" is at index 3 and \"lo\" starts at 3."
+      },
+      {
+        "text": "-1 2 3",
+        "correct": false,
+        "rationale": "rfind() searches from the right, so it returns the last \"l\" at index 3, not the first at 2."
+      },
+      {
+        "text": "-1 3 4",
+        "correct": false,
+        "rationale": "\"lo\" starts at index 3; index 4 is only the \"o\"."
+      }
+    ],
+    "output": "-1 3 3\n",
+    "explanation": "find() never raises when the substring is missing; it returns -1. rfind(\"l\") reports the last \"l\", at index 3. \"lo\" begins at index 3 (\"hel\" + \"lo\")."
+  },
+  {
+    "id": "3.2.3-03",
+    "kind": "single",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.2"
+    ],
+    "stem": "What happens when the following code is run?",
+    "code": "word = \"python\"\nprint(word.find(\"z\"))\nprint(word.index(\"z\"))",
+    "options": [
+      {
+        "text": "It prints -1 and then raises a ValueError.",
+        "correct": true,
+        "rationale": "find() reports a missing substring as -1, while index() raises ValueError."
+      },
+      {
+        "text": "It prints -1 twice.",
+        "correct": false,
+        "rationale": "Only find() returns -1; index() raises an exception instead."
+      },
+      {
+        "text": "A ValueError is raised by the first print call; nothing is printed.",
+        "correct": false,
+        "rationale": "find() does not raise; the first line prints -1."
+      },
+      {
+        "text": "It prints -1 and then raises an IndexError.",
+        "correct": false,
+        "rationale": "The exception type is ValueError, not IndexError."
+      }
+    ],
+    "output": "-1\n",
+    "raises": "ValueError",
+    "explanation": "Both methods search for \"z\", which is absent. find() signals this with the return value -1, so the first line prints -1. index() has no such fallback and raises a ValueError, which ends the program."
+  },
+  {
+    "id": "3.2.3-04",
+    "kind": "single",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.3",
+      "3.2.3.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "s = \"abcabcabc\"\nprint(s.find(\"c\", 3), s.find(\"c\", 3, 5), s.rfind(\"a\", 0, 5), s.find(\"b\", -3))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "2 -1 3 7",
+        "correct": false,
+        "rationale": "With start 3 the \"c\" at index 2 is skipped; the next one is at 5."
+      },
+      {
+        "text": "5 4 3 1",
+        "correct": false,
+        "rationale": "The result is relative to the whole string, and a missing match is -1, not a position."
+      },
+      {
+        "text": "5 -1 3 7",
+        "correct": true,
+        "rationale": "The searches start at 3 (first \"c\" at 5), end before 5 (no match), look for the last \"a\" before 5 (3) and start at index 6 (first \"b\" at 7)."
+      },
+      {
+        "text": "5 -1 0 7",
+        "correct": false,
+        "rationale": "rfind() looks for the last \"a\" in the range, which is at 3, not the first at 0."
+      }
+    ],
+    "output": "5 -1 3 7\n",
+    "explanation": "Start and stop narrow the search area, but the returned index is still relative to the whole string. find(\"c\", 3) finds the c at 5. find(\"c\", 3, 5) searches indexes 3 and 4 only, so it returns -1. rfind(\"a\", 0, 5) looks at indexes 0 to 4 and returns 3. A negative start counts from the end, so find(\"b\", -3) searches from index 6 and returns 7."
+  },
+  {
+    "id": "3.2.3-05",
+    "kind": "single",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(sorted(\"Banana\"))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['a', 'a', 'a', 'B', 'n', 'n']",
+        "correct": false,
+        "rationale": "This ignores case; code points place uppercase letters before lowercase ones."
+      },
+      {
+        "text": "['B', 'a', 'a', 'a', 'n', 'n']",
+        "correct": true,
+        "rationale": "sorted() returns a list of characters ordered by code point, so the capital B comes first."
+      },
+      {
+        "text": "Baaann",
+        "correct": false,
+        "rationale": "sorted() returns a list, not a string; print() shows its brackets and quotes."
+      },
+      {
+        "text": "['B', 'a', 'n', 'a', 'n', 'a']",
+        "correct": false,
+        "rationale": "The characters are not left in their original order; sorted() orders them."
+      }
+    ],
+    "output": "['B', 'a', 'a', 'a', 'n', 'n']\n",
+    "explanation": "sorted() accepts any iterable, so it splits the string into characters, orders them by code point (B = 66, a = 97, n = 110) and returns a new list. To get a string back you would need \"\".join(...)."
+  },
+  {
+    "id": "3.2.3-06",
+    "kind": "single",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.4",
+      "3.2.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"aaaa\".count(\"aa\"), \"banana\".count(\"na\"), \"banana\".count(\"a\", 2, 4))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "2 2 1",
+        "correct": true,
+        "rationale": "count() counts non-overlapping matches, so \"aaaa\" holds two \"aa\"; \"banana\" has two \"na\"; the range 2 to 4 is \"na\" with one \"a\"."
+      },
+      {
+        "text": "3 2 1",
+        "correct": false,
+        "rationale": "count() does not count overlapping matches; \"aaaa\" contains \"aa\" twice, not three times."
+      },
+      {
+        "text": "2 2 2",
+        "correct": false,
+        "rationale": "The stop value 4 excludes index 4 and beyond, so only one \"a\" lies in the range."
+      },
+      {
+        "text": "3 2 2",
+        "correct": false,
+        "rationale": "Overlaps are not counted, and the range limits the last count to one \"a\"."
+      }
+    ],
+    "output": "2 2 1\n",
+    "explanation": "count() moves past each match, so \"aa\" is found at positions 0 and 2 in \"aaaa\" for a count of 2. In \"banana\", \"na\" occurs at 2 and 4. With start 2 and stop 4 only \"na\" is searched, which holds one \"a\"."
+  },
+  {
+    "id": "3.2.3-07",
+    "kind": "single",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "files = [\"a.png\", \"b.txt\", \"c.jpg\", \"png.md\"]\nprint([f for f in files if f.endswith((\".png\", \".jpg\"))])",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['a.png', 'c.jpg', 'png.md']",
+        "correct": false,
+        "rationale": "\"png.md\" contains png at the start, but it does not end with a listed suffix."
+      },
+      {
+        "text": "['b.txt', 'png.md']",
+        "correct": false,
+        "rationale": "These are exactly the names that do not end with .png or .jpg."
+      },
+      {
+        "text": "['a.png', 'c.jpg']",
+        "correct": true,
+        "rationale": "endswith() accepts a tuple of suffixes and checks only the end of each name."
+      },
+      {
+        "text": "['a.png']",
+        "correct": false,
+        "rationale": "The tuple lets endswith() match either suffix, so \"c.jpg\" is included too."
+      }
+    ],
+    "output": "['a.png', 'c.jpg']\n",
+    "explanation": "endswith() takes a tuple and is True when the string ends with any of its entries. \"a.png\" and \"c.jpg\" match. \"png.md\" has png only at the beginning, and \"b.txt\" ends differently."
+  },
+  {
+    "id": "3.2.3-08",
+    "kind": "multi",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.1",
+      "3.2.3.3",
+      "3.2.3.4"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "text = \"red green red blue\"\nprint(text.find(\"red\", 1), text.rindex(\"red\"), text.count(\"red\"), text.startswith(\"green\", 4))",
+    "select": 2,
+    "options": [
+      {
+        "text": "`text.find(\"red\", 1)` returns 10, counted from the start of the whole string.",
+        "correct": true,
+        "rationale": "The search skips the first \"red\" at 0; the next one starts at index 10 of the full string."
+      },
+      {
+        "text": "`text.startswith(\"green\", 4)` is True, because the test starts at index 4.",
+        "correct": true,
+        "rationale": "The start argument moves the beginning of the check to the position of \"green\"."
+      },
+      {
+        "text": "`text.find(\"red\", 1)` returns 0, because the first \"red\" starts there.",
+        "correct": false,
+        "rationale": "The search starts at index 1, so the match at 0 is not found."
+      },
+      {
+        "text": "`text.rindex(\"red\")` raises a ValueError, because \"red\" occurs twice.",
+        "correct": false,
+        "rationale": "rindex() only raises when the substring is absent, and it returns the last match."
+      },
+      {
+        "text": "`text.count(\"red\")` is 10, the position of the last match.",
+        "correct": false,
+        "rationale": "count() returns the number of matches (2), not a position."
+      }
+    ],
+    "output": "10 10 2 True\n",
+    "explanation": "The optional start argument limits where Python looks but not how positions are numbered, so find(\"red\", 1) skips the match at 0 and returns 10. startswith(\"green\", 4) tests from index 4, where \"green\" begins. rindex() returns the last match (10) and count() returns 2. The program prints 10 10 2 True."
+  },
+  {
+    "id": "3.2.3-09",
+    "kind": "multi",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.2",
+      "3.2.3.5"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "text = \"tea\"\nprint(text.find(\"x\"))\nprint(sorted(text))\nprint(text.index(\"x\"))",
+    "select": 2,
+    "options": [
+      {
+        "text": "`find(\"x\")` returns -1 because the substring is missing.",
+        "correct": true,
+        "rationale": "find() uses -1 to report a missing substring."
+      },
+      {
+        "text": "`sorted(text)` returns a list of the characters in order.",
+        "correct": true,
+        "rationale": "The result is [\"a\", \"e\", \"t\"], a new list; text itself is unchanged."
+      },
+      {
+        "text": "`index(\"x\")` returns -1 as well.",
+        "correct": false,
+        "rationale": "index() raises a ValueError instead of returning a value."
+      },
+      {
+        "text": "`sorted(text)` returns the string \"aet\".",
+        "correct": false,
+        "rationale": "sorted() always returns a list."
+      },
+      {
+        "text": "The program prints three lines and ends normally.",
+        "correct": false,
+        "rationale": "The third statement raises a ValueError after two lines have been printed."
+      }
+    ],
+    "output": "-1\n['a', 'e', 't']\n",
+    "raises": "ValueError",
+    "explanation": "find() returns -1 and prints -1. sorted() turns the string into a new list of characters, printing [\"a\", \"e\", \"t\"]. index(\"x\") has no fallback value: it raises a ValueError, so the program stops after two lines."
+  },
+  {
+    "id": "3.2.3-10",
+    "kind": "gap",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.1",
+      "3.2.3.3"
+    ],
+    "stem": "Complete the code so that it prints the first position of `the`, the position of its second occurrence and the position of its last occurrence.",
+    "code": "text = \"the cat and the hat\"\nfirst = text.find(\"the\")\nsecond = text.find(\"the\", __BLANK1__)\nlast = text.__BLANK2__(\"the\")\nprint(first, second, last)",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "first + 1",
+          "first",
+          "0"
+        ],
+        "answer": "first + 1",
+        "rationale": "The second search must start behind the first match; starting at first or 0 would find the same match again."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "rfind",
+          "find",
+          "count"
+        ],
+        "answer": "rfind",
+        "rationale": "rfind() searches from the right and returns the position of the last match."
+      }
+    ],
+    "output": "0 12 12\n",
+    "explanation": "The first \"the\" is at 0. Searching again from first + 1 skips it and finds the second match at 12. rfind() reports the last match, which here is the same one, 12. find() would return 0 again and count() would return the number of matches, not a position."
+  },
+  {
+    "id": "3.2.3-11",
+    "kind": "order",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.1",
+      "3.2.3.3"
+    ],
+    "stem": "Put the lines in order so the program prints the position of every hyphen: `1` and then `3`.",
+    "mode": "code",
+    "lines": [
+      "text = \"a-b-c\"",
+      "pos = text.find(\"-\")",
+      "while pos != -1:",
+      "    print(pos)",
+      "    pos = text.find(\"-\", pos + 1)"
+    ],
+    "rationale": "The text must exist before the first search, the loop checks pos, prints it and then searches again from the next position; moving on past the current match prevents an endless loop.",
+    "output": "1\n3\n",
+    "explanation": "The first find() returns 1. The loop prints it and searches again from index 2, finding the hyphen at 3. After printing 3 the next search returns -1 and the loop ends."
+  },
+  {
+    "id": "3.2.3-12",
+    "kind": "insert",
+    "objectiveId": "3.2.3",
+    "subpoints": [
+      "3.2.3.5"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `dstuy`?",
+    "code": "word = \"dusty\"\n# >>> INSERT <<<\nprint(result)",
+    "options": [
+      {
+        "text": "result = sorted(word)",
+        "correct": false,
+        "rationale": "This prints a list such as ['d', 's', 't', 'u', 'y'], not a string."
+      },
+      {
+        "text": "result = word.sort()",
+        "correct": false,
+        "rationale": "str has no sort() method; this raises an AttributeError."
+      },
+      {
+        "text": "result = \"\".join(sorted(word, reverse=True))",
+        "correct": false,
+        "rationale": "reverse=True gives the letters in descending order, ytusd."
+      },
+      {
+        "text": "result = \"\".join(sorted(word))",
+        "correct": true,
+        "rationale": "sorted() returns the letters as a list in code point order and join() turns it back into a string."
+      }
+    ],
+    "output": "dstuy\n",
+    "explanation": "sorted(word) returns a new list of the characters ordered by code point: d, s, t, u, y. \"\".join() combines them to dstuy. word itself cannot be sorted in place because strings are immutable and have no sort() method."
+  }
+]

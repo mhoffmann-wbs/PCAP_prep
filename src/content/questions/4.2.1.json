@@ -1,0 +1,426 @@
+[
+  {
+    "id": "4.2.1-01",
+    "kind": "single",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.4",
+      "4.2.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Counter:\n    total = 0\n\n    def __init__(self):\n        self.total += 1\n\na = Counter()\nb = Counter()\nprint(a.total, b.total, Counter.total)",
+    "output": "1 1 0\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "2 2 2",
+        "correct": false,
+        "rationale": "`self.total += 1` assigns to the instance, so the class attribute is never updated and the counts do not add up."
+      },
+      {
+        "text": "1 2 2",
+        "correct": false,
+        "rationale": "Each instance reads the class value 0 and stores 1 in its own attribute; nothing accumulates."
+      },
+      {
+        "text": "1 1 0",
+        "correct": true,
+        "rationale": "The expression reads the class value 0, adds 1 and stores the result as an instance attribute; the class variable stays 0."
+      },
+      {
+        "text": "0 0 0",
+        "correct": false,
+        "rationale": "The statement creates an instance attribute holding 1 on each object, so the instances do not read the class value 0."
+      }
+    ],
+    "explanation": "`self.total += 1` means `self.total = self.total + 1`. The right side finds the class attribute (0), and the assignment stores the result in the instance, creating an instance attribute that hides the class one. Each object ends up with total 1, while `Counter.total` is still 0."
+  },
+  {
+    "id": "4.2.1-02",
+    "kind": "single",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.3",
+      "4.2.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Bike:\n    wheels = 2\n\nx = Bike()\ny = Bike()\nBike.wheels = 3\nx.wheels = 4\nprint(x.wheels, y.wheels)",
+    "output": "4 3\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "4 3",
+        "correct": true,
+        "rationale": "`x` has its own value 4 that hides the class attribute; `y` follows the class change to 3."
+      },
+      {
+        "text": "3 3",
+        "correct": false,
+        "rationale": "The assignment to `x.wheels` creates an instance attribute on `x` only; it does not change what `x` reads."
+      },
+      {
+        "text": "4 4",
+        "correct": false,
+        "rationale": "The assignment through `x` does not reach the class, so `y` still reads the class value."
+      },
+      {
+        "text": "2 2",
+        "correct": false,
+        "rationale": "`Bike.wheels = 3` replaced the class value, so 2 is no longer visible anywhere."
+      }
+    ],
+    "explanation": "After `Bike.wheels = 3` both instances would read 3. Then `x.wheels = 4` creates an instance attribute on `x` that hides the class attribute. `x` therefore reads 4, while `y` has no own value and still reads the class attribute 3."
+  },
+  {
+    "id": "4.2.1-03",
+    "kind": "single",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.2",
+      "4.2.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Cart:\n    items = []\n\n    def __init__(self, owner):\n        self.owner = owner\n\na = Cart(\"Ann\")\nb = Cart(\"Bo\")\na.items.append(\"tea\")\nb.items = [\"milk\"]\nprint(a.items, b.items, Cart.items)",
+    "output": "['tea'] ['milk'] ['tea']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['tea'] ['milk'] []",
+        "correct": false,
+        "rationale": "The append modifies the one shared list in the class, so `Cart.items` contains 'tea' too."
+      },
+      {
+        "text": "['tea'] ['milk'] ['tea']",
+        "correct": true,
+        "rationale": "`append` changes the shared list; `b.items = [...]` creates an instance attribute and leaves the class list alone."
+      },
+      {
+        "text": "['tea'] ['tea'] ['tea']",
+        "correct": false,
+        "rationale": "The assignment gives `b` its own list, so `b.items` no longer shows the shared one."
+      },
+      {
+        "text": "['milk'] ['milk'] ['milk']",
+        "correct": false,
+        "rationale": "The assignment through `b` creates an attribute on `b` only; it cannot replace the class list."
+      }
+    ],
+    "explanation": "`a.items.append(\"tea\")` looks up `items` (found in the class) and mutates that shared list, with no assignment. `b.items = [\"milk\"]` is an assignment through an instance, so it creates a new instance attribute on `b`. The class list still holds 'tea', and `a` still reads it."
+  },
+  {
+    "id": "4.2.1-04",
+    "kind": "single",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.2",
+      "4.2.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Playlist:\n    songs = []\n\n    def add(self, song):\n        self.songs.append(song)\n\nmine = Playlist()\nyours = Playlist()\nmine.add(\"Jazz\")\nprint(yours.songs)",
+    "output": "['Jazz']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "[]",
+        "correct": false,
+        "rationale": "`songs` is one list shared by every instance, so the new song is visible through `yours`."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "`yours` has no own `songs`, but the lookup continues in the class, where the list exists."
+      },
+      {
+        "text": "['Jazz', 'Jazz']",
+        "correct": false,
+        "rationale": "`add` was called once, so the list holds one entry."
+      },
+      {
+        "text": "['Jazz']",
+        "correct": true,
+        "rationale": "`append` mutates the single list stored in the class; both instances see it."
+      }
+    ],
+    "explanation": "`songs = []` in the class body creates one list. `self.songs.append(song)` finds that list through the instance and modifies it in place; no instance attribute is created. Every Playlist therefore shares the same songs. Creating the list in `__init__` with `self.songs = []` would give each object its own."
+  },
+  {
+    "id": "4.2.1-05",
+    "kind": "single",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.1",
+      "4.2.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Student:\n    count = 0\n\n    def __init__(self, name):\n        Student.count += 1\n        self.id = Student.count\n        self.name = name\n\ns1 = Student(\"Mia\")\ns2 = Student(\"Jon\")\ns3 = Student(\"Eli\")\nprint(s2.id, s3.id, s1.count)",
+    "output": "2 3 3\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "1 1 1",
+        "correct": false,
+        "rationale": "Each instance copies the id after the shared count has been incremented, so the ids differ."
+      },
+      {
+        "text": "2 3 1",
+        "correct": false,
+        "rationale": "`s1.count` reads the shared class attribute, which is 3 after three students."
+      },
+      {
+        "text": "2 3 3",
+        "correct": true,
+        "rationale": "The counter lives in the class and is updated through the class name; ids are copied into each instance."
+      },
+      {
+        "text": "1 2 3",
+        "correct": false,
+        "rationale": "`s2` is the second student, so its id is 2, not 1."
+      }
+    ],
+    "explanation": "`Student.count += 1` updates the one shared class variable (1, 2, then 3). Each `__init__` stores the current count in the instance variable `id`, so `s2.id` is 2 and `s3.id` is 3. `s1.count` has no instance attribute named count and reads the class variable, now 3."
+  },
+  {
+    "id": "4.2.1-06",
+    "kind": "single",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.3",
+      "4.2.1.2"
+    ],
+    "stem": "A class `Printer` has the class variable `paper = \"A4\"`, and two instances `p1` and `p2` exist. Which statement changes the paper type that `p2` reads, without creating any new attribute on `p2`?",
+    "options": [
+      {
+        "text": "`p2.paper = \"A3\"`",
+        "correct": false,
+        "rationale": "This creates an instance attribute on `p2` that hides the class variable."
+      },
+      {
+        "text": "`Printer.paper = \"A3\"`",
+        "correct": true,
+        "rationale": "Assignment through the class changes the shared variable, so every instance without its own `paper` reads the new value."
+      },
+      {
+        "text": "`p1.paper = \"A3\"`",
+        "correct": false,
+        "rationale": "This creates an attribute on `p1` only and does not touch `p2` or the class."
+      },
+      {
+        "text": "`paper = \"A3\"` written at module level",
+        "correct": false,
+        "rationale": "This creates an unrelated global variable named `paper`; no class or instance is affected."
+      }
+    ],
+    "explanation": "Reading follows instance, then class. To change what an instance without its own value reads, assign through the class: `Printer.paper = \"A3\"`. Assigning through an instance always creates or updates an instance attribute, and a module-level assignment only makes a global variable."
+  },
+  {
+    "id": "4.2.1-07",
+    "kind": "single",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.4",
+      "4.2.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Printer:\n    paper = \"A4\"\n\np1 = Printer()\np2 = Printer()\np1.paper = \"Letter\"\nPrinter.paper = \"A3\"\nbefore = p1.paper\ndel p1.paper\nprint(before, p1.paper, p2.paper)",
+    "output": "Letter A3 A3\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "Letter A4 A4",
+        "correct": false,
+        "rationale": "The class variable was changed to A3 before `del`, so the shadow disappears and reveals A3, not A4."
+      },
+      {
+        "text": "Letter Letter A3",
+        "correct": false,
+        "rationale": "`del p1.paper` removes the instance attribute, so `p1` reads the class value again."
+      },
+      {
+        "text": "A3 A3 A3",
+        "correct": false,
+        "rationale": "`before` was read while the instance attribute still hid the class variable, so it holds 'Letter'."
+      },
+      {
+        "text": "Letter A3 A3",
+        "correct": true,
+        "rationale": "`before` captured 'Letter'; after `del`, `p1` falls back to the class value A3, like `p2`."
+      }
+    ],
+    "explanation": "`p1.paper = \"Letter\"` shadows the class variable. Changing `Printer.paper` to A3 does not affect `p1`, so `before` is 'Letter'. `del p1.paper` removes the instance attribute, and `p1` then reads the class value A3, just like `p2`."
+  },
+  {
+    "id": "4.2.1-08",
+    "kind": "multi",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.3",
+      "4.2.1.2"
+    ],
+    "stem": "Consider the following code. Which statements are true afterwards? (Select TWO)",
+    "code": "class Bag:\n    items = []\n\na = Bag()\nb = Bag()\na.items += [\"x\"]",
+    "select": 2,
+    "options": [
+      {
+        "text": "`b.items` is `['x']`.",
+        "correct": true,
+        "rationale": "`+=` on a list extends the shared list in place, and `b` reads that same list."
+      },
+      {
+        "text": "`a` now has an instance attribute named `items`.",
+        "correct": true,
+        "rationale": "The `+=` statement ends with an assignment to `a.items`, which stores the result on the instance."
+      },
+      {
+        "text": "`a.items` and `b.items` are two different lists.",
+        "correct": false,
+        "rationale": "The in-place extension returns the same list object, so both names refer to the shared list."
+      },
+      {
+        "text": "`Bag.items` is still the empty list.",
+        "correct": false,
+        "rationale": "The shared list was extended in place, so the class attribute now holds 'x'."
+      },
+      {
+        "text": "The statement raises an `AttributeError` because `a` has no `items`.",
+        "correct": false,
+        "rationale": "The read finds `items` in the class, so the statement works."
+      }
+    ],
+    "explanation": "For a list, `a.items += [\"x\"]` first extends the shared class list in place and then assigns the returned list to `a.items`, creating an instance attribute that points to the same list. So `b.items` and `Bag.items` also show 'x', and `a.items is b.items` is True."
+  },
+  {
+    "id": "4.2.1-09",
+    "kind": "multi",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.1",
+      "4.2.1.2"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "class Shelter:\n    country = \"Ireland\"\n\n    def __init__(self, name):\n        self.name = name\n        self.animals = 0\n\nnorth = Shelter(\"North Paws\")\nsouth = Shelter(\"South Paws\")",
+    "select": 2,
+    "options": [
+      {
+        "text": "`country` is a class variable shared by all `Shelter` objects.",
+        "correct": true,
+        "rationale": "It is assigned in the class body, so there is a single copy."
+      },
+      {
+        "text": "`name` and `animals` are created separately for every instance, each time `__init__` runs.",
+        "correct": true,
+        "rationale": "Assignments through `self` in `__init__` create instance variables."
+      },
+      {
+        "text": "`Shelter.name` returns `\"North Paws\"`.",
+        "correct": false,
+        "rationale": "`name` exists only on instances; the class has no such attribute."
+      },
+      {
+        "text": "`north.animals = 5` also changes `south.animals`.",
+        "correct": false,
+        "rationale": "Instance variables are separate for each object."
+      },
+      {
+        "text": "`country` must be assigned inside `__init__` before it can be read.",
+        "correct": false,
+        "rationale": "Class variables exist as soon as the class body has run."
+      }
+    ],
+    "explanation": "A name assigned in the class body is a class variable with one shared value. Names assigned through `self` in `__init__` are instance variables, created anew for each object, so they are independent. The class itself does not hold `name`."
+  },
+  {
+    "id": "4.2.1-10",
+    "kind": "gap",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.1",
+      "4.2.1.3"
+    ],
+    "stem": "Complete the code so that the tickets are numbered 1, 2 and 3 using one shared counter.",
+    "code": "class Ticket:\n    issued = 0\n\n    def __init__(self):\n        __BLANK1__.issued += 1\n        self.number = self.issued\n\ntickets = [Ticket(), Ticket(), Ticket()]\nprint([t.number for t in tickets])",
+    "output": "[1, 2, 3]\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "Ticket",
+          "self",
+          "issued"
+        ],
+        "answer": "Ticket",
+        "rationale": "Updating through the class name changes the shared counter; `self.issued += 1` would create an instance attribute and every ticket would get 1."
+      }
+    ],
+    "explanation": "To update the shared counter the statement must assign through the class: `Ticket.issued += 1`. With `self.issued += 1` each ticket would read the class value 0, store 1 on itself and never advance the shared value, so all numbers would be 1. A bare `issued` is not a name in the method's scope."
+  },
+  {
+    "id": "4.2.1-11",
+    "kind": "order",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.4",
+      "4.2.1.5"
+    ],
+    "stem": "Put the lines in order so the program prints `9 10`.",
+    "mode": "code",
+    "lines": [
+      "class Hotel:",
+      "    rooms = 10",
+      "    def book(self):",
+      "        self.rooms -= 1",
+      "h = Hotel()",
+      "h.book()",
+      "print(h.rooms, Hotel.rooms)"
+    ],
+    "output": "9 10\n",
+    "altOrders": [
+      [
+        0,
+        2,
+        3,
+        1,
+        4,
+        5,
+        6
+      ]
+    ],
+    "rationale": "The class header comes first, its attribute and method follow, and the instance must exist before `book()` is called and printed.",
+    "explanation": "`rooms = 10` is a class variable. `self.rooms -= 1` reads 10 from the class and stores 9 on the instance, so `h.rooms` is 9 while `Hotel.rooms` stays 10. The class is defined first, then the instance is created, used and printed."
+  },
+  {
+    "id": "4.2.1-12",
+    "kind": "insert",
+    "objectiveId": "4.2.1",
+    "subpoints": [
+      "4.2.1.1",
+      "4.2.1.2"
+    ],
+    "stem": "Which code, inserted at the marked spot, makes the program print `[]`, so that every cart has its own list?",
+    "code": "class Cart:\n    def __init__(self):\n        # >>> INSERT <<<\n\na = Cart()\nb = Cart()\na.items.append(\"tea\")\nprint(b.items)",
+    "output": "[]\n",
+    "options": [
+      {
+        "text": "items = []",
+        "correct": false,
+        "rationale": "This creates a local variable that disappears when `__init__` ends; the instances have no `items`."
+      },
+      {
+        "text": "Cart.items = []",
+        "correct": false,
+        "rationale": "This resets one shared class list for every new cart, so `b.items` would show 'tea'."
+      },
+      {
+        "text": "self.items = None",
+        "correct": false,
+        "rationale": "`None` has no `append()`, so the next statement raises an AttributeError."
+      },
+      {
+        "text": "self.items = []",
+        "correct": true,
+        "rationale": "Each call of `__init__` creates a new list stored on that instance."
+      }
+    ],
+    "explanation": "An instance variable is created by assigning through `self`. Doing it inside `__init__` gives each object its own new list, so appending to `a.items` leaves `b.items` empty. A local name or a class-level assignment does not give per-instance data."
+  }
+]

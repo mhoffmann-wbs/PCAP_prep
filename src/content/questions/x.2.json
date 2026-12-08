@@ -1,0 +1,308 @@
+[
+  {
+    "id": "x.2-01",
+    "kind": "single",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.1",
+      "x.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import random\nrandom.seed(10)\nfirst = random.random()\nrandom.seed(10)\nsecond = random.random()\nprint(first == second)",
+    "output": "True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False",
+        "correct": false,
+        "rationale": "This would be true without the second seed() call, because the generator would simply move on to its next value."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The comparison produces a bool, never None."
+      },
+      {
+        "text": "True",
+        "correct": true,
+        "rationale": "Seeding with the same value restarts the pseudorandom sequence, so the next random() call returns the same float."
+      },
+      {
+        "text": "0.5",
+        "correct": false,
+        "rationale": "The program prints the result of a comparison, not a random float."
+      }
+    ],
+    "explanation": "seed(10) puts the generator into a fixed starting state. The first random() call returns the first value of that sequence. The second seed(10) resets the generator to the same state, so the second random() call returns the same float and the comparison is True."
+  },
+  {
+    "id": "x.2-02",
+    "kind": "single",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import random\nrandom.seed(21)\nvalues = [random.random() for _ in range(500)]\nprint(all(0.0 <= v < 1.0 for v in values), len(values))",
+    "output": "True 500\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True 500",
+        "correct": true,
+        "rationale": "random() always returns a float in the half-open interval from 0.0 up to, but not including, 1.0."
+      },
+      {
+        "text": "False 500",
+        "correct": false,
+        "rationale": "A value of exactly 1.0 is never produced; the upper bound is excluded."
+      },
+      {
+        "text": "True 499",
+        "correct": false,
+        "rationale": "The comprehension runs 500 times and creates 500 values."
+      },
+      {
+        "text": "False 499",
+        "correct": false,
+        "rationale": "Both parts are wrong: the range check holds, and the list has 500 entries."
+      }
+    ],
+    "explanation": "random() returns floats with 0.0 <= x < 1.0, so the check holds for every value. The comprehension runs once per round of range(500), so the list has 500 entries."
+  },
+  {
+    "id": "x.2-03",
+    "kind": "single",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import random\nrandom.seed(8)\nitems = [\"a\", \"b\", \"c\"]\npicked = random.sample(items, 2)\nprint(len(picked), len(items), len(set(picked)))",
+    "output": "2 3 2\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "2 1 2",
+        "correct": false,
+        "rationale": "sample() does not remove the chosen elements from the population."
+      },
+      {
+        "text": "2 3 1",
+        "correct": false,
+        "rationale": "sample() never picks the same position twice, so with distinct elements the picks are different."
+      },
+      {
+        "text": "2 2 2",
+        "correct": false,
+        "rationale": "The original list keeps all three elements."
+      },
+      {
+        "text": "2 3 2",
+        "correct": true,
+        "rationale": "sample() returns a new list of 2 elements from different positions and leaves the original list untouched."
+      }
+    ],
+    "explanation": "sample(items, 2) builds a new list of two elements taken from different positions. The original list still has three elements, and because all elements of items are different, the two picks are different too, so the set has two members."
+  },
+  {
+    "id": "x.2-04",
+    "kind": "single",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.4",
+      "x.2.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "import random\nrandom.seed(1)\nnames = []\nprint(random.choice(names))",
+    "raises": "IndexError",
+    "options": [
+      {
+        "text": "It prints None, because an empty list has no element and choice() falls back to None.",
+        "correct": false,
+        "rationale": "choice() does not return None for an empty sequence; it raises an exception."
+      },
+      {
+        "text": "It raises an IndexError because there is nothing to choose from.",
+        "correct": true,
+        "rationale": "choice() cannot pick from an empty sequence and raises IndexError."
+      },
+      {
+        "text": "It raises a ValueError, as sample() would for a bad size.",
+        "correct": false,
+        "rationale": "ValueError is what sample() raises for an invalid k. choice() on an empty sequence raises IndexError."
+      },
+      {
+        "text": "It prints an empty string.",
+        "correct": false,
+        "rationale": "No value is returned at all; the call fails."
+      }
+    ],
+    "explanation": "choice() selects an element by a random index. An empty sequence has no valid index, so Python raises IndexError (message \"Cannot choose from an empty sequence\"). It does not return None or an empty value."
+  },
+  {
+    "id": "x.2-05",
+    "kind": "single",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.4",
+      "x.2.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "import random\nrandom.seed(2)\ncards = [1, 2, 3]\nprint(random.sample(cards, 5))",
+    "raises": "ValueError",
+    "options": [
+      {
+        "text": "It raises a ValueError because the sample is larger than the population.",
+        "correct": true,
+        "rationale": "Asking for more unique elements than exist is an invalid value for k."
+      },
+      {
+        "text": "It prints a list of five numbers, repeating some of the cards to fill the sample.",
+        "correct": false,
+        "rationale": "sample() never repeats a position; it does not pad the result with repeated elements."
+      },
+      {
+        "text": "It prints the three cards in random order and ignores the extra two.",
+        "correct": false,
+        "rationale": "sample() does not silently shorten the result; it refuses an oversized k."
+      },
+      {
+        "text": "It raises an IndexError because the list has only three positions.",
+        "correct": false,
+        "rationale": "IndexError comes from choice() on an empty sequence. An oversized k raises ValueError."
+      }
+    ],
+    "explanation": "sample() draws k elements from different positions, so k cannot be larger than the population. With three cards and k = 5 it raises ValueError (\"Sample larger than population or is negative\"). A negative k raises the same error."
+  },
+  {
+    "id": "x.2-06",
+    "kind": "multi",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.4",
+      "x.2.3"
+    ],
+    "stem": "Which of the following calls raise an exception? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "random.choice([])",
+        "correct": true,
+        "rationale": "An empty sequence has nothing to choose from, so IndexError is raised."
+      },
+      {
+        "text": "random.sample([1, 2, 3], 4)",
+        "correct": true,
+        "rationale": "k is larger than the population, so ValueError is raised."
+      },
+      {
+        "text": "random.sample([1, 2, 3], 3)",
+        "correct": false,
+        "rationale": "k equals the population size; the result is a shuffled copy."
+      },
+      {
+        "text": "random.sample([1, 2, 3], 0)",
+        "correct": false,
+        "rationale": "k = 0 is allowed and returns an empty list."
+      },
+      {
+        "text": "random.choice(\"a\")",
+        "correct": false,
+        "rationale": "A one-character string is a valid non-empty sequence and the result is \"a\"."
+      }
+    ],
+    "explanation": "choice() fails only for an empty sequence (IndexError). sample() fails when k is larger than the population or negative (ValueError). k equal to the population size or zero is fine, and a one-element sequence is a valid argument for choice()."
+  },
+  {
+    "id": "x.2-07",
+    "kind": "gap",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.2",
+      "x.2.3"
+    ],
+    "stem": "Complete the code so that it prints True: both choices must come from the same seeded sequence.",
+    "code": "import random\nrandom.__BLANK1__(11)\nfirst = random.choice(\"abc\")\nrandom.seed(11)\nsecond = random.__BLANK2__(\"abc\")\nprint(first == second)",
+    "output": "True\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "seed",
+          "random",
+          "choice"
+        ],
+        "answer": "seed",
+        "rationale": "seed(11) fixes the starting state of the generator, as the second seed(11) call does."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "choice",
+          "sample"
+        ],
+        "answer": "choice",
+        "rationale": "The same function must be used both times; sample() would also need a second argument k."
+      }
+    ],
+    "explanation": "After seed(11) the generator produces a fixed sequence. The first choice() consumes one step of it. Seeding with 11 again restarts the sequence, so the second choice() makes the same pick and the comparison is True."
+  },
+  {
+    "id": "x.2-08",
+    "kind": "order",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.1",
+      "x.2.2"
+    ],
+    "stem": "Put the lines in order so the program prints the same rounded number twice.",
+    "mode": "code",
+    "lines": [
+      "import random",
+      "for _ in range(2):",
+      "    random.seed(5)",
+      "    print(round(random.random(), 2))"
+    ],
+    "output": "0.62\n0.62\n",
+    "rationale": "The import comes first, the loop header must be followed by its indented body, and seed() must run inside the loop, before random(), so that each round starts from the same state.",
+    "explanation": "Because seed(5) runs in every round of the loop, each round starts from the same generator state and random() returns the same float, so both printed values are identical. With the seed call outside the loop, the second value would differ from the first."
+  },
+  {
+    "id": "x.2-09",
+    "kind": "insert",
+    "objectiveId": "x.2",
+    "subpoints": [
+      "x.2.3",
+      "x.2.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print 2?",
+    "code": "import random\nrandom.seed(4)\nnames = [\"Ana\", \"Ben\", \"Cleo\"]\n# >>> INSERT <<<\nprint(len(team))",
+    "output": "2\n",
+    "options": [
+      {
+        "text": "team = random.choice(names)",
+        "correct": false,
+        "rationale": "choice() returns one name, a string, and its length is the length of that name, not 2."
+      },
+      {
+        "text": "team = random.sample(names, 2)",
+        "correct": true,
+        "rationale": "sample() returns a list with exactly 2 different names."
+      },
+      {
+        "text": "team = random.sample(names, 4)",
+        "correct": false,
+        "rationale": "Four is more than the three available names, so this raises ValueError."
+      },
+      {
+        "text": "team = random.choice(names, 2)",
+        "correct": false,
+        "rationale": "choice() takes only one argument, so this raises TypeError."
+      }
+    ],
+    "explanation": "sample(names, 2) is a list of two names, so len(team) is 2. choice() returns a single element, which is a string here. sample() with k = 4 exceeds the population, and choice() does not accept a count at all."
+  }
+]

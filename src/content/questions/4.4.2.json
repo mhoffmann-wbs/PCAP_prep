@@ -1,0 +1,438 @@
+[
+  {
+    "id": "4.4.2-01",
+    "kind": "single",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def pack():\n    pass\n\nclass Parcel:\n    pass\n\nalias = pack\nBox = Parcel\nprint(alias.__name__, Box.__name__)",
+    "explanation": "`__name__` is fixed when the function or class is defined. `alias = pack` and `Box = Parcel` only create extra references to the same objects, so they report `pack` and `Parcel`.",
+    "options": [
+      {
+        "text": "alias Box",
+        "correct": false,
+        "rationale": "`__name__` is not the name of the variable that refers to the object."
+      },
+      {
+        "text": "alias Parcel",
+        "correct": false,
+        "rationale": "The function keeps its definition name too; only the variable name is `alias`."
+      },
+      {
+        "text": "pack Parcel",
+        "correct": true,
+        "rationale": "`__name__` holds the name from the `def` and `class` statements, whatever variables refer to them."
+      },
+      {
+        "text": "pack Box",
+        "correct": false,
+        "rationale": "The class was defined as `Parcel`; assigning it to `Box` does not rename it."
+      }
+    ],
+    "output": "pack Parcel\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.2-02",
+    "kind": "single",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Parcel:\n    pass\n\nprint(Parcel.__module__, int.__module__)",
+    "explanation": "A class defined in the file being run belongs to the module `__main__`. Built-in classes such as `int` report `builtins` as their module.",
+    "options": [
+      {
+        "text": "__main__ builtins",
+        "correct": true,
+        "rationale": "The class is defined in the running script, so its module is `__main__`; `int` lives in `builtins`."
+      },
+      {
+        "text": "__main__ int",
+        "correct": false,
+        "rationale": "`__module__` is a module name, not the class name."
+      },
+      {
+        "text": "Parcel builtins",
+        "correct": false,
+        "rationale": "The module of a class in the running script is `__main__`, not the class name."
+      },
+      {
+        "text": "__main__ __main__",
+        "correct": false,
+        "rationale": "`int` is built into Python and reports `builtins`."
+      }
+    ],
+    "output": "__main__ builtins\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.2-03",
+    "kind": "single",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.3",
+      "4.4.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class A:\n    pass\n\nclass B(A):\n    pass\n\nclass C(B):\n    pass\n\nprint([b.__name__ for b in C.__bases__], len(A.__bases__))",
+    "explanation": "`C.__bases__` is `(B,)`, so the comprehension gives `['B']`. `A` was defined without a parent, which means its `__bases__` is `(object,)` with length 1.",
+    "options": [
+      {
+        "text": "['B'] 0",
+        "correct": false,
+        "rationale": "Every class without an explicit parent still has `object` as its base, so the length is 1."
+      },
+      {
+        "text": "['B', 'A'] 1",
+        "correct": false,
+        "rationale": "`__bases__` lists direct parents only; `A` is the grandparent of `C`."
+      },
+      {
+        "text": "['A'] 1",
+        "correct": false,
+        "rationale": "The header of `C` names `B` as its parent, so the direct base is `B`, not `A`."
+      },
+      {
+        "text": "['B'] 1",
+        "correct": true,
+        "rationale": "`C` has only the direct base `B`, and `A` has `object` as its single base."
+      }
+    ],
+    "output": "['B'] 1\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.2-04",
+    "kind": "single",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.1"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Parcel:\n    pass\n\nitem = Parcel()\nprint(type(item).__name__)\nprint(item.__name__)",
+    "explanation": "`type(item)` returns the class, whose `__name__` is `Parcel`, so the first line prints. An instance does not provide `__name__` (it is stored on the class but is not found through an instance), so the second print raises `AttributeError`.",
+    "options": [
+      {
+        "text": "It prints `Parcel` twice.",
+        "correct": false,
+        "rationale": "`__name__` belongs to the class; an instance does not have it."
+      },
+      {
+        "text": "It prints `Parcel`, then raises an `AttributeError`.",
+        "correct": true,
+        "rationale": "`type(item).__name__` reads it from the class, but `item.__name__` fails because instances have no `__name__`."
+      },
+      {
+        "text": "It raises an `AttributeError` before printing anything.",
+        "correct": false,
+        "rationale": "The first line works, because `type(item)` is the class and the class has `__name__`."
+      },
+      {
+        "text": "It prints `Parcel`, then `item`.",
+        "correct": false,
+        "rationale": "`__name__` is not the name of the variable."
+      }
+    ],
+    "output": "Parcel\n",
+    "raises": "AttributeError"
+  },
+  {
+    "id": "4.4.2-05",
+    "kind": "single",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.1",
+      "4.4.2.2"
+    ],
+    "stem": "The file `shop.py` contains a class `Cart` and a function `checkout`. What is the output of the following program, which imports it?",
+    "code": "import shop\n\nprint(shop.__name__, shop.Cart.__module__, shop.checkout.__name__)",
+    "explanation": "For an imported module `__name__` is the module's name, `shop`. `Cart.__module__` is the module where the class was defined, also `shop`. The function's `__name__` is the name used after `def`.",
+    "files": {
+      "shop.py": "class Cart:\n    pass\n\n\ndef checkout():\n    pass\n"
+    },
+    "options": [
+      {
+        "text": "__main__ shop checkout",
+        "correct": false,
+        "rationale": "The module's own `__name__` is `shop` when it is imported; only the running script is `__main__`."
+      },
+      {
+        "text": "shop __main__ checkout",
+        "correct": false,
+        "rationale": "`Cart` was defined inside `shop.py`, so its module is `shop`."
+      },
+      {
+        "text": "shop shop checkout",
+        "correct": true,
+        "rationale": "The module is named `shop`, `Cart` was defined in it, and the function's definition name is `checkout`."
+      },
+      {
+        "text": "shop shop shop",
+        "correct": false,
+        "rationale": "The function's `__name__` is its definition name `checkout`, not the module name."
+      }
+    ],
+    "output": "shop shop checkout\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.2-06",
+    "kind": "single",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.3",
+      "4.4.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Vehicle:\n    pass\n\nclass Engine:\n    pass\n\nclass Car(Vehicle):\n    pass\n\nclass Hybrid(Car, Engine):\n    pass\n\nprint(Hybrid.__bases__ == (Car, Engine), Vehicle in Hybrid.__bases__, len(Hybrid.__bases__))",
+    "explanation": "`Hybrid.__bases__` is `(Car, Engine)`: the direct base classes in the order they appear in the header. So the comparison is True, `Vehicle` (a grandparent) is not in it, and the length is 2.",
+    "options": [
+      {
+        "text": "True False 2",
+        "correct": true,
+        "rationale": "`__bases__` is the tuple of direct parents in header order; `Vehicle` is only a grandparent."
+      },
+      {
+        "text": "True True 2",
+        "correct": false,
+        "rationale": "`Vehicle` is the parent of `Car`, not a direct base of `Hybrid`."
+      },
+      {
+        "text": "True False 3",
+        "correct": false,
+        "rationale": "`__bases__` does not include `Vehicle` or `object` here, only the two direct parents."
+      },
+      {
+        "text": "False False 2",
+        "correct": false,
+        "rationale": "The tuple equals `(Car, Engine)`, in the order written in the class header."
+      }
+    ],
+    "output": "True False 2\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.2-07",
+    "kind": "single",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.1",
+      "4.4.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Parcel:\n    pass\n\nprint(Parcel)",
+    "explanation": "Printing a class shows `<class 'module.Name'>`. The module part comes from `__module__`, which is `__main__` for a script, and the name from `__name__`.",
+    "options": [
+      {
+        "text": "<class 'Parcel'>",
+        "correct": false,
+        "rationale": "The module name is part of the text."
+      },
+      {
+        "text": "Parcel",
+        "correct": false,
+        "rationale": "Printing a class shows the `<class ...>` form, not just the name."
+      },
+      {
+        "text": "<__main__.Parcel object>",
+        "correct": false,
+        "rationale": "That is the style of a default instance repr, not of a class."
+      },
+      {
+        "text": "<class '__main__.Parcel'>",
+        "correct": true,
+        "rationale": "The text is built from `__module__` (`__main__`) and `__name__` (`Parcel`)."
+      }
+    ],
+    "output": "<class '__main__.Parcel'>\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.4.2-08",
+    "kind": "multi",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.3",
+      "4.4.2.4"
+    ],
+    "stem": "Consider the classes below. Which statements are true? (Select TWO)",
+    "code": "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\nclass Puppy(Dog):\n    pass",
+    "explanation": "`__bases__` is a tuple of the direct base classes. For `Puppy` that is `(Dog,)`; `Animal` is not listed. `Animal` has no explicit parent, so its base is `object`. Instances have no `__bases__`, and the tuple holds classes, not names.",
+    "select": 2,
+    "options": [
+      {
+        "text": "`Puppy.__bases__` is a tuple containing only `Dog`.",
+        "correct": true,
+        "rationale": "`__bases__` holds the direct parents only."
+      },
+      {
+        "text": "`Animal.__bases__` is `(object,)`.",
+        "correct": true,
+        "rationale": "A class without an explicit parent inherits from `object`."
+      },
+      {
+        "text": "`Puppy.__bases__` contains both `Dog` and `Animal`.",
+        "correct": false,
+        "rationale": "`Animal` is a grandparent and is not listed."
+      },
+      {
+        "text": "`Puppy().__bases__` is `(Dog,)`.",
+        "correct": false,
+        "rationale": "`__bases__` is an attribute of classes; an instance raises `AttributeError`."
+      },
+      {
+        "text": "`Dog.__bases__` is the string `'Animal'`.",
+        "correct": false,
+        "rationale": "It is a tuple of class objects, not a string."
+      }
+    ]
+  },
+  {
+    "id": "4.4.2-09",
+    "kind": "multi",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.1",
+      "4.4.2.2"
+    ],
+    "stem": "Consider the code below. Which statements are true? (Select TWO)",
+    "code": "class Parcel:\n    pass\n\nBox = Parcel\nitem = Box()",
+    "explanation": "`__name__` is stored on the class and holds the name used in the `class` statement, so both `Box.__name__` and `type(item).__name__` are `Parcel`. Instances do not have `__name__`, and `__module__` names a module, not the class.",
+    "select": 2,
+    "options": [
+      {
+        "text": "`Box.__name__` is `\"Parcel\"`.",
+        "correct": true,
+        "rationale": "The name comes from the class statement."
+      },
+      {
+        "text": "`type(item).__name__` is `\"Parcel\"`.",
+        "correct": true,
+        "rationale": "Going through the class gives the definition name."
+      },
+      {
+        "text": "`Box.__name__` is `\"Box\"`.",
+        "correct": false,
+        "rationale": "Assigning the class to another variable does not rename it."
+      },
+      {
+        "text": "`item.__name__` is `\"Parcel\"`.",
+        "correct": false,
+        "rationale": "Instances have no `__name__`; this raises `AttributeError`."
+      },
+      {
+        "text": "`Parcel.__module__` is `\"Parcel\"`.",
+        "correct": false,
+        "rationale": "`__module__` is the module name, `__main__` for a script, not the class name."
+      }
+    ]
+  },
+  {
+    "id": "4.4.2-10",
+    "kind": "gap",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.3",
+      "4.4.2.4"
+    ],
+    "stem": "Complete the loop so that it prints the names of the classes from `Hatchback` up to, but not including, `object`.",
+    "code": "class Vehicle:\n    pass\n\nclass Car(Vehicle):\n    pass\n\nclass Hatchback(Car):\n    pass\n\ncls = Hatchback\nwhile cls is not object:\n    print(cls.__BLANK1__)\n    cls = cls.__BLANK2__[0]",
+    "explanation": "Each round prints the current class name and then moves to its first direct base via `__bases__[0]`. The walk ends at `object`. `__module__` and `__name__` are strings, so indexing them would not give a class.",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "__name__",
+          "__module__",
+          "__bases__"
+        ],
+        "answer": "__name__",
+        "rationale": "`__name__` gives the class's definition name as a string."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "__bases__",
+          "__name__",
+          "__module__"
+        ],
+        "answer": "__bases__",
+        "rationale": "`__bases__[0]` is the first direct base class; the other attributes are strings."
+      }
+    ],
+    "output": "Hatchback\nCar\nVehicle\n"
+  },
+  {
+    "id": "4.4.2-11",
+    "kind": "order",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.3",
+      "4.4.2.1"
+    ],
+    "stem": "Put the lines in order so the program prints the name of the direct base of `Diesel`.",
+    "explanation": "`Diesel.__bases__` is `(Engine,)`, so the loop prints `Engine`. The parent class must exist when the subclass statement runs.",
+    "mode": "code",
+    "lines": [
+      "class Engine:",
+      "    pass",
+      "class Diesel(Engine):",
+      "    pass",
+      "for base in Diesel.__bases__:",
+      "    print(base.__name__)"
+    ],
+    "altOrders": [
+      [
+        0,
+        3,
+        2,
+        1,
+        4,
+        5
+      ]
+    ],
+    "output": "Engine\n",
+    "rationale": "`Engine` must be defined before `Diesel` names it as parent, and the loop comes last, with its body indented below it."
+  },
+  {
+    "id": "4.4.2-12",
+    "kind": "insert",
+    "objectiveId": "4.4.2",
+    "subpoints": [
+      "4.4.2.3",
+      "4.4.2.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `Dog extends Animal`?",
+    "code": "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\n# >>> INSERT <<<\nprint(text)",
+    "explanation": "`Dog.__bases__[0]` is the class `Animal`, and its `__name__` is the string `Animal`, which can be concatenated. The other lines use `__name__` on an instance or a tuple, or join a class to a string.",
+    "options": [
+      {
+        "text": "text = Dog().__name__ + \" extends \" + Dog.__bases__[0].__name__",
+        "correct": false,
+        "rationale": "An instance has no `__name__`, so this raises `AttributeError`."
+      },
+      {
+        "text": "text = Dog.__name__ + \" extends \" + Dog.__bases__.__name__",
+        "correct": false,
+        "rationale": "`__bases__` is a tuple, and a tuple has no `__name__`."
+      },
+      {
+        "text": "text = Dog.__name__ + \" extends \" + Dog.__bases__[0]",
+        "correct": false,
+        "rationale": "This tries to add a class to a string and raises `TypeError`."
+      },
+      {
+        "text": "text = Dog.__name__ + \" extends \" + Dog.__bases__[0].__name__",
+        "correct": true,
+        "rationale": "Takes the first (only) direct base and its name, both strings that can be joined."
+      }
+    ],
+    "output": "Dog extends Animal\n"
+  }
+]

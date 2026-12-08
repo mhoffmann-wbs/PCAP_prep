@@ -1,0 +1,328 @@
+[
+  {
+    "id": "x.4-01",
+    "kind": "single",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.1",
+      "x.4.2"
+    ],
+    "stem": "The file prices.py is shown below, followed by the program that imports from it. What is the result of running the program?",
+    "code": "# main program\nfrom prices import *\nprint(base)\nprint(_tax)",
+    "output": "10\n",
+    "raises": "NameError",
+    "files": {
+      "prices.py": "_tax = 5\nbase = 10\n\ndef total():\n    return base + _tax\n"
+    },
+    "options": [
+      {
+        "text": "It prints 10 and then raises a NameError.",
+        "correct": true,
+        "rationale": "The star import skips _tax because of its leading underscore, so only base exists in the program."
+      },
+      {
+        "text": "It prints 10 and 5.",
+        "correct": false,
+        "rationale": "This ignores the underscore rule: names starting with an underscore are not imported by import *."
+      },
+      {
+        "text": "It raises an ImportError on the first line.",
+        "correct": false,
+        "rationale": "The import itself works; it just does not bring in the underscore name."
+      },
+      {
+        "text": "It prints 10 and then raises an AttributeError.",
+        "correct": false,
+        "rationale": "AttributeError is for a missing attribute of an object. A missing plain name raises NameError."
+      }
+    ],
+    "explanation": "Names with a leading underscore are private by convention, and from prices import * does not import them. The first print() shows base (10). The second print() looks up _tax, which does not exist in the program's namespace, and raises NameError."
+  },
+  {
+    "id": "x.4-02",
+    "kind": "single",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.1"
+    ],
+    "stem": "The file prices.py is shown below, followed by the program that imports it. What is the output?",
+    "code": "import prices\nprint(prices._tax)",
+    "output": "5\n",
+    "files": {
+      "prices.py": "_tax = 5\nbase = 10\n"
+    },
+    "options": [
+      {
+        "text": "It raises an AttributeError because the name is private.",
+        "correct": false,
+        "rationale": "Python does not enforce private names, so the attribute exists and can be read."
+      },
+      {
+        "text": "It raises a NameError because _tax is not imported.",
+        "correct": false,
+        "rationale": "The program uses the qualified name prices._tax, which does not depend on star imports."
+      },
+      {
+        "text": "5",
+        "correct": true,
+        "rationale": "The underscore is only a convention; the attribute is reachable through the module name."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The value of _tax is 5, so print() shows 5, not None."
+      }
+    ],
+    "explanation": "A leading underscore only tells other programmers \"internal, do not rely on this\". It does not hide the name. With import prices, the attribute prices._tax is available, so the program prints 5. The underscore only matters for from ... import *."
+  },
+  {
+    "id": "x.4-03",
+    "kind": "single",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.2"
+    ],
+    "stem": "The file shapes.py is shown below, followed by the program that imports from it. What is the result of running the program?",
+    "code": "from shapes import *\nprint(area(1))\nprint(perimeter(1))",
+    "output": "3.14\n",
+    "raises": "NameError",
+    "files": {
+      "shapes.py": "__all__ = [\"area\"]\nPI = 3.14\n\ndef area(r):\n    return PI * r * r\n\ndef perimeter(r):\n    return 2 * PI * r\n"
+    },
+    "options": [
+      {
+        "text": "It prints 3.14 and 6.28.",
+        "correct": false,
+        "rationale": "This assumes that import * brings in every public name, but __all__ narrows the list to the names it contains."
+      },
+      {
+        "text": "It raises a NameError before anything is printed.",
+        "correct": false,
+        "rationale": "area is in __all__, so the first print() works."
+      },
+      {
+        "text": "It raises an ImportError because perimeter is not in __all__.",
+        "correct": false,
+        "rationale": "import * never fails for unlisted names; it just does not import them, and the later use fails with NameError."
+      },
+      {
+        "text": "It prints 3.14 and then raises a NameError.",
+        "correct": true,
+        "rationale": "__all__ lists only area, so perimeter is not imported even though it has no underscore."
+      }
+    ],
+    "explanation": "When a module defines __all__, from shapes import * imports exactly the names in that list. area is listed, so area(1) prints 3.14. perimeter is not listed, so the name does not exist in the program and calling it raises NameError."
+  },
+  {
+    "id": "x.4-04",
+    "kind": "single",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.1",
+      "x.4.2"
+    ],
+    "stem": "The file settings.py is shown below, followed by the program that imports from it. What is the output?",
+    "code": "from settings import *\nprint(_level + shown, \"hidden\" in dir())",
+    "output": "3 False\n",
+    "files": {
+      "settings.py": "__all__ = [\"_level\", \"shown\"]\n_level = 1\nshown = 2\nhidden = 3\n"
+    },
+    "outputKey": true,
+    "options": [
+      {
+        "text": "2 False",
+        "correct": false,
+        "rationale": "This ignores that _level is imported; the underscore rule does not apply when a name is listed in __all__."
+      },
+      {
+        "text": "3 False",
+        "correct": true,
+        "rationale": "__all__ lists _level, so it is imported despite the underscore, and hidden is not listed, so it is not imported."
+      },
+      {
+        "text": "3 True",
+        "correct": false,
+        "rationale": "hidden is not listed in __all__, so it is not imported and does not show up in dir()."
+      },
+      {
+        "text": "2 True",
+        "correct": false,
+        "rationale": "It is the other way round: _level is imported through __all__ and hidden is not."
+      }
+    ],
+    "explanation": "__all__ replaces the default rule of import *. It contains \"_level\" and \"shown\", so both are imported (1 + 2 = 3), even though _level starts with an underscore. \"hidden\" is not in the list, so it is not imported, and \"hidden\" in dir() is False."
+  },
+  {
+    "id": "x.4-05",
+    "kind": "single",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.3"
+    ],
+    "stem": "The file tools.py is shown below, followed by the program that imports it. What is the output?",
+    "code": "import tools\nprint(tools.__doc__)",
+    "output": "Tax helpers.\n",
+    "files": {
+      "tools.py": "#!/usr/bin/env python3\n\"\"\"Tax helpers.\"\"\"\n_rate = 0.2\n"
+    },
+    "outputKey": true,
+    "options": [
+      {
+        "text": "#!/usr/bin/env python3",
+        "correct": false,
+        "rationale": "The shebang line is a comment for Python and is not part of the docstring."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "None would mean the module has no docstring, but a string literal is the first statement."
+      },
+      {
+        "text": "tools",
+        "correct": false,
+        "rationale": "The docstring is the text of the first string literal, not the module name."
+      },
+      {
+        "text": "Tax helpers.",
+        "correct": true,
+        "rationale": "The string literal at the top of the module, after the shebang comment, is its docstring."
+      }
+    ],
+    "explanation": "The shebang line is only a comment, so it does not count as the first statement. The string literal \"\"\"Tax helpers.\"\"\" is the first statement of the module and becomes its docstring, which is available as tools.__doc__."
+  },
+  {
+    "id": "x.4-06",
+    "kind": "multi",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.3"
+    ],
+    "stem": "Which statements about the top of a module are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A shebang line such as #!/usr/bin/env python3 is an ordinary comment for the Python interpreter.",
+        "correct": true,
+        "rationale": "It starts with #, so Python ignores it; it only matters to the operating system when a script is run directly."
+      },
+      {
+        "text": "A string literal that is the first statement of the module becomes its docstring, available as __doc__.",
+        "correct": true,
+        "rationale": "This is how the module docstring is defined."
+      },
+      {
+        "text": "A module without a shebang line cannot be imported.",
+        "correct": false,
+        "rationale": "The shebang is irrelevant for import."
+      },
+      {
+        "text": "The docstring must be placed after all import statements.",
+        "correct": false,
+        "rationale": "The docstring has to be the first statement, before the imports."
+      },
+      {
+        "text": "The shebang line makes Python ignore the __all__ list.",
+        "correct": false,
+        "rationale": "The shebang has no influence on __all__."
+      }
+    ],
+    "explanation": "The shebang is a comment that tells a Unix-like system which interpreter to start. The docstring is the first string literal in the file and is stored in __doc__. Neither is needed to import the module, and the docstring comes before the imports."
+  },
+  {
+    "id": "x.4-07",
+    "kind": "gap",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.3",
+      "x.4.2"
+    ],
+    "stem": "Complete the beginning of this script so that it starts with a shebang line and then prints its own docstring.",
+    "code": "__BLANK1__\n\"\"\"Greeting helpers.\"\"\"\n__all__ = [\"hello\"]\n\ndef hello():\n    return \"hi\"\n\nprint(hello())\nprint(__BLANK2__)",
+    "output": "hi\nGreeting helpers.\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "#!/usr/bin/env python3",
+          "!#/usr/bin/env python3",
+          "/usr/bin/env python3"
+        ],
+        "answer": "#!/usr/bin/env python3",
+        "rationale": "A shebang line starts with the two characters #!, which also makes it a comment for Python."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "__doc__",
+          "__all__",
+          "__name__"
+        ],
+        "answer": "__doc__",
+        "rationale": "__doc__ holds the docstring; __all__ is the export list and __name__ is the module name."
+      }
+    ],
+    "explanation": "The shebang is written #!, followed by the interpreter path, and is a comment to Python. The string literal after it is the docstring, which is stored in __doc__. __all__ would print the list [\"hello\"], and __name__ would print __main__ when the file runs as a script."
+  },
+  {
+    "id": "x.4-08",
+    "kind": "order",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.1",
+      "x.4.2"
+    ],
+    "stem": "Put the lines in order so that the program prints 15 and then 10.",
+    "mode": "code",
+    "lines": [
+      "from tools import *",
+      "total = shown + _bonus",
+      "print(total)",
+      "print(shown)"
+    ],
+    "output": "15\n10\n",
+    "files": {
+      "tools.py": "__all__ = [\"shown\", \"_bonus\"]\nshown = 10\n_bonus = 5\nextra = 99\n"
+    },
+    "rationale": "The star import must come first, the sum is calculated next, and the two print() calls follow in the order of the required output.",
+    "explanation": "__all__ lists both shown and _bonus, so the star import brings in _bonus although its name starts with an underscore (extra is not imported). The sum is 10 + 5 = 15, which is printed first, followed by shown."
+  },
+  {
+    "id": "x.4-09",
+    "kind": "insert",
+    "objectiveId": "x.4",
+    "subpoints": [
+      "x.4.2"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print 7 3?",
+    "code": "# >>> INSERT <<<\nprint(add(5, 2), sub(5, 2))",
+    "output": "7 3\n",
+    "files": {
+      "calc.py": "__all__ = [\"add\"]\n\ndef add(a, b):\n    return a + b\n\ndef sub(a, b):\n    return a - b\n"
+    },
+    "options": [
+      {
+        "text": "from calc import *",
+        "correct": false,
+        "rationale": "__all__ lists only add, so sub is missing and the second call raises NameError."
+      },
+      {
+        "text": "import calc",
+        "correct": false,
+        "rationale": "import calc binds only the name calc; add and sub would have to be written as calc.add and calc.sub."
+      },
+      {
+        "text": "from calc import add",
+        "correct": false,
+        "rationale": "This imports only add, so sub(5, 2) raises NameError."
+      },
+      {
+        "text": "from calc import add, sub",
+        "correct": true,
+        "rationale": "Explicit imports ignore __all__, so both functions are available."
+      }
+    ],
+    "explanation": "__all__ affects only from calc import *. An explicit from calc import add, sub imports exactly the names written and works whether or not they are in __all__. The other options leave sub undefined or hide both names behind the module name."
+  }
+]

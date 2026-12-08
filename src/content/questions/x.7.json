@@ -1,0 +1,317 @@
+[
+  {
+    "id": "x.7-01",
+    "kind": "single",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(len(\"a\\tb\\\\n\"))",
+    "output": "5\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "6",
+        "correct": false,
+        "rationale": "The tab \"\\t\" and the backslash \"\\\\\" are one character each, not two."
+      },
+      {
+        "text": "5",
+        "correct": true,
+        "rationale": "The characters are a, a tab, b, a backslash and n."
+      },
+      {
+        "text": "7",
+        "correct": false,
+        "rationale": "This counts every character of the source code between the quotes."
+      },
+      {
+        "text": "4",
+        "correct": false,
+        "rationale": "This reads the last part as a newline; \"\\\\n\" is a backslash followed by the letter n."
+      }
+    ],
+    "explanation": "In the literal, \\t is one character (a tab) and \\\\ is one character (a backslash). The following n is an ordinary letter. So the string is a, tab, b, backslash, n: five characters."
+  },
+  {
+    "id": "x.7-02",
+    "kind": "single",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(repr(\"a\\tb\\\\\"))",
+    "output": "'a\\tb\\\\'\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "'a\\tb\\'",
+        "correct": false,
+        "rationale": "A single backslash is shown doubled by repr(); the quote would otherwise be escaped."
+      },
+      {
+        "text": "'a\\\\tb\\\\'",
+        "correct": false,
+        "rationale": "The tab is one character, which repr() writes as \\t, not as a backslash followed by a t."
+      },
+      {
+        "text": "'a b\\\\'",
+        "correct": false,
+        "rationale": "A tab is shown as \\t, not as a space."
+      },
+      {
+        "text": "'a\\tb\\\\'",
+        "correct": true,
+        "rationale": "repr() shows the tab as \\t and the single backslash as \\\\, so the text is quoted with escapes."
+      }
+    ],
+    "explanation": "The string holds four characters: a, tab, b, backslash. repr() writes them the way you would type them in code: \\t for the tab and \\\\ for the backslash, inside quotes."
+  },
+  {
+    "id": "x.7-03",
+    "kind": "single",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "total = 0\nfor ch in \"a1b22c\":\n    if ch.isdigit():\n        total += int(ch)\nprint(total)",
+    "output": "5\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "3",
+        "correct": false,
+        "rationale": "This counts only three characters but does not add them."
+      },
+      {
+        "text": "6",
+        "correct": false,
+        "rationale": "There are three digit characters (1, 2, 2) which add up to 5, not 6."
+      },
+      {
+        "text": "5",
+        "correct": true,
+        "rationale": "The digit characters are 1, 2 and 2, which add up to 5."
+      },
+      {
+        "text": "122",
+        "correct": false,
+        "rationale": "The digits are added as numbers, not joined as text."
+      }
+    ],
+    "explanation": "The loop visits one character at a time. Only \"1\", \"2\" and \"2\" pass isdigit(), and int() turns each into a number, so total is 1 + 2 + 2 = 5."
+  },
+  {
+    "id": "x.7-04",
+    "kind": "single",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"an\" in \"banana\", \"nab\" in \"banana\", \"\" in \"banana\")",
+    "output": "True False True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True False True",
+        "correct": true,
+        "rationale": "\"an\" occurs, \"nab\" does not, and the empty string is a substring of every string."
+      },
+      {
+        "text": "True False False",
+        "correct": false,
+        "rationale": "The empty string is contained in every string."
+      },
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "The letters of \"nab\" occur in \"banana\", but not in this order next to each other."
+      },
+      {
+        "text": "False False True",
+        "correct": false,
+        "rationale": "\"an\" does occur, at index 1."
+      }
+    ],
+    "explanation": "The in operator tests for a contiguous substring. \"an\" is found at index 1, \"nab\" is not, and \"\" is considered to be inside any string."
+  },
+  {
+    "id": "x.7-05",
+    "kind": "single",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "print(3 in \"123\")",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "It prints True, because the character 3 occurs.",
+        "correct": false,
+        "rationale": "The int 3 is not converted to \"3\"."
+      },
+      {
+        "text": "It raises a TypeError because the left operand must be a string.",
+        "correct": true,
+        "rationale": "in on a string tests for substrings, so the left operand must be a str."
+      },
+      {
+        "text": "It prints False, because 3 is not a string.",
+        "correct": false,
+        "rationale": "The test does not fall back to False; it refuses the operand type."
+      },
+      {
+        "text": "It raises a ValueError because 3 is not found.",
+        "correct": false,
+        "rationale": "The in operator never raises for a missing item, and the problem here is the type."
+      }
+    ],
+    "explanation": "For strings, in checks substrings, so Python requires a string on the left. An int raises TypeError. Writing \"3\" in \"123\" would be True."
+  },
+  {
+    "id": "x.7-06",
+    "kind": "multi",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.1"
+    ],
+    "stem": "Which of the following string literals have a length of 3? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "\"a\\nb\"",
+        "correct": true,
+        "rationale": "a, newline, b: the escape \\n is one character."
+      },
+      {
+        "text": "\"\\t\\t\\t\"",
+        "correct": true,
+        "rationale": "Three tab characters."
+      },
+      {
+        "text": "\"\\\\n\"",
+        "correct": false,
+        "rationale": "A backslash and the letter n: two characters."
+      },
+      {
+        "text": "'it\\'s'",
+        "correct": false,
+        "rationale": "i, t, apostrophe, s: four characters."
+      },
+      {
+        "text": "\"\\\\\\\\\"",
+        "correct": false,
+        "rationale": "Two backslashes: two characters."
+      }
+    ],
+    "explanation": "Every escape sequence stands for one character. \"a\\nb\" has a, a newline and b. \"\\t\\t\\t\" is three tabs. \"\\\\n\" is a backslash plus n (two), and \"it\\'s\" has four characters."
+  },
+  {
+    "id": "x.7-07",
+    "kind": "gap",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.1",
+      "x.7.2"
+    ],
+    "stem": "Complete the code so that it prints first and second on two lines, followed by the letters of hi separated by dashes.",
+    "code": "print(\"first__BLANK1__second\")\nfor ch in __BLANK2__:\n    print(ch, end=\"-\")",
+    "output": "first\nsecond\nh-i-",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "\\n",
+          "/n",
+          "\\\\n"
+        ],
+        "answer": "\\n",
+        "rationale": "\\n is the newline escape. \\\\n would print a backslash and an n."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "\"hi\"",
+          "[\"hi\"]",
+          "hi"
+        ],
+        "answer": "\"hi\"",
+        "rationale": "Looping over the string \"hi\" gives the characters h and i; a list with the one item \"hi\" gives only one round, and bare hi is an undefined name."
+      }
+    ],
+    "explanation": "The escape \\n inside the string starts a new line. A for loop over the string \"hi\" visits \"h\" and \"i\" in turn and print(..., end=\"-\") appends a dash instead of a newline, giving h-i-."
+  },
+  {
+    "id": "x.7-08",
+    "kind": "order",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.2",
+      "x.7.3"
+    ],
+    "stem": "Put the lines in order so the program prints the number of vowels in education, which is 5.",
+    "mode": "code",
+    "lines": [
+      "vowels = \"aeiou\"",
+      "count = 0",
+      "for ch in \"education\":",
+      "    if ch in vowels:",
+      "        count += 1",
+      "print(count)"
+    ],
+    "altOrders": [
+      [
+        1,
+        0,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "output": "5\n",
+    "rationale": "Both variables are set before the loop, the if sits inside the loop and the increment inside the if, and the result is printed after the loop.",
+    "explanation": "The loop visits e, d, u, c, a, t, i, o, n. The letters e, u, a, i and o are found in \"aeiou\", so count ends at 5. The two assignments before the loop can swap places."
+  },
+  {
+    "id": "x.7-09",
+    "kind": "insert",
+    "objectiveId": "x.7",
+    "subpoints": [
+      "x.7.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print missing @?",
+    "code": "email = \"mia.example.com\"\n# >>> INSERT <<<\n    print(\"missing @\")",
+    "output": "missing @\n",
+    "options": [
+      {
+        "text": "if \"@\" in email:",
+        "correct": false,
+        "rationale": "This is true only when an @ is present, which is not the case here."
+      },
+      {
+        "text": "if \"@\" not in email:",
+        "correct": true,
+        "rationale": "The text has no @, so the condition is true."
+      },
+      {
+        "text": "if email in \"@\":",
+        "correct": false,
+        "rationale": "The operands are reversed: this asks whether the whole address is a substring of \"@\"."
+      },
+      {
+        "text": "if \"@\" == email:",
+        "correct": false,
+        "rationale": "This compares the two strings for equality, which is false."
+      }
+    ],
+    "explanation": "not in is true when the substring does not occur. The address contains no @, so the print() runs. The reversed in test and the equality test are both false here."
+  }
+]

@@ -1,0 +1,308 @@
+[
+  {
+    "id": "x.6-01",
+    "kind": "single",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"a,b,,c\".split(\",\"))",
+    "output": "['a', 'b', '', 'c']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['a', 'b', 'c']",
+        "correct": false,
+        "rationale": "This is what happens with split() without an argument on whitespace; with an explicit separator empty pieces are kept."
+      },
+      {
+        "text": "['a,b,,c']",
+        "correct": false,
+        "rationale": "The separator is the comma, so the string is cut at every comma."
+      },
+      {
+        "text": "['a', 'b', '', 'c']",
+        "correct": true,
+        "rationale": "Two neighbouring separators enclose an empty string, which split() keeps."
+      },
+      {
+        "text": "['a', 'b', ' ', 'c']",
+        "correct": false,
+        "rationale": "The piece between the two commas is empty, not a space."
+      }
+    ],
+    "explanation": "With an explicit separator, split() cuts at every occurrence of it. The text between the second and third comma is empty, so the result has an empty string in the middle."
+  },
+  {
+    "id": "x.6-02",
+    "kind": "single",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"1 2 3 4\".split(\" \", 2))",
+    "output": "['1', '2', '3 4']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['1', '2', '3 4']",
+        "correct": true,
+        "rationale": "maxsplit=2 allows two cuts, so there are three pieces and the rest stays together in the last one."
+      },
+      {
+        "text": "['1', '2', '3', '4']",
+        "correct": false,
+        "rationale": "This would be the result without the limit."
+      },
+      {
+        "text": "['1 2', '3', '4']",
+        "correct": false,
+        "rationale": "The cuts are made from the left, so the leftover text is in the last piece, not the first."
+      },
+      {
+        "text": "['1', '2 3 4']",
+        "correct": false,
+        "rationale": "That would be maxsplit=1; two cuts give three pieces."
+      }
+    ],
+    "explanation": "The second argument is the maximum number of cuts, not the number of pieces. Two cuts split off \"1\" and \"2\", and the remainder \"3 4\" stays in the last element."
+  },
+  {
+    "id": "x.6-03",
+    "kind": "single",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "numbers = [1, 2, 3]\nprint(\"-\".join(numbers))",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "It prints 1-2-3.",
+        "correct": false,
+        "rationale": "join() does not convert the items; the numbers must be turned into strings first."
+      },
+      {
+        "text": "It raises a TypeError because the items are not strings.",
+        "correct": true,
+        "rationale": "join() requires every element to be a str."
+      },
+      {
+        "text": "It prints 6, because the numbers are added.",
+        "correct": false,
+        "rationale": "join() never does arithmetic."
+      },
+      {
+        "text": "It raises a ValueError because the list contains numbers.",
+        "correct": false,
+        "rationale": "The problem is the type of the items, so the exception is TypeError."
+      }
+    ],
+    "explanation": "str.join() glues strings together and does not convert other types. The first non-string item makes it raise TypeError. A correct version is \"-\".join(str(n) for n in numbers)."
+  },
+  {
+    "id": "x.6-04",
+    "kind": "single",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.3",
+      "x.6.4",
+      "x.6.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"  Hello, World  \".strip().lower().split(\",\"))",
+    "output": "['hello', ' world']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['hello', 'world']",
+        "correct": false,
+        "rationale": "strip() only removes characters at the ends of the whole string; the space after the comma stays."
+      },
+      {
+        "text": "['hello,', 'world']",
+        "correct": false,
+        "rationale": "The separator is removed from the result."
+      },
+      {
+        "text": "['Hello', ' World']",
+        "correct": false,
+        "rationale": "lower() is called before split(), so the letters are lowercase."
+      },
+      {
+        "text": "['hello', ' world']",
+        "correct": true,
+        "rationale": "strip() removes the outer spaces, lower() lowercases, and split(\",\") leaves the space after the comma in the second piece."
+      }
+    ],
+    "explanation": "The calls run from left to right on the result of the previous call: the outer spaces go, the text becomes \"hello, world\", and splitting at the comma gives \"hello\" and \" world\". The inner space is not at the end of the original string, so strip() did not touch it."
+  },
+  {
+    "id": "x.6-05",
+    "kind": "single",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"abcba\".strip(\"ab\"))",
+    "output": "c\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "c",
+        "correct": true,
+        "rationale": "The argument is a set of characters; both ends lose every a and b until a different character appears."
+      },
+      {
+        "text": "cba",
+        "correct": false,
+        "rationale": "strip() works on both ends; the trailing \"ba\" is removed too."
+      },
+      {
+        "text": "abcba",
+        "correct": false,
+        "rationale": "The string is not unchanged; \"ab\" is read as the characters a and b."
+      },
+      {
+        "text": "bcb",
+        "correct": false,
+        "rationale": "The leading and trailing a are removed, but b is in the character set as well."
+      }
+    ],
+    "explanation": "strip(\"ab\") does not remove the text \"ab\"; it removes any a or b from both ends. From the left, a and b go; from the right, a and b go; c stops both sides."
+  },
+  {
+    "id": "x.6-06",
+    "kind": "multi",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.1",
+      "x.6.2"
+    ],
+    "stem": "Which statements about split() and join() are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "\" \".join(\"abc\") returns \"a b c\".",
+        "correct": true,
+        "rationale": "A string is an iterable of one-character strings."
+      },
+      {
+        "text": "\"\".split() returns an empty list.",
+        "correct": true,
+        "rationale": "Without a separator, an empty string has no pieces."
+      },
+      {
+        "text": "\"a,b\".split() returns [\"a\", \"b\"].",
+        "correct": false,
+        "rationale": "Without an argument split() cuts at whitespace, so the result is [\"a,b\"]."
+      },
+      {
+        "text": "text.strip() removes the spaces from the string stored in text.",
+        "correct": false,
+        "rationale": "Strings are immutable; strip() returns a new string."
+      },
+      {
+        "text": "[\"a\", \"b\"].join(\",\") returns \"a,b\".",
+        "correct": false,
+        "rationale": "join() is a method of the separator string, not of the list."
+      }
+    ],
+    "explanation": "join() is called on the separator and accepts any iterable of strings, so a string works as a list of characters. split() without argument splits on whitespace and gives [] for an empty string. Strings never change in place."
+  },
+  {
+    "id": "x.6-07",
+    "kind": "gap",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.1",
+      "x.6.2"
+    ],
+    "stem": "Complete the code so that it prints 2026/12/07.",
+    "code": "line = \"2026-12-07\"\nparts = line.__BLANK1__(\"-\")\nprint(__BLANK2__.join(parts))",
+    "output": "2026/12/07\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "split",
+          "strip",
+          "join"
+        ],
+        "answer": "split",
+        "rationale": "split(\"-\") cuts the date into its three parts."
+      },
+      {
+        "n": 2,
+        "kind": "text",
+        "accept": [
+          "\"/\"",
+          "'/'"
+        ],
+        "rationale": "The separator string comes before .join(); here it is the slash."
+      }
+    ],
+    "explanation": "split(\"-\") returns [\"2026\", \"12\", \"07\"]. \"/\".join(parts) puts a slash between the pieces. strip(\"-\") would return a string, and joining its characters would put the slash between every letter."
+  },
+  {
+    "id": "x.6-08",
+    "kind": "order",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.4",
+      "x.6.1",
+      "x.6.2",
+      "x.6.3"
+    ],
+    "stem": "Put the lines in order so the program prints apple, banana, cherry.",
+    "mode": "code",
+    "lines": [
+      "raw = \"  apple; banana ;cherry  \"",
+      "items = raw.strip().split(\";\")",
+      "cleaned = [item.strip() for item in items]",
+      "print(\", \".join(cleaned))"
+    ],
+    "output": "apple, banana, cherry\n",
+    "rationale": "The string must exist first, then it is split, each piece is cleaned, and the pieces are joined and printed.",
+    "explanation": "strip() removes the outer spaces and split(\";\") cuts at the semicolons, leaving spaces inside two of the pieces. The comprehension strips every piece, and \", \".join() builds the final line."
+  },
+  {
+    "id": "x.6-09",
+    "kind": "insert",
+    "objectiveId": "x.6",
+    "subpoints": [
+      "x.6.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print data/files?",
+    "code": "path = \"///data/files///\"\n# >>> INSERT <<<\nprint(clean)",
+    "output": "data/files\n",
+    "options": [
+      {
+        "text": "clean = path.lstrip(\"/\")",
+        "correct": false,
+        "rationale": "lstrip() removes only the left slashes and leaves \"data/files///\"."
+      },
+      {
+        "text": "clean = path.rstrip(\"/\")",
+        "correct": false,
+        "rationale": "rstrip() removes only the right slashes and leaves \"///data/files\"."
+      },
+      {
+        "text": "clean = path.strip(\"/\")",
+        "correct": true,
+        "rationale": "strip(\"/\") removes slashes from both ends."
+      },
+      {
+        "text": "clean = path.strip()",
+        "correct": false,
+        "rationale": "Without an argument strip() removes whitespace, so the slashes stay."
+      }
+    ],
+    "explanation": "strip, lstrip and rstrip remove characters from both ends, the left end and the right end respectively. Only strip(\"/\") clears both sides, and a call without argument removes whitespace only."
+  }
+]

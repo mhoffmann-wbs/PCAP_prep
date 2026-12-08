@@ -1,0 +1,300 @@
+[
+  {
+    "id": "x.3-01",
+    "kind": "single",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.1"
+    ],
+    "stem": "A script must print the name of the operating system it runs on, such as Linux or Windows. Which call returns that information?",
+    "options": [
+      {
+        "text": "platform.machine()",
+        "correct": false,
+        "rationale": "machine() describes the hardware architecture, such as the processor family, not the operating system."
+      },
+      {
+        "text": "platform.python_implementation()",
+        "correct": false,
+        "rationale": "This names the Python interpreter (for example CPython), not the operating system."
+      },
+      {
+        "text": "platform.version()",
+        "correct": false,
+        "rationale": "version() returns the version of the operating system, not its name."
+      },
+      {
+        "text": "platform.system()",
+        "correct": true,
+        "rationale": "system() returns the name of the operating system as a string."
+      }
+    ],
+    "explanation": "The platform module separates the questions: system() answers \"which operating system\", version() answers \"which version of it\", machine() answers \"which hardware architecture\", and processor() gives the processor name. python_implementation() belongs to the interpreter group."
+  },
+  {
+    "id": "x.3-02",
+    "kind": "single",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.1"
+    ],
+    "stem": "Which function of the platform module returns a string that describes the hardware architecture, such as the machine type?",
+    "options": [
+      {
+        "text": "system()",
+        "correct": false,
+        "rationale": "system() returns the operating system name."
+      },
+      {
+        "text": "machine()",
+        "correct": true,
+        "rationale": "machine() returns the hardware architecture as a string."
+      },
+      {
+        "text": "version()",
+        "correct": false,
+        "rationale": "version() returns the operating system version."
+      },
+      {
+        "text": "python_version_tuple()",
+        "correct": false,
+        "rationale": "This describes the Python version and returns a tuple, not a hardware description."
+      }
+    ],
+    "explanation": "machine() describes the hardware type, while system() and version() describe the operating system, and python_version_tuple() describes the interpreter. The exact text depends on the computer, so the exam asks what a function is for, not what it prints."
+  },
+  {
+    "id": "x.3-03",
+    "kind": "single",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.3",
+      "x.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import platform\nversion = platform.python_version_tuple()\nprint(type(version[0]).__name__)",
+    "output": "str\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "int",
+        "correct": false,
+        "rationale": "The items look like numbers, but they are strings; convert them with int() before comparing numbers."
+      },
+      {
+        "text": "tuple",
+        "correct": false,
+        "rationale": "The tuple itself is a tuple, but its first item is a single string."
+      },
+      {
+        "text": "str",
+        "correct": true,
+        "rationale": "The tuple holds the major, minor and patch numbers as strings, so its first item is a str."
+      },
+      {
+        "text": "float",
+        "correct": false,
+        "rationale": "No float is involved; the items are plain strings such as \"3\"."
+      }
+    ],
+    "explanation": "python_version_tuple() returns a tuple of three strings: major, minor and patch. Indexing it gives one of those strings, so the type name is str. Use int(version[1]) if you want to compare the minor version numerically."
+  },
+  {
+    "id": "x.3-04",
+    "kind": "single",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.2"
+    ],
+    "stem": "Which call tells you whether the program runs on CPython, PyPy or another Python interpreter?",
+    "options": [
+      {
+        "text": "platform.python_implementation()",
+        "correct": true,
+        "rationale": "It returns the name of the implementation, for example the string \"CPython\"."
+      },
+      {
+        "text": "platform.platform()",
+        "correct": false,
+        "rationale": "platform() describes the whole system (operating system, hardware, and so on), not the Python implementation."
+      },
+      {
+        "text": "platform.system()",
+        "correct": false,
+        "rationale": "system() returns the name of the operating system."
+      },
+      {
+        "text": "platform.python_version_tuple()[0]",
+        "correct": false,
+        "rationale": "This is only the major version number as a string, not the name of the implementation."
+      }
+    ],
+    "explanation": "python_implementation() answers \"which Python\", for example CPython or PyPy. The version parts come from python_version_tuple(), and the operating system from system()."
+  },
+  {
+    "id": "x.3-05",
+    "kind": "single",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.3",
+      "x.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import platform\ninfo = platform.python_version_tuple()\nprint(len(info), type(info).__name__)",
+    "output": "3 tuple\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "3 list",
+        "correct": false,
+        "rationale": "The function returns a tuple, not a list."
+      },
+      {
+        "text": "2 tuple",
+        "correct": false,
+        "rationale": "The tuple has three parts, not just major and minor."
+      },
+      {
+        "text": "1 str",
+        "correct": false,
+        "rationale": "This would be the result if the function returned one string such as \"3.13.5\", but it returns a tuple of strings."
+      },
+      {
+        "text": "3 tuple",
+        "correct": true,
+        "rationale": "The result is a tuple with three items: major, minor and patch."
+      }
+    ],
+    "explanation": "python_version_tuple() always returns a tuple of exactly three strings, so len() is 3 and the type name is tuple. python_version() would be the function that returns one string."
+  },
+  {
+    "id": "x.3-06",
+    "kind": "multi",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.1",
+      "x.3.3"
+    ],
+    "stem": "Which statements about the platform module are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "platform.system() returns a string.",
+        "correct": true,
+        "rationale": "Like platform(), version(), machine() and processor(), system() returns a str."
+      },
+      {
+        "text": "platform.python_version_tuple() returns a tuple of three strings.",
+        "correct": true,
+        "rationale": "The items are major, minor and patch, each as a str."
+      },
+      {
+        "text": "platform.machine() returns an int that identifies the processor.",
+        "correct": false,
+        "rationale": "machine() returns a string describing the hardware architecture."
+      },
+      {
+        "text": "platform.platform() returns a tuple of the operating system name and version.",
+        "correct": false,
+        "rationale": "platform() returns one descriptive string about the whole system."
+      },
+      {
+        "text": "platform.processor() always returns a non-empty string.",
+        "correct": false,
+        "rationale": "On some systems processor() returns an empty string."
+      }
+    ],
+    "explanation": "All the host functions return strings, so the type of their result is safe to rely on. python_version_tuple() is the exception in shape only: a tuple, but its three items are strings. The content of processor() may be empty on some systems, and machine() is text, not a number."
+  },
+  {
+    "id": "x.3-07",
+    "kind": "gap",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.2",
+      "x.3.3"
+    ],
+    "stem": "Complete the code so that it prints True on every Python 3 installation.",
+    "code": "import platform\nmajor = platform.__BLANK1__()[0]\nprint(major == __BLANK2__)",
+    "output": "True\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "python_version_tuple",
+          "python_implementation",
+          "machine"
+        ],
+        "answer": "python_version_tuple",
+        "rationale": "Only python_version_tuple() returns a sequence whose first item is the major version."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "\"3\"",
+          "3"
+        ],
+        "answer": "\"3\"",
+        "rationale": "The major version is the string \"3\", so it must be compared with a string, not with the int 3."
+      }
+    ],
+    "explanation": "python_version_tuple() returns (\"3\", minor, patch) as strings, so [0] is \"3\" on every Python 3. Comparing it with the int 3 would give False because a str never equals an int. The other functions return strings that describe the interpreter name or the hardware."
+  },
+  {
+    "id": "x.3-08",
+    "kind": "order",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.2",
+      "x.3.3"
+    ],
+    "stem": "Put the lines in order so the program prints True when the minor Python version is at least 8.",
+    "mode": "code",
+    "lines": [
+      "import platform",
+      "version = platform.python_version_tuple()",
+      "minor = int(version[1])",
+      "print(minor >= 8)"
+    ],
+    "output": "True\n",
+    "rationale": "The module is imported first, the tuple is stored next, the minor part is converted to an int from the tuple, and the comparison is printed last.",
+    "explanation": "version[1] is the minor version as a string. int() converts it, so that the comparison with 8 is numeric. Each line uses the result of the line before it, so only this order works."
+  },
+  {
+    "id": "x.3-09",
+    "kind": "insert",
+    "objectiveId": "x.3",
+    "subpoints": [
+      "x.3.2",
+      "x.3.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print True?",
+    "code": "import platform\nversion = platform.python_version_tuple()\n# >>> INSERT <<<\nprint(newer)",
+    "output": "True\n",
+    "options": [
+      {
+        "text": "newer = int(version[0]) >= 3",
+        "correct": true,
+        "rationale": "int() converts the string \"3\" to a number, so the comparison with 3 is valid and True."
+      },
+      {
+        "text": "newer = version[0] >= 3",
+        "correct": false,
+        "rationale": "version[0] is a string, and comparing a str with an int raises TypeError."
+      },
+      {
+        "text": "newer = version >= (3, 0, 0)",
+        "correct": false,
+        "rationale": "The tuple holds strings, so comparing its items with ints raises TypeError."
+      },
+      {
+        "text": "newer = int(version) >= 3",
+        "correct": false,
+        "rationale": "int() cannot convert a tuple, so this raises TypeError."
+      }
+    ],
+    "explanation": "The items of python_version_tuple() are strings. Convert one with int() before comparing it with a number. Comparing the string with an int, or the whole tuple with a tuple of ints, raises TypeError, and int() does not accept a tuple."
+  }
+]

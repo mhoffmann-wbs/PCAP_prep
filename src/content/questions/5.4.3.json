@@ -1,0 +1,433 @@
+[
+  {
+    "id": "5.4.3-01",
+    "kind": "single",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "from pathlib import Path\np = Path(\"reports\") / \"2026\" / \"summary.txt\"\nprint(p.name, p.stem, p.suffix, p.parent)",
+    "options": [
+      {
+        "text": "summary.txt summary txt reports/2026",
+        "correct": false,
+        "rationale": "The suffix includes the leading dot, so it is .txt."
+      },
+      {
+        "text": "summary summary.txt .txt reports",
+        "correct": false,
+        "rationale": "name and stem are swapped, and parent is only one level up, reports/2026."
+      },
+      {
+        "text": "summary.txt summary .txt reports/2026",
+        "correct": true,
+        "rationale": "name is the last part, stem is the name without the suffix, suffix includes the dot, and parent is the path without its last part."
+      },
+      {
+        "text": "summary.txt summary.txt .txt reports/2026",
+        "correct": false,
+        "rationale": "stem is the name without the suffix, not the full name."
+      }
+    ],
+    "outputKey": true,
+    "output": "summary.txt summary .txt reports/2026\n",
+    "explanation": "The / operator joins the parts to reports/2026/summary.txt. name is summary.txt, stem is summary, suffix is .txt (with the dot) and parent is reports/2026."
+  },
+  {
+    "id": "5.4.3-02",
+    "kind": "single",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.1",
+      "5.4.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "from pathlib import Path\nprint(Path(\"data\") / \"/srv\" / \"log.txt\")",
+    "options": [
+      {
+        "text": "/srv/log.txt",
+        "correct": true,
+        "rationale": "The part /srv is absolute, so the earlier part data is discarded and the rest is added."
+      },
+      {
+        "text": "data/srv/log.txt",
+        "correct": false,
+        "rationale": "A right-hand operand that is an absolute path replaces everything on its left."
+      },
+      {
+        "text": "data//srv/log.txt",
+        "correct": false,
+        "rationale": "pathlib does not keep both slashes; it never produces a doubled separator here."
+      },
+      {
+        "text": "data/log.txt",
+        "correct": false,
+        "rationale": "The segment /srv is not ignored; it replaces what came before it."
+      }
+    ],
+    "outputKey": true,
+    "output": "/srv/log.txt\n",
+    "explanation": "When a joined part is absolute, pathlib discards everything before it. Path(\"data\") / \"/srv\" becomes /srv, and then log.txt is added."
+  },
+  {
+    "id": "5.4.3-03",
+    "kind": "single",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "from pathlib import Path\nprint(Path(\"a/b\").is_absolute(), Path(\"/a/b\").is_absolute(), Path(\"a/b\").resolve().is_absolute())",
+    "options": [
+      {
+        "text": "False True False",
+        "correct": false,
+        "rationale": "resolve() returns an absolute path, relative to the current working directory."
+      },
+      {
+        "text": "False False True",
+        "correct": false,
+        "rationale": "A path starting with / is absolute."
+      },
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "a/b is relative, because it does not start at the root."
+      },
+      {
+        "text": "False True True",
+        "correct": true,
+        "rationale": "The first path is relative, the second starts at the root, and resolve() turns a relative path into an absolute one."
+      }
+    ],
+    "outputKey": true,
+    "output": "False True True\n",
+    "explanation": "A path is absolute if it starts at the root. a/b is relative; /a/b is absolute; resolve() makes a relative path absolute based on the current working directory."
+  },
+  {
+    "id": "5.4.3-04",
+    "kind": "single",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.3"
+    ],
+    "stem": "The folder `notes` holds the files `a.txt`, `b.txt`, `c.log` and a subfolder `sub` with `d.txt`. What is the output of the following code?",
+    "code": "from pathlib import Path\nfor item in sorted(Path(\"notes\").iterdir()):\n    print(item.name)",
+    "options": [
+      {
+        "text": "a.txt\nb.txt\nc.log",
+        "correct": false,
+        "rationale": "The subfolder sub is also an entry of notes, so it is listed."
+      },
+      {
+        "text": "a.txt\nb.txt\nc.log\nsub",
+        "correct": true,
+        "rationale": "iterdir() yields every entry of the folder, files and subfolders, but does not look into subfolders."
+      },
+      {
+        "text": "a.txt\nb.txt\nc.log\nsub\nd.txt",
+        "correct": false,
+        "rationale": "iterdir() lists only one level, so the content of sub is not included."
+      },
+      {
+        "text": "a.txt\nb.txt\nd.txt",
+        "correct": false,
+        "rationale": "The .log file is listed too, as iterdir() applies no filter."
+      }
+    ],
+    "outputKey": true,
+    "files": {
+      "notes/a.txt": "alpha\n",
+      "notes/b.txt": "beta\n",
+      "notes/c.log": "gamma\n",
+      "notes/sub/d.txt": "delta\n"
+    },
+    "output": "a.txt\nb.txt\nc.log\nsub\n",
+    "explanation": "iterdir() yields every direct entry of the folder, including subfolders, but does not recurse. Sorting gives a fixed order: a.txt, b.txt, c.log, sub."
+  },
+  {
+    "id": "5.4.3-05",
+    "kind": "single",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.3",
+      "5.4.3.1"
+    ],
+    "stem": "The folder `notes` holds `a.txt`, `b.txt`, `c.log` and a subfolder `sub` with `d.txt`. What is the output of the following code?",
+    "code": "from pathlib import Path\nnames = [p.name for p in sorted(Path(\"notes\").iterdir()) if p.suffix == \".txt\"]\nprint(names)",
+    "options": [
+      {
+        "text": "['a.txt', 'b.txt', 'd.txt']",
+        "correct": false,
+        "rationale": "The file d.txt is in the subfolder, which iterdir() does not enter."
+      },
+      {
+        "text": "['a', 'b']",
+        "correct": false,
+        "rationale": "name keeps the suffix; stem would drop it."
+      },
+      {
+        "text": "['a.txt', 'b.txt', 'sub']",
+        "correct": false,
+        "rationale": "The folder sub has an empty suffix, so the filter excludes it."
+      },
+      {
+        "text": "['a.txt', 'b.txt']",
+        "correct": true,
+        "rationale": "Only the direct entries ending with .txt remain; sub has no suffix and c.log has .log."
+      }
+    ],
+    "outputKey": true,
+    "files": {
+      "notes/a.txt": "alpha\n",
+      "notes/b.txt": "beta\n",
+      "notes/c.log": "gamma\n",
+      "notes/sub/d.txt": "delta\n"
+    },
+    "output": "['a.txt', 'b.txt']\n",
+    "explanation": "iterdir() gives a.txt, b.txt, c.log and sub. The filter on the suffix .txt keeps the two text files. d.txt is inside sub and is not seen."
+  },
+  {
+    "id": "5.4.3-06",
+    "kind": "single",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "from pathlib import Path\np = Path(\"todo.txt\")\nn = p.write_text(\"one\\n\")\nm = p.write_text(\"two\")\nprint(n, m, p.read_text())",
+    "options": [
+      {
+        "text": "4 3 one\ntwo",
+        "correct": false,
+        "rationale": "write_text() does not append; each call replaces the content."
+      },
+      {
+        "text": "4 3 two",
+        "correct": true,
+        "rationale": "write_text() returns the number of characters written and replaces the old content."
+      },
+      {
+        "text": "None None two",
+        "correct": false,
+        "rationale": "write_text() returns the number of characters written, not None."
+      },
+      {
+        "text": "3 3 two",
+        "correct": false,
+        "rationale": "The first text, one plus the newline, has four characters."
+      }
+    ],
+    "outputKey": true,
+    "output": "4 3 two\n",
+    "explanation": "write_text() overwrites the file and returns the number of characters written: 4 for one and a newline, 3 for two. Only the second text is left when read_text() reads the file."
+  },
+  {
+    "id": "5.4.3-07",
+    "kind": "single",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "from pathlib import Path\np = Path(\"blob.bin\")\np.write_bytes(bytes([0, 1, 255]))\ndata = p.read_bytes()\nprint(len(data), data[2], type(data).__name__)",
+    "options": [
+      {
+        "text": "3 255 bytes",
+        "correct": true,
+        "rationale": "read_bytes() returns a bytes object; indexing gives an int."
+      },
+      {
+        "text": "3 b'\\xff' bytes",
+        "correct": false,
+        "rationale": "Indexing a bytes object gives an int, not a one-byte bytes object."
+      },
+      {
+        "text": "3 255 str",
+        "correct": false,
+        "rationale": "read_bytes() returns bytes; read_text() would return a str."
+      },
+      {
+        "text": "5 255 bytes",
+        "correct": false,
+        "rationale": "The three byte values are three bytes long."
+      }
+    ],
+    "outputKey": true,
+    "output": "3 255 bytes\n",
+    "explanation": "write_bytes() stores the three byte values. read_bytes() returns a bytes object of length 3, and indexing it gives integers, so data[2] is 255."
+  },
+  {
+    "id": "5.4.3-08",
+    "kind": "multi",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.1",
+      "5.4.3.2"
+    ],
+    "stem": "Consider the code below. Which statements are true? (Select TWO)",
+    "code": "from pathlib import Path\np = Path(\"logs\") / \"app.log\"",
+    "select": 2,
+    "options": [
+      {
+        "text": "`p.suffix` is `\".log\"`.",
+        "correct": true,
+        "rationale": "The suffix is the last part starting with the dot, including the dot."
+      },
+      {
+        "text": "`p.is_absolute()` is `False`, because `p` is a relative path.",
+        "correct": true,
+        "rationale": "It does not start at the root, so it is relative to the current directory."
+      },
+      {
+        "text": "`p + \".1\"` creates the path `logs/app.log.1`.",
+        "correct": false,
+        "rationale": "Paths do not support +; this raises a TypeError."
+      },
+      {
+        "text": "`p.stem` is `\"app.log\"`.",
+        "correct": false,
+        "rationale": "stem is the name without the last suffix, so it is app."
+      },
+      {
+        "text": "Creating `p` also creates the folder `logs`.",
+        "correct": false,
+        "rationale": "Creating a Path object does nothing on disk; mkdir() is needed."
+      }
+    ],
+    "explanation": "A Path is an object that describes a location. The suffix of app.log is .log, and since it does not begin at the root it is relative. No file system change happens, and + is not defined for paths."
+  },
+  {
+    "id": "5.4.3-09",
+    "kind": "multi",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.4",
+      "5.4.3.5"
+    ],
+    "stem": "Which statements about the Path methods for reading and writing are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`read_text()` returns a `str`.",
+        "correct": true,
+        "rationale": "read_text() decodes the file and returns text."
+      },
+      {
+        "text": "`write_bytes()` replaces the existing content of the file.",
+        "correct": true,
+        "rationale": "Like mode \"wb\", it overwrites the file."
+      },
+      {
+        "text": "`write_text()` appends to the file if it already exists.",
+        "correct": false,
+        "rationale": "It replaces the content; there is no append mode in write_text()."
+      },
+      {
+        "text": "`read_bytes()` returns a `str` with the characters of the file.",
+        "correct": false,
+        "rationale": "It returns bytes."
+      },
+      {
+        "text": "`write_text()` accepts a `bytes` object.",
+        "correct": false,
+        "rationale": "write_text() requires a str; use write_bytes() for bytes."
+      }
+    ],
+    "explanation": "read_text() returns str and read_bytes() returns bytes. Both write methods overwrite the file, and each accepts only its own type: str for write_text() and bytes for write_bytes()."
+  },
+  {
+    "id": "5.4.3-10",
+    "kind": "gap",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.1",
+      "5.4.3.4"
+    ],
+    "stem": "Complete the code so that it writes the text and then prints `hello`.",
+    "code": "from pathlib import Path\nd = Path(\"out\")\nd.mkdir()\n(d / \"r.txt\").__BLANK1__(\"hello\")\nprint((d / \"r.txt\").__BLANK2__())",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "write_text",
+          "write_bytes",
+          "read_text"
+        ],
+        "answer": "write_text",
+        "rationale": "A str is written with write_text(); write_bytes() would raise a TypeError and read_text() needs no argument."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "read_text",
+          "read_bytes",
+          "iterdir"
+        ],
+        "answer": "read_text",
+        "rationale": "read_text() returns the str hello; read_bytes() would print b'hello' and iterdir() lists folder entries."
+      }
+    ],
+    "output": "hello\n",
+    "explanation": "write_text() stores the string in out/r.txt, and read_text() returns it as a str. The bytes methods would produce a TypeError or print a b'...' value."
+  },
+  {
+    "id": "5.4.3-11",
+    "kind": "order",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.1",
+      "5.4.3.5"
+    ],
+    "stem": "Put the lines in order so the program creates a folder, writes two bytes into a file in it and prints `2`.",
+    "mode": "code",
+    "lines": [
+      "from pathlib import Path",
+      "folder = Path(\"pics\")",
+      "folder.mkdir()",
+      "(folder / \"a.bin\").write_bytes(b\"\\x01\\x02\")",
+      "print(len((folder / \"a.bin\").read_bytes()))"
+    ],
+    "rationale": "Path must be imported first and folder defined before use. The folder has to exist before a file can be written into it, and the file must be written before it is read.",
+    "output": "2\n",
+    "explanation": "mkdir() creates the folder, write_bytes() writes two bytes into a.bin, and read_bytes() returns them; their length is 2. Without the folder, the write would raise FileNotFoundError."
+  },
+  {
+    "id": "5.4.3-12",
+    "kind": "insert",
+    "objectiveId": "5.4.3",
+    "subpoints": [
+      "5.4.3.3",
+      "5.4.3.1"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `['a.txt', 'b.txt', 'c.txt']` on every system?",
+    "code": "from pathlib import Path\nPath(\"docs\").mkdir()\nfor n in (\"b\", \"a\", \"c\"):\n    (Path(\"docs\") / f\"{n}.txt\").write_text(n)\n# >>> INSERT <<<\nprint(names)",
+    "options": [
+      {
+        "text": "names = [p.name for p in Path(\"docs\").iterdir()]",
+        "correct": false,
+        "rationale": "iterdir() makes no promise about the order of the entries, so the result may differ between systems."
+      },
+      {
+        "text": "names = sorted(p.stem for p in Path(\"docs\").iterdir())",
+        "correct": false,
+        "rationale": "stem drops the suffix, so the names would be a, b and c."
+      },
+      {
+        "text": "names = sorted(Path(\"docs\").iterdir())",
+        "correct": false,
+        "rationale": "This sorts the Path objects themselves, so the list would hold paths instead of names."
+      },
+      {
+        "text": "names = sorted(p.name for p in Path(\"docs\").iterdir())",
+        "correct": true,
+        "rationale": "The names are collected and sorted, which gives a fixed order everywhere."
+      }
+    ],
+    "output": "['a.txt', 'b.txt', 'c.txt']\n",
+    "explanation": "iterdir() returns the entries in an arbitrary order that depends on the file system, so sorting is needed. Sorting the names gives the fixed list; sorting paths would leave Path objects, and stem would drop the .txt."
+  }
+]

@@ -1,0 +1,414 @@
+[
+  {
+    "id": "6.1.2-01",
+    "kind": "single",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.1"
+    ],
+    "stem": "The following code is meant to print the average of `a` and `b`. Which kind of defect does it contain?",
+    "code": "def average(a, b):\n    return a + b / 2\n\nprint(average(4, 8))",
+    "output": "8.0\n",
+    "explanation": "The program runs to the end, so it is neither a syntax error (found before running) nor a runtime error (an exception). Division has higher precedence than addition, so `a + b / 2` computes 4 + 4.0 = 8.0. A wrong result without any message is a logic error. The fix is `(a + b) / 2`.",
+    "options": [
+      {
+        "text": "A syntax error, because the formula is missing parentheses.",
+        "correct": false,
+        "rationale": "The line is valid Python grammar, so the program starts and runs normally."
+      },
+      {
+        "text": "A runtime error, because `/` always produces an exception with integers.",
+        "correct": false,
+        "rationale": "Dividing integers with `/` is fine and returns a float; no exception occurs."
+      },
+      {
+        "text": "A logic error: it runs without a message but prints 8.0 instead of 6.0.",
+        "correct": true,
+        "rationale": "Because `/` binds tighter than `+`, only `b` is divided by 2. Nothing is raised, the result is just wrong."
+      },
+      {
+        "text": "No defect: 8.0 is the average of 4 and 8.",
+        "correct": false,
+        "rationale": "The average of 4 and 8 is 6.0; 8.0 comes from the wrong operator precedence."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-02",
+    "kind": "single",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.1"
+    ],
+    "stem": "What happens when the following file is run?",
+    "code": "print(\"Start\")\nfor n in range(3)\n    print(n)",
+    "explanation": "A syntax error breaks Python's grammar rules (here, a missing colon after `for ... in range(3)`). Python parses the entire file before executing any of it, so even the lines above the error do not run. A runtime error, in contrast, appears only when execution reaches the faulty line.",
+    "options": [
+      {
+        "text": "Python reports a SyntaxError before running anything, so `Start` is not printed.",
+        "correct": true,
+        "rationale": "The whole file is checked for grammar first; a syntax error means no line runs."
+      },
+      {
+        "text": "It prints `Start` and then stops with a SyntaxError at the `for` line.",
+        "correct": false,
+        "rationale": "Syntax errors are found while compiling the file, before the first line runs, so `Start` never appears."
+      },
+      {
+        "text": "It prints `Start`, `0`, `1` and `2`, because the colon is optional.",
+        "correct": false,
+        "rationale": "The colon after the `for` header is required by the grammar."
+      },
+      {
+        "text": "It prints `Start` and then stops with a runtime error on the loop.",
+        "correct": false,
+        "rationale": "The loop is never reached; the problem is grammar, not an exception raised during execution."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-03",
+    "kind": "single",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.2"
+    ],
+    "stem": "Which function contains the line that raised the exception in the following program, and which exception is it?",
+    "code": "def load(items, i):\n    return items[i]\n\ndef show(items):\n    print(load(items, 3))\n\nshow([\"a\", \"b\", \"c\"])",
+    "output": "",
+    "raises": "IndexError",
+    "explanation": "Read the traceback from the bottom. The last line names the exception, IndexError, because the list `[\"a\", \"b\", \"c\"]` has valid indexes 0 to 2. The frame just above it shows the line that raised it, `return items[i]` in `load`. The frames further up, `show` and the module-level call, only show how the program got there.",
+    "options": [
+      {
+        "text": "`show`, with an IndexError",
+        "correct": false,
+        "rationale": "`show` only calls `load`; it appears higher in the traceback as part of the call chain."
+      },
+      {
+        "text": "`load`, with a KeyError",
+        "correct": false,
+        "rationale": "KeyError belongs to dictionaries; a list with a bad index raises IndexError."
+      },
+      {
+        "text": "The module level, with a ValueError",
+        "correct": false,
+        "rationale": "The module-level call `show([...])` is the start of the chain, and the type of the error is IndexError."
+      },
+      {
+        "text": "`load`, with an IndexError",
+        "correct": true,
+        "rationale": "The failing expression `items[i]` is inside `load`; the list has three items, so index 3 does not exist."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-04",
+    "kind": "single",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.1",
+      "6.1.2.2"
+    ],
+    "stem": "Which exception does the following code end with?",
+    "code": "data = {\"a\": 1}\ntotal = data[\"a\"] + data.get(\"b\")\nprint(total)",
+    "output": "",
+    "raises": "TypeError",
+    "explanation": "`data[\"a\"]` is 1. `data.get(\"b\")` does not fail on the missing key but returns None. The addition `1 + None` combines unsupported types, so Python raises TypeError. The last line of the traceback would read `TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'`.",
+    "options": [
+      {
+        "text": "KeyError",
+        "correct": false,
+        "rationale": "`get` does not raise KeyError for a missing key; it returns None. Only `data[\"b\"]` would raise it."
+      },
+      {
+        "text": "TypeError",
+        "correct": true,
+        "rationale": "`data.get(\"b\")` returns None for a missing key, and int + None is an unsupported operation."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "Dictionaries do have a `get` method, so the attribute lookup succeeds."
+      },
+      {
+        "text": "ValueError",
+        "correct": false,
+        "rationale": "No conversion with an unusable value happens here; the problem is the operand types."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-05",
+    "kind": "single",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.3"
+    ],
+    "stem": "What is the output of the following code, which prints diagnostic lines while it works?",
+    "code": "def steps_to_one(n):\n    steps = 0\n    while n != 1:\n        print(\"n =\", n)\n        n = n // 2 if n % 2 == 0 else 3 * n + 1\n        steps += 1\n    return steps\n\nprint(steps_to_one(5))",
+    "output": "n = 5\nn = 16\nn = 8\nn = 4\nn = 2\n5\n",
+    "explanation": "Tracing with print shows how values change. Starting at 5: it is odd, so the next n is 3 * 5 + 1 = 16, then 8, 4, 2 and 1. The print sits at the top of the loop body, so it shows the value before each update: 5, 16, 8, 4 and 2. When n reaches 1 the loop ends without printing it, and `steps` has counted 5 passes.",
+    "options": [
+      {
+        "text": "n = 5\nn = 16\nn = 8\nn = 4\nn = 2\nn = 1\n5",
+        "correct": false,
+        "rationale": "The print comes before the update and the loop ends as soon as n is 1, so `n = 1` is never printed."
+      },
+      {
+        "text": "n = 5\nn = 16\nn = 8\nn = 4\nn = 2\n4",
+        "correct": false,
+        "rationale": "Five values are printed, one per loop pass, so `steps` is 5 and not 4."
+      },
+      {
+        "text": "5",
+        "correct": false,
+        "rationale": "The diagnostic prints inside the loop are real output, so they appear before the final result."
+      },
+      {
+        "text": "n = 5\nn = 16\nn = 8\nn = 4\nn = 2\n5",
+        "correct": true,
+        "rationale": "The loop prints n before each update: 5, 16, 8, 4, 2. It stops when n becomes 1, which is not printed, after 5 steps."
+      }
+    ],
+    "outputKey": true
+  },
+  {
+    "id": "6.1.2-06",
+    "kind": "single",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.4",
+      "6.1.2.1"
+    ],
+    "stem": "What is the output of the following code, which should count the even numbers in the list?",
+    "code": "def count_even(numbers):\n    count = 0\n    for n in numbers:\n        if n % 2 == 0:\n            count += 1\n        return count\n\nprint(count_even([2, 4, 6]))",
+    "output": "1\n",
+    "explanation": "Inspecting the control flow shows the defect: `return count` is indented to the level of the `if`, which is inside the `for` loop. After the first element (2, even, so `count` becomes 1) the function returns 1. The program runs without a message, so it is a logic error. Moving `return count` out to the level of the `for` fixes it.",
+    "options": [
+      {
+        "text": "1",
+        "correct": true,
+        "rationale": "The `return` is indented inside the loop, so the function returns after the first element has been checked."
+      },
+      {
+        "text": "3",
+        "correct": false,
+        "rationale": "That would be the correct count, but the misplaced return ends the function after the first pass."
+      },
+      {
+        "text": "0",
+        "correct": false,
+        "rationale": "The first element, 2, is even, so the counter is 1 before the function returns."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The function does return `count`; it just returns too early."
+      }
+    ],
+    "outputKey": true
+  },
+  {
+    "id": "6.1.2-07",
+    "kind": "single",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.5"
+    ],
+    "stem": "A function crashes with a ZeroDivisionError when it receives an empty list. A developer wraps the call in `try/except ZeroDivisionError: pass` and the traceback disappears. Is the defect fixed?",
+    "explanation": "The traceback was a symptom. The root cause is that the function has no defined behaviour for empty input. Swallowing the exception makes the program continue, perhaps with a missing result. The right sequence is to decide the intended behaviour, change the function, then rerun the relevant tests and keep a test for the empty list so that the defect cannot return unnoticed.",
+    "options": [
+      {
+        "text": "Yes: the program no longer crashes, so the defect is gone.",
+        "correct": false,
+        "rationale": "A program that does not crash can still be wrong; here it silently skips the work."
+      },
+      {
+        "text": "Yes, as long as the developer reruns the program once with the same list.",
+        "correct": false,
+        "rationale": "One run only shows that the message is gone, not that the result is correct for all inputs."
+      },
+      {
+        "text": "No: the error is only hidden. The developer should decide what an empty list should produce, fix the function accordingly and add a test for that case.",
+        "correct": true,
+        "rationale": "Handling an exception silently is not fixing the cause; the program may now continue with a wrong or missing result."
+      },
+      {
+        "text": "No, but only because `pass` is not allowed inside `except`.",
+        "correct": false,
+        "rationale": "`pass` is valid inside an except block; the problem is that it hides the symptom."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-08",
+    "kind": "multi",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.2"
+    ],
+    "stem": "Which statements about reading a traceback are true? (Select TWO)",
+    "explanation": "A traceback is read bottom-up: the last line gives the exception type and message, the line above it is where it was raised, and the lines above show the chain of calls (most recent call last). The raising line is where the program crashed; the actual cause may be earlier in the chain. Syntax errors are different: they stop the program before any line runs.",
+    "select": 2,
+    "options": [
+      {
+        "text": "The last line names the exception type and its message.",
+        "correct": true,
+        "rationale": "This is the first thing to read: it says what went wrong."
+      },
+      {
+        "text": "A SyntaxError produces a traceback only after the lines above it have run.",
+        "correct": false,
+        "rationale": "A syntax error is found before anything runs, so no earlier line executes."
+      },
+      {
+        "text": "The frame just above the last line shows where the exception was raised; the frames higher up show the calls that led there.",
+        "correct": true,
+        "rationale": "The most recent call comes last, so the failing line is near the bottom."
+      },
+      {
+        "text": "The line shown in the traceback always contains the defect.",
+        "correct": false,
+        "rationale": "It shows where the problem became visible. The root cause can be earlier, for example a wrong value passed in by the caller."
+      },
+      {
+        "text": "The first line of the traceback names the exception.",
+        "correct": false,
+        "rationale": "The exception type is on the last line; the first lines show the oldest calls."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-09",
+    "kind": "multi",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.3",
+      "6.1.2.4",
+      "6.1.2.5"
+    ],
+    "stem": "Which actions are sound debugging practice? (Select THREE)",
+    "explanation": "Debugging is a loop: reproduce, observe, find the cause, fix, rerun. Observing means tracing with diagnostic output or a debugger and inspecting values. Fix one thing at a time, and verify with the tests afterwards. Hiding errors or changing many things at once makes the real cause harder to find.",
+    "select": 3,
+    "options": [
+      {
+        "text": "After fixing the defect, rerun the failing test and the other tests, and keep the test for the bug.",
+        "correct": true,
+        "rationale": "Rerunning confirms the fix and detects regressions; the kept test prevents the bug from coming back."
+      },
+      {
+        "text": "Change several lines at once, so that one of them is likely to help.",
+        "correct": false,
+        "rationale": "With several changes at once you cannot tell which one fixed the problem or which one added a new defect."
+      },
+      {
+        "text": "Wrap the failing code in a broad `try/except` so that the message disappears.",
+        "correct": false,
+        "rationale": "This hides the symptom and leaves the cause in place."
+      },
+      {
+        "text": "Print or inspect intermediate values to compare what the program does with what you expected, and remove the diagnostic output when you are done.",
+        "correct": true,
+        "rationale": "Tracing shows where actual values first differ from the expected ones; temporary diagnostic output should not stay in the final program."
+      },
+      {
+        "text": "Reproduce the problem with the smallest input that still fails.",
+        "correct": true,
+        "rationale": "A small, repeatable failing case makes the cause easier to see."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-10",
+    "kind": "gap",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.5",
+      "6.1.2.1"
+    ],
+    "stem": "Complete the function so that it avoids the ZeroDivisionError and the program prints `0.0 1.5`.",
+    "code": "def ratio(a, b):\n    if b __BLANK1__ 0:\n        return 0.0\n    return a / b\n\nprint(ratio(3, 0), ratio(6, 4))",
+    "explanation": "The fix guards the division: when `b == 0` the function returns 0.0 instead of dividing. With `!=` the guard would fire for the normal case and return 0.0 for ratio(6, 4), and the call with b = 0 would still divide by zero. With `>` the call with b = 0 would still reach the division. After the change, rerun the tests for both the empty-divisor and the normal case.",
+    "output": "0.0 1.5\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "==",
+          "!=",
+          ">"
+        ],
+        "answer": "==",
+        "rationale": "The guard must fire when b is zero, so the special value 0.0 is returned only in that case; otherwise the division runs."
+      }
+    ]
+  },
+  {
+    "id": "6.1.2-11",
+    "kind": "order",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.3",
+      "6.1.2.4"
+    ],
+    "stem": "Put the lines in order so that the program prints the running total after each value and then the final total.",
+    "explanation": "The diagnostic line after the update shows each step: after 3 the total is 3, after 0 it is still 3, after 5 it is 8. Printing the total before updating it would show the old value, and the last print is outside the loop. The first two lines can be in either order.",
+    "mode": "code",
+    "lines": [
+      "values = [3, 0, 5]",
+      "total = 0",
+      "for v in values:",
+      "    total += v",
+      "    print(\"after\", v, total)",
+      "print(total)"
+    ],
+    "altOrders": [
+      [
+        1,
+        0,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "output": "after 3 3\nafter 0 3\nafter 5 8\n8\n",
+    "rationale": "Both variables must be defined before the loop, the update must come before the diagnostic print so that the print shows the new total, and the final print comes after the loop."
+  },
+  {
+    "id": "6.1.2-12",
+    "kind": "insert",
+    "objectiveId": "6.1.2",
+    "subpoints": [
+      "6.1.2.5",
+      "6.1.2.2"
+    ],
+    "stem": "Which lines, inserted at the marked spot, fix the traceback and make the program print `None`?",
+    "code": "def last_item(items):\n    # >>> INSERT <<<\n    return items[-1]\n\nprint(last_item([]))",
+    "explanation": "The traceback ends in an IndexError on `items[-1]` because an empty list has no last element. The fix has to return before that line when the list is empty. `if not items:` is true for an empty list, so the function returns None. The other options either invert the condition, only print without returning, or change the result to 0.",
+    "options": [
+      {
+        "text": "if items:\n    return None",
+        "correct": false,
+        "rationale": "The condition is inverted: an empty list does not enter the branch, so `items[-1]` still raises IndexError."
+      },
+      {
+        "text": "if not items:\n    return None",
+        "correct": true,
+        "rationale": "An empty list is falsy, so the function returns None before the failing index."
+      },
+      {
+        "text": "if len(items) == 0:\n    print(None)",
+        "correct": false,
+        "rationale": "This prints `None` but does not leave the function, so the IndexError still follows."
+      },
+      {
+        "text": "items = items or [0]",
+        "correct": false,
+        "rationale": "The empty list is replaced by `[0]`, so the program prints 0 instead of None."
+      }
+    ],
+    "output": "None\n"
+  }
+]

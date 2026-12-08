@@ -115,9 +115,7 @@ describe('mock exam', () => {
     expect(mock.items).toHaveLength(36)
   })
 
-  // Enable when the question bank covers every objective (PLAN.md §8, phase 3).
-  // oxlint-disable-next-line vitest/no-disabled-tests
-  it.skip('fills a full 31-04 mock from the real bank', () => {
+  it('fills a full 31-04 mock from the real bank', () => {
     expect(buildMockExam(ITEMS, '31-04', false, new Set(), seededRng(6))).toMatchObject({ shortfall: 0, minutes: 65 })
     expect(buildMockExam(ITEMS, '31-03', true, new Set(), seededRng(6))).toMatchObject({ shortfall: 0, minutes: 65 })
   })

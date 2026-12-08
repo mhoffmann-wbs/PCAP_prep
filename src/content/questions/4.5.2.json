@@ -1,0 +1,429 @@
+[
+  {
+    "id": "4.5.2-01",
+    "kind": "single",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.2",
+      "4.5.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class A:\n    pass\n\nclass B(A):\n    pass\n\nclass C(A):\n    pass\n\nclass D(B, C):\n    pass\n\nprint([cls.__name__ for cls in D.__mro__])",
+    "output": "['D', 'B', 'C', 'A', 'object']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['D', 'B', 'A', 'C', 'object']",
+        "correct": false,
+        "rationale": "This is a depth-first guess. C3 linearization never lists a class before all of its subclasses, so A must wait until both B and C are listed."
+      },
+      {
+        "text": "['D', 'C', 'B', 'A', 'object']",
+        "correct": false,
+        "rationale": "The bases are searched in the order they are written, left to right, so B comes before C."
+      },
+      {
+        "text": "['D', 'B', 'C', 'A', 'object']",
+        "correct": true,
+        "rationale": "The MRO lists D first, then B and C in the written order, and A only after both of them, with object last."
+      },
+      {
+        "text": "['D', 'A', 'B', 'C', 'object']",
+        "correct": false,
+        "rationale": "A is the shared parent of B and C; a parent can never come before its own subclasses in the MRO."
+      }
+    ],
+    "explanation": "D is searched first, then its bases left to right (B, then C). A is the parent of both, so it must come after both of them. object is always the last entry. The depth-first order D, B, A, C is the tempting mistake: it would put a parent before one of its own subclasses."
+  },
+  {
+    "id": "4.5.2-02",
+    "kind": "single",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.1",
+      "4.5.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Walker:\n    def move(self):\n        return \"walk\"\n\nclass Swimmer:\n    def move(self):\n        return \"swim\"\n\nclass Robot(Walker, Swimmer):\n    pass\n\nclass Frog(Swimmer, Walker):\n    pass\n\nprint(Robot().move(), Frog().move())",
+    "output": "walk swim\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "walk swim",
+        "correct": true,
+        "rationale": "The first listed base wins."
+      },
+      {
+        "text": "swim walk",
+        "correct": false,
+        "rationale": "This swaps the results. The first base listed wins, so Robot uses Walker and Frog uses Swimmer."
+      },
+      {
+        "text": "walk walk",
+        "correct": false,
+        "rationale": "Both classes inherit from both parents, but the order of the bases differs, so the winner differs too."
+      },
+      {
+        "text": "swim swim",
+        "correct": false,
+        "rationale": "The result depends on the left-to-right order of the bases, not on which method was defined last."
+      }
+    ],
+    "explanation": "Robot lists Walker first, so its MRO is Robot, Walker, Swimmer, object and move() comes from Walker. Frog lists Swimmer first, so move() comes from Swimmer. Swapping the bases swaps the winner."
+  },
+  {
+    "id": "4.5.2-03",
+    "kind": "single",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.4",
+      "4.5.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "log = []\n\nclass Base:\n    def run(self):\n        log.append(\"Base\")\n\nclass Left(Base):\n    def run(self):\n        log.append(\"Left\")\n        super().run()\n\nclass Right(Base):\n    def run(self):\n        log.append(\"Right\")\n        super().run()\n\nclass Child(Left, Right):\n    def run(self):\n        log.append(\"Child\")\n        super().run()\n\nChild().run()\nprint(\" \".join(log))",
+    "output": "Child Left Right Base\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "Child Left Base",
+        "correct": false,
+        "rationale": "This reads super() as 'my parent class'. In Left, super() means the next class in the MRO of the object, which is Right."
+      },
+      {
+        "text": "Child Left Base Right",
+        "correct": false,
+        "rationale": "Base cannot run before Right: it comes after both Left and Right in the MRO, and the chain follows the MRO."
+      },
+      {
+        "text": "Child Right Left Base",
+        "correct": false,
+        "rationale": "The bases are used left to right, so Left comes before Right."
+      },
+      {
+        "text": "Child Left Right Base",
+        "correct": true,
+        "rationale": "Child, Left, Right, Base."
+      }
+    ],
+    "explanation": "The MRO of Child is Child, Left, Right, Base, object. Each run() logs its name and then calls super().run(), which moves to the next class in that list. So Left hands over to Right, not directly to Base, and Base runs once at the end."
+  },
+  {
+    "id": "4.5.2-04",
+    "kind": "single",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.4",
+      "4.5.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "log = []\n\nclass A:\n    def go(self):\n        log.append(\"A\")\n\nclass B(A):\n    def go(self):\n        log.append(\"B\")\n        super().go()\n\nclass C(A):\n    def go(self):\n        log.append(\"C\")\n\nclass D(B, C):\n    def go(self):\n        log.append(\"D\")\n        super().go()\n\nD().go()\nprint(\" \".join(log))",
+    "output": "D B C\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "D B A",
+        "correct": false,
+        "rationale": "This follows the parents of B directly. The MRO of D is D, B, C, A, so after B comes C."
+      },
+      {
+        "text": "D B C",
+        "correct": true,
+        "rationale": "D, B, C; the chain stops at C."
+      },
+      {
+        "text": "D B C A",
+        "correct": false,
+        "rationale": "C does not call super().go(), so the chain stops there and A is never reached."
+      },
+      {
+        "text": "D B",
+        "correct": false,
+        "rationale": "B does call super().go(), so the chain continues to C before it stops."
+      }
+    ],
+    "explanation": "The MRO of D is D, B, C, A, object. D logs and calls super().go(), which reaches B. B logs and calls super().go(), which reaches C, the next class in the MRO of D. C logs but does not call super(), so the chain ends and A.go() never runs."
+  },
+  {
+    "id": "4.5.2-05",
+    "kind": "single",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.2",
+      "4.5.2.4",
+      "4.5.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class A:\n    def f(self, log):\n        log.append(\"A\")\n\nclass B(A):\n    def f(self, log):\n        log.append(\"B\")\n        super().f(log)\n\nclass C(A):\n    def f(self, log):\n        log.append(\"C\")\n        super().f(log)\n\nclass D(B, C):\n    pass\n\ndef trace(obj):\n    log = []\n    obj.f(log)\n    return \"\".join(log)\n\nprint(trace(B()), trace(D()))",
+    "output": "BA BCA\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "BA BCA",
+        "correct": true,
+        "rationale": "BA for a B object, BCA for a D object."
+      },
+      {
+        "text": "BA BA",
+        "correct": false,
+        "rationale": "super() in B always reaching A is a common belief, but it follows the MRO of the actual object. For a D that is C."
+      },
+      {
+        "text": "BA BC",
+        "correct": false,
+        "rationale": "The chain continues through C into A, because C also calls super().f(log)."
+      },
+      {
+        "text": "BA BAC",
+        "correct": false,
+        "rationale": "A is a parent of both B and C, so it comes after C in the MRO of D and runs last."
+      }
+    ],
+    "explanation": "The MRO of B is B, A, object, so trace(B()) gives BA. The MRO of D is D, B, C, A, object. D has no f of its own, so B.f runs; its super() is the next class after B in the MRO of D, which is C, and C's super() reaches A. The same line of code in B chains differently for a subclass."
+  },
+  {
+    "id": "4.5.2-06",
+    "kind": "single",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.1",
+      "4.5.2.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "print(\"start\")\n\nclass A:\n    pass\n\nclass B(A):\n    pass\n\nclass C(A, B):\n    pass",
+    "output": "start\n",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "start is printed, then the program ends normally; the error would only appear when C() is created",
+        "correct": false,
+        "rationale": "Python builds the MRO when the class statement runs, so an inconsistent base order fails at class creation time."
+      },
+      {
+        "text": "start is printed, then the class statement for C raises TypeError",
+        "correct": true,
+        "rationale": "No consistent MRO exists, so the class statement fails."
+      },
+      {
+        "text": "Nothing is printed because the program fails to compile with SyntaxError",
+        "correct": false,
+        "rationale": "The syntax is valid; the problem is detected at run time, after the first line has already printed."
+      },
+      {
+        "text": "start is printed and C is created with the MRO C, A, B, object",
+        "correct": false,
+        "rationale": "That order would put A before its own subclass B, which C3 linearization forbids."
+      }
+    ],
+    "explanation": "The first line prints start. Then Python tries to linearize C(A, B). The list says A must come before B, but B is a subclass of A and must come before it. No order satisfies both rules, so the class statement raises TypeError (cannot create a consistent method resolution order). It happens at class creation, not at instantiation, and it is not a syntax problem."
+  },
+  {
+    "id": "4.5.2-07",
+    "kind": "single",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.1",
+      "4.5.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Engine:\n    power = 100\n    unit = \"kW\"\n\nclass Battery:\n    power = 50\n    capacity = 75\n\nclass Hybrid(Engine, Battery):\n    pass\n\nh = Hybrid()\nprint(h.power, h.capacity, h.unit)",
+    "output": "100 75 kW\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "50 75 kW",
+        "correct": false,
+        "rationale": "This lets the last base win for power. Lookup goes through the MRO from the left, so Engine is checked before Battery."
+      },
+      {
+        "text": "100 100 kW",
+        "correct": false,
+        "rationale": "capacity exists only in Battery; it is found there because the search continues through the MRO."
+      },
+      {
+        "text": "150 75 kW",
+        "correct": false,
+        "rationale": "Attributes are not combined. The first class in the MRO that defines the name provides it."
+      },
+      {
+        "text": "100 75 kW",
+        "correct": true,
+        "rationale": "100 75 kW"
+      }
+    ],
+    "explanation": "The MRO of Hybrid is Hybrid, Engine, Battery, object. power is found in Engine first (100). capacity is missing in Engine, so the search moves on and finds it in Battery (75). unit exists only in Engine. Nothing is added up or merged."
+  },
+  {
+    "id": "4.5.2-08",
+    "kind": "multi",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.2",
+      "4.5.2.3"
+    ],
+    "stem": "Consider the following code. Which statements about `D` are true? (Select TWO)",
+    "select": 2,
+    "code": "class A:\n    def show(self):\n        return \"A\"\n\nclass B(A):\n    pass\n\nclass C(A):\n    def show(self):\n        return \"C\"\n\nclass D(B, C):\n    pass",
+    "options": [
+      {
+        "text": "`D().show()` returns `\"C\"`.",
+        "correct": true,
+        "rationale": "B has no show, so the search continues with C, which comes before A in the MRO D, B, C, A, object."
+      },
+      {
+        "text": "`D.__mro__` contains `C` before `A`.",
+        "correct": true,
+        "rationale": "A parent always comes after all of its subclasses in the MRO, so C precedes A."
+      },
+      {
+        "text": "`D().show()` returns `\"A\"`, because B inherits it from A.",
+        "correct": false,
+        "rationale": "B's parent A is not searched before C. A comes last in the MRO because it is the shared top of the diamond."
+      },
+      {
+        "text": "`A` appears twice in `D.__mro__`, once via B and once via C.",
+        "correct": false,
+        "rationale": "Every class appears exactly once in the MRO."
+      },
+      {
+        "text": "Writing `class D(C, B)` instead would give the same MRO.",
+        "correct": false,
+        "rationale": "The order of the bases changes the MRO; with C first it becomes D, C, B, A, object."
+      }
+    ],
+    "explanation": "D, B and C share the parent A, which makes a diamond. The MRO is D, B, C, A, object. B does not define show(), so the search goes to C before A can be reached, and C wins. A shows up exactly once, at the end (before object), and swapping the bases would change the order."
+  },
+  {
+    "id": "4.5.2-09",
+    "kind": "multi",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.3",
+      "4.5.2.5"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "select": 2,
+    "code": "class A:\n    def hi(self):\n        print(\"A\")\n\nclass B(A):\n    def hi(self):\n        print(\"B\")\n        super().hi()\n\nclass C(A):\n    def hi(self):\n        print(\"C\")\n        super().hi()\n\nclass D(B, C):\n    def hi(self):\n        print(\"D\")\n        super().hi()\n\nD().hi()",
+    "options": [
+      {
+        "text": "`D().hi()` prints each of A, B, C and D exactly once.",
+        "correct": true,
+        "rationale": "The MRO D, B, C, A, object is walked once through super() calls, so A runs a single time even though it is the parent of both B and C."
+      },
+      {
+        "text": "Inside `B.hi`, `super()` refers to `C` when the object is a `D`.",
+        "correct": true,
+        "rationale": "super() continues with the class after B in the MRO of type(self); for a D that is C."
+      },
+      {
+        "text": "Inside `B.hi`, `super()` always refers to `A`.",
+        "correct": false,
+        "rationale": "super() depends on the MRO of the object's class, not on where the call is written."
+      },
+      {
+        "text": "`A.hi` runs twice, once for each path through the diamond.",
+        "correct": false,
+        "rationale": "Cooperative super() calls visit every class once; this is the point of the C3 order."
+      },
+      {
+        "text": "The program prints `D`, `B`, `A`, `C`.",
+        "correct": false,
+        "rationale": "A cannot come before C. The printed order is D, B, C, A."
+      }
+    ],
+    "explanation": "The classes B and C form a diamond below A. Because every hi() calls super().hi(), the calls follow the MRO D, B, C, A, so the output is D, B, C, A with each line once. In B.hi, super() resolves relative to type(self), which is why it reaches C for a D object. It does not mean 'my declared parent'."
+  },
+  {
+    "id": "4.5.2-10",
+    "kind": "gap",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.1",
+      "4.5.2.4",
+      "4.5.2.5"
+    ],
+    "stem": "Complete the code so that it prints `loud-short-base`.",
+    "code": "class Base:\n    def label(self):\n        return \"base\"\n\nclass Loud(Base):\n    def label(self):\n        return \"loud-\" + __BLANK1__.label()\n\nclass Short(Base):\n    def label(self):\n        return \"short-\" + super().label()\n\nclass Both(__BLANK2__):\n    pass\n\nprint(Both().label())",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "super()",
+          "Base",
+          "Short"
+        ],
+        "answer": "super()",
+        "rationale": "super() goes to the next class in the MRO of the object, which is Short for a Both; naming a class directly would need an explicit self argument and skip the cooperation."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "Loud, Short",
+          "Short, Loud",
+          "Loud, Base, Short"
+        ],
+        "answer": "Loud, Short",
+        "rationale": "Loud must come first so its label() is found first; Short then follows through super() and Base comes last."
+      }
+    ],
+    "output": "loud-short-base\n",
+    "explanation": "With Both(Loud, Short) the MRO is Both, Loud, Short, Base, object. Both has no label(), so Loud.label() runs; its super().label() reaches Short, whose super().label() reaches Base. That builds loud-short-base. Reversing the bases would give short-loud-base, and Base.label() or Short.label() written as a class call would fail for lack of an instance."
+  },
+  {
+    "id": "4.5.2-11",
+    "kind": "order",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.2",
+      "4.5.2.3"
+    ],
+    "stem": "The classes below are defined. Arrange the classes in the order Python searches them when it looks up a method on a `Kiosk` object.",
+    "mode": "values",
+    "lines": [
+      "Kiosk",
+      "Printer",
+      "Scanner",
+      "Device",
+      "object"
+    ],
+    "rationale": "Kiosk first, then its bases left to right (Printer, Scanner), then their shared parent Device, then object.",
+    "explanation": "The MRO of Kiosk(Printer, Scanner), where both Printer and Scanner inherit from Device, is Kiosk, Printer, Scanner, Device, object. Device is the top of the diamond, so it follows both of its subclasses.",
+    "code": "class Device: pass\nclass Printer(Device): pass\nclass Scanner(Device): pass\nclass Kiosk(Printer, Scanner): pass"
+  },
+  {
+    "id": "4.5.2-12",
+    "kind": "insert",
+    "objectiveId": "4.5.2",
+    "subpoints": [
+      "4.5.2.1",
+      "4.5.2.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `B x`?",
+    "code": "class A:\n    def who(self):\n        return \"A\"\n    def extra(self):\n        return \"x\"\n\nclass B:\n    def who(self):\n        return \"B\"\n\n# >>> INSERT <<<\n\nc = C()\nprint(c.who(), c.extra())",
+    "output": "B x\n",
+    "options": [
+      {
+        "text": "class C(A, B):\n    pass",
+        "correct": false,
+        "rationale": "A is searched first, so who() returns A."
+      },
+      {
+        "text": "class C(B):\n    pass",
+        "correct": false,
+        "rationale": "B has no extra(), so c.extra() raises AttributeError."
+      },
+      {
+        "text": "class C(B, A):\n    pass",
+        "correct": true,
+        "rationale": "B must come first for who(), and A must be a base as well so that extra() can be found."
+      },
+      {
+        "text": "class C(B, A, B):\n    pass",
+        "correct": false,
+        "rationale": "Listing a base twice is a TypeError (duplicate base class)."
+      }
+    ],
+    "explanation": "who() exists in both classes, so the base listed first wins; to get B the order must be B, A. extra() only exists in A, so A has to be among the bases too. A single base B lacks extra(), A first returns the wrong who(), and repeating B is not allowed."
+  }
+]

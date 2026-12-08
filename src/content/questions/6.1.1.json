@@ -1,0 +1,406 @@
+[
+  {
+    "id": "6.1.1-01",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.1",
+      "6.1.1.3"
+    ],
+    "stem": "In the following unit test, which part is the actual result?",
+    "code": "def add(a, b):\n    return a + b\n\nassert add(2, 3) == 5",
+    "explanation": "A test case pairs an input with an expected result. The unit under test is run with that input, and what it returns is the actual result. The assert compares the two: `add(2, 3)` is the actual result, `5` is the expected result.",
+    "options": [
+      {
+        "text": "`5`, the value written on the right of `==`",
+        "correct": false,
+        "rationale": "That is the expected result: the value the specification says the function should return."
+      },
+      {
+        "text": "`add(2, 3)`, the value the code really returns",
+        "correct": true,
+        "rationale": "The actual result is what the unit under test returns when it runs."
+      },
+      {
+        "text": "`==`, the comparison itself",
+        "correct": false,
+        "rationale": "The comparison decides pass or fail; it is neither the expected nor the actual result."
+      },
+      {
+        "text": "`assert`, the whole statement",
+        "correct": false,
+        "rationale": "assert performs the check and raises AssertionError on failure, but it is not a result."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-02",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.2",
+      "6.1.1.3"
+    ],
+    "stem": "Which assert statement stops the following program with an AssertionError?",
+    "code": "def is_adult(age):\n    return age > 18\n\nassert is_adult(30)\nassert not is_adult(10)\nassert is_adult(18)\nassert is_adult(19)\nprint(\"done\")",
+    "output": "",
+    "raises": "AssertionError",
+    "explanation": "A passing assert does nothing, so Python runs the asserts from top to bottom until one condition is False. `is_adult(30)`, `not is_adult(10)` and `is_adult(19)` all hold. `is_adult(18)` is False because the function uses `>` instead of `>=`, so the program stops with an AssertionError and never prints. The failing value is exactly the boundary of the rule, which is why boundary tests find such defects.",
+    "options": [
+      {
+        "text": "`assert is_adult(30)`",
+        "correct": false,
+        "rationale": "30 > 18 is True, so this assert passes silently."
+      },
+      {
+        "text": "`assert not is_adult(10)`",
+        "correct": false,
+        "rationale": "10 > 18 is False, so `not` makes the condition True and the assert passes."
+      },
+      {
+        "text": "`assert is_adult(19)`",
+        "correct": false,
+        "rationale": "19 > 18 is True, so this assert passes."
+      },
+      {
+        "text": "`assert is_adult(18)`",
+        "correct": true,
+        "rationale": "Age 18 is the boundary: `age > 18` is False for 18, so the assert fails. The spec says 18 counts as an adult, so `>` should be `>=`."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-03",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.2"
+    ],
+    "stem": "A function `discount(quantity)` gives 10 percent off when `quantity >= 10`. Which pair of test inputs best checks the boundary of this rule?",
+    "explanation": "Boundary values sit right at the edge of a rule. For `quantity >= 10` the edge is between 9 (no discount) and 10 (discount). Testing both shows whether the comparison and the constant are right. Values like 1, 100 or 20 are typical inputs and cannot reveal an off-by-one error.",
+    "options": [
+      {
+        "text": "9 and 10",
+        "correct": true,
+        "rationale": "These are the values on either side of the threshold, where an off-by-one mistake such as `>` instead of `>=` shows up."
+      },
+      {
+        "text": "1 and 100",
+        "correct": false,
+        "rationale": "These are far from the threshold; a wrong comparison operator would still pass both."
+      },
+      {
+        "text": "10 and 20",
+        "correct": false,
+        "rationale": "Both lie in the discounted range, so the test never checks the last value without a discount."
+      },
+      {
+        "text": "0 and 5",
+        "correct": false,
+        "rationale": "Both lie clearly below the threshold and exercise only the no-discount branch."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-04",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.3",
+      "6.1.1.5"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "def total(prices):\n    return sum(prices)\n\nresult = total([2, 3])\nassert result == 6, f\"expected 6, got {result}\"",
+    "output": "",
+    "raises": "AssertionError",
+    "explanation": "`total([2, 3])` returns 5. The assert compares it with the wrong expected value 6, so the condition is False. Python raises AssertionError and uses the text after the comma, built from the f-string, as the message. Such messages make a failed test readable: they show the expected and the actual result without opening the code.",
+    "options": [
+      {
+        "text": "It finishes silently, because the message after the comma replaces the check.",
+        "correct": false,
+        "rationale": "The message is only shown when the condition is False; it never replaces the condition."
+      },
+      {
+        "text": "It prints `expected 6, got 5` and then continues.",
+        "correct": false,
+        "rationale": "assert does not print; it raises AssertionError, which ends the program unless it is caught."
+      },
+      {
+        "text": "It stops with an AssertionError whose message is `expected 6, got 5`.",
+        "correct": true,
+        "rationale": "`total([2, 3])` is 5, so the condition `result == 6` is False and the text after the comma becomes the error message."
+      },
+      {
+        "text": "It stops with a ValueError, because 5 is not equal to 6.",
+        "correct": false,
+        "rationale": "A failed assert always raises AssertionError, not ValueError."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-05",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.4",
+      "6.1.1.5"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "cart = []\n\ndef test_add():\n    cart.append(\"tea\")\n    assert len(cart) == 1\n\ndef test_add_twice():\n    cart.append(\"tea\")\n    cart.append(\"cake\")\n    assert len(cart) == 2\n\ntest_add()\ntest_add_twice()\nprint(\"all passed\")",
+    "output": "",
+    "raises": "AssertionError",
+    "explanation": "The two tests share the list `cart`. `test_add` leaves `tea` in it. When `test_add_twice` runs, it appends two more items and the length is 3, not 2, so its assert fails. Each test should build its own data, so that it gives the same result alone or in any order. A test that passes alone but fails after another one is a sign of shared state.",
+    "options": [
+      {
+        "text": "Both tests pass and the program prints `all passed`.",
+        "correct": false,
+        "rationale": "The second test would only pass if it started with an empty cart, but state is left over from the first test."
+      },
+      {
+        "text": "`test_add` fails with an AssertionError, because the cart is empty.",
+        "correct": false,
+        "rationale": "`test_add` runs first and appends one item, so its assert holds."
+      },
+      {
+        "text": "The program stops with a NameError, because `cart` is defined outside the functions.",
+        "correct": false,
+        "rationale": "Functions can read module-level names; `append` also needs no `global` statement."
+      },
+      {
+        "text": "`test_add_twice` fails with an AssertionError, because `cart` still holds the item from the first test.",
+        "correct": true,
+        "rationale": "`cart` is a module-level list shared by both tests. After `test_add` it contains `tea`, so the second test ends with 3 items."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-06",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.5"
+    ],
+    "stem": "A developer changes a helper function and runs only the new test for it, which passes. A week later a different, older feature turns out to be broken by that change. Which practice would have caught this regression earlier?",
+    "explanation": "A regression is an old behaviour that breaks after a change. The new test only covers the new behaviour, so it cannot notice the damage. Rerunning the complete suite after each change runs the old tests too and reports the broken feature immediately, while the cause is still fresh.",
+    "options": [
+      {
+        "text": "Writing fewer asserts in each new test",
+        "correct": false,
+        "rationale": "The number of asserts in the new test says nothing about features that the new test does not cover."
+      },
+      {
+        "text": "Rerunning the whole test suite after every change",
+        "correct": true,
+        "rationale": "Old tests for old features fail as soon as the change breaks them, which is exactly what regression testing is for."
+      },
+      {
+        "text": "Deleting old tests once the features are released",
+        "correct": false,
+        "rationale": "That removes the safety net; old tests are what detect regressions."
+      },
+      {
+        "text": "Running the new test several times with the same input",
+        "correct": false,
+        "rationale": "A repeatable test gives the same result every time, so rerunning it adds no information about other features."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-07",
+    "kind": "single",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.4"
+    ],
+    "stem": "Which test is best focused on one specific behaviour of `slugify(title)`, a function that lowercases a title and replaces spaces with hyphens?",
+    "explanation": "A good unit test checks one behaviour with a known input and an expected result, so a failing test names the problem. Putting several unrelated rules into one test hides which one broke; printing instead of asserting never fails; random input makes a test unrepeatable.",
+    "options": [
+      {
+        "text": "`def test_lowercases(): assert slugify(\"Hello\") == \"hello\"`",
+        "correct": true,
+        "rationale": "It checks exactly one rule, so a failure points to one behaviour."
+      },
+      {
+        "text": "One test that checks lowercase, hyphens, an empty title, punctuation and a very long title in five asserts",
+        "correct": false,
+        "rationale": "Many unrelated rules in one test: the first failing assert hides the rest, and the failure does not say which behaviour broke."
+      },
+      {
+        "text": "`def test_slugify(): print(slugify(\"Hello World\"))`",
+        "correct": false,
+        "rationale": "Printing a value is not a test: nothing compares it with an expected result, so the test can never fail."
+      },
+      {
+        "text": "`def test_random(): assert slugify(random_title()) != \"\"`",
+        "correct": false,
+        "rationale": "A random input makes the test not repeatable, and the check is too weak to show a specific behaviour."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-08",
+    "kind": "multi",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.1",
+      "6.1.1.2"
+    ],
+    "stem": "Which statements about test cases are true? (Select TWO)",
+    "explanation": "A test case is an input with its expected result. The test passes when the actual result, what the code returns, equals the expected result. Good cases are repeatable, so avoid unseeded randomness and the current time. A suite groups many test cases, and passing tests never prove that no bug exists.",
+    "select": 2,
+    "options": [
+      {
+        "text": "A test suite is a single assert statement.",
+        "correct": false,
+        "rationale": "A test suite is a collection of test cases that are run together."
+      },
+      {
+        "text": "A repeatable test case gives the same result on every run, so it should not depend on random values or the current time.",
+        "correct": true,
+        "rationale": "Repeatability is a core requirement; unseeded randomness or the clock make results change from run to run."
+      },
+      {
+        "text": "A test case consists of a chosen input and the expected result for it.",
+        "correct": true,
+        "rationale": "This is the definition: input plus expected result, compared with the actual result."
+      },
+      {
+        "text": "The expected result is whatever the function returns when the test runs.",
+        "correct": false,
+        "rationale": "That is the actual result. The expected result comes from the specification, not from the code under test."
+      },
+      {
+        "text": "If all tests in a suite pass, the code is guaranteed to be free of bugs.",
+        "correct": false,
+        "rationale": "Tests only show that the checked cases work; untested cases may still fail."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-09",
+    "kind": "multi",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.3"
+    ],
+    "stem": "Which statements about the `assert` statement are true? (Select TWO)",
+    "explanation": "assert checks a condition: nothing happens when it is True, and AssertionError (with the optional message) is raised when it is False. Two traps: putting the condition and message in parentheses creates a tuple that is always True, and asserts are removed with `-O`, so user input must be checked with normal `if` statements and exceptions.",
+    "select": 2,
+    "options": [
+      {
+        "text": "`assert (False, \"message\")` raises an AssertionError, because the condition is False.",
+        "correct": false,
+        "rationale": "The parentheses build a non-empty tuple, which is always truthy, so this assert never fails (Python even warns about it)."
+      },
+      {
+        "text": "A passing assert does nothing and prints nothing.",
+        "correct": true,
+        "rationale": "When the condition is True, execution simply continues."
+      },
+      {
+        "text": "`assert` is the right tool to reject wrong input typed by a user, because it always runs.",
+        "correct": false,
+        "rationale": "Asserts can be switched off with the `-O` option, so they are for bugs and invariants, not for input validation."
+      },
+      {
+        "text": "A failed assert returns False to the caller and the program continues.",
+        "correct": false,
+        "rationale": "A failed assert raises an exception; it does not return a value."
+      },
+      {
+        "text": "`assert condition, \"message\"` raises an AssertionError with the message when the condition is False.",
+        "correct": true,
+        "rationale": "The text after the comma becomes the error message."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-10",
+    "kind": "gap",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.2",
+      "6.1.1.3"
+    ],
+    "stem": "Complete the boundary test for `clamp` so that the program prints `ok`.",
+    "code": "def clamp(value, low, high):\n    return max(low, min(value, high))\n\n__BLANK1__ clamp(15, 0, 10) == __BLANK2__\nprint(\"ok\")",
+    "explanation": "`clamp(15, 0, 10)` limits 15 to the range 0 to 10: `min(15, 10)` is 10 and `max(0, 10)` is 10. So the expected result is 10. The assert checks the comparison and stays silent, and then `ok` is printed. Expecting 15 would mean the function does not clamp; 0 would be the lower limit.",
+    "output": "ok\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "text",
+        "accept": [
+          "assert"
+        ],
+        "rationale": "The assert statement raises AssertionError if the comparison is False and is silent otherwise."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "0",
+          "10",
+          "15"
+        ],
+        "answer": "10",
+        "rationale": "15 is above the upper limit 10, so clamp returns the limit 10. Expecting 15 or 0 would fail the test."
+      }
+    ]
+  },
+  {
+    "id": "6.1.1-11",
+    "kind": "order",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.1",
+      "6.1.1.5"
+    ],
+    "stem": "Put the steps in order for fixing a defect that a unit test has revealed.",
+    "explanation": "A failed assert shows the expected and the actual result, which is the starting point for finding the cause. Only after the fix does it make sense to rerun the failing test. Rerunning the complete suite comes last, because a fix can break behaviour that other tests cover; this is how regressions are detected.",
+    "mode": "values",
+    "lines": [
+      "Run the test and read which assert failed, with the expected and the actual result",
+      "Find the cause of the difference in the function under test",
+      "Fix the function",
+      "Rerun the failing test to see that it passes now",
+      "Rerun the whole test suite to detect regressions"
+    ],
+    "rationale": "Read the failure first, then find the cause, then fix, then confirm with the test that failed, and finally run all tests to make sure the fix did not break another behaviour."
+  },
+  {
+    "id": "6.1.1-12",
+    "kind": "insert",
+    "objectiveId": "6.1.1",
+    "subpoints": [
+      "6.1.1.3",
+      "6.1.1.5"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `tests passed`?",
+    "code": "def first_word(text):\n    return text.split()[0]\n\n# >>> INSERT <<<\nprint(\"tests passed\")",
+    "explanation": "Only the first line states a correct expectation: `\"red green\".split()` is `['red', 'green']` and index 0 is `red`. The other asserts fail, with AssertionError for a wrong expected result and with IndexError for an empty string, an invalid input that the function does not handle.",
+    "options": [
+      {
+        "text": "assert first_word(\"red green\") == \"green\"",
+        "correct": false,
+        "rationale": "`green` is the second word, so the expected result is wrong and an AssertionError stops the program."
+      },
+      {
+        "text": "assert first_word(\"\") == \"\"",
+        "correct": false,
+        "rationale": "`\"\".split()` is an empty list, so indexing it raises IndexError: the function does not handle this input."
+      },
+      {
+        "text": "assert first_word(\"red green\") == \"red\"",
+        "correct": true,
+        "rationale": "The first word of `red green` is `red`, so the assert passes silently and the print runs."
+      },
+      {
+        "text": "assert first_word(\" red\") == \" red\"",
+        "correct": false,
+        "rationale": "`split()` drops the leading space, so the actual result is `red` and the assert fails."
+      }
+    ],
+    "output": "tests passed\n"
+  }
+]

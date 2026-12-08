@@ -1,0 +1,433 @@
+[
+  {
+    "id": "5.3.1-01",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.1",
+      "5.3.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "sq = lambda x: x * x\nprint(sq(4), sq(sq(2)))",
+    "options": [
+      {
+        "text": "8 4",
+        "correct": false,
+        "rationale": "Doubling instead of squaring: the lambda multiplies x by itself, it does not add it to itself."
+      },
+      {
+        "text": "16 8",
+        "correct": false,
+        "rationale": "The inner call sq(2) is 4, and the outer call squares that value again, giving 16, not 8."
+      },
+      {
+        "text": "16 16",
+        "correct": true,
+        "rationale": "sq(4) is 16, and sq(sq(2)) squares sq(2) = 4, which is 16 again."
+      },
+      {
+        "text": "16 4",
+        "correct": false,
+        "rationale": "Only the first call is right; the nested call squares the result of sq(2), it does not return it unchanged."
+      }
+    ],
+    "outputKey": true,
+    "output": "16 16\n",
+    "explanation": "The lambda returns x * x for whatever it receives. sq(4) is 16. In sq(sq(2)) the inner call gives 4, which is passed to the outer call, and 4 * 4 is 16. Both values are 16."
+  },
+  {
+    "id": "5.3.1-02",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.1"
+    ],
+    "stem": "Which of the following is a valid lambda definition?",
+    "options": [
+      {
+        "text": "f = lambda x, y: x + y",
+        "correct": true,
+        "rationale": "Correct: parameters, a colon and one expression whose value is returned."
+      },
+      {
+        "text": "f = lambda x, y: return x + y",
+        "correct": false,
+        "rationale": "A lambda body is a single expression, so the keyword `return` is a SyntaxError. The value is returned implicitly."
+      },
+      {
+        "text": "f = lambda (x, y): x + y",
+        "correct": false,
+        "rationale": "Parameters are written without brackets, as in a def; tuple parameters in brackets are not allowed in Python 3."
+      },
+      {
+        "text": "f = lambda x: y = x * 2",
+        "correct": false,
+        "rationale": "An assignment is a statement, not an expression, so it cannot be the body of a lambda."
+      }
+    ],
+    "explanation": "A lambda has the form `lambda parameters: expression`. The body must be exactly one expression, so `return` and assignment statements are not allowed, and the parameters are not wrapped in brackets."
+  },
+  {
+    "id": "5.3.1-03",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "words = [\"pear\", \"fig\", \"banana\", \"kiwi\"]\nprint(sorted(words, key=lambda w: len(w)))",
+    "options": [
+      {
+        "text": "['banana', 'pear', 'kiwi', 'fig']",
+        "correct": false,
+        "rationale": "This sorts by length from longest to shortest; without reverse=True the shortest word comes first."
+      },
+      {
+        "text": "['banana', 'fig', 'kiwi', 'pear']",
+        "correct": false,
+        "rationale": "This is the alphabetical order; the key function sorts by length, not by the word itself."
+      },
+      {
+        "text": "['fig', 'kiwi', 'pear', 'banana']",
+        "correct": false,
+        "rationale": "This breaks the tie between pear and kiwi alphabetically, but sorted() is stable and keeps their original order."
+      },
+      {
+        "text": "['fig', 'pear', 'kiwi', 'banana']",
+        "correct": true,
+        "rationale": "The key gives 4, 3, 6, 4. Sorted by key: fig (3), then pear and kiwi (4, in original order), then banana (6)."
+      }
+    ],
+    "outputKey": true,
+    "output": "['fig', 'pear', 'kiwi', 'banana']\n",
+    "explanation": "sorted() calls the lambda once per word and orders the words by the returned length: fig is 3, pear and kiwi are 4, banana is 6. The sort is stable, so pear stays before kiwi, as in the original list."
+  },
+  {
+    "id": "5.3.1-04",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "result = (lambda: print(\"ready\"))()\nprint(result)",
+    "options": [
+      {
+        "text": "ready",
+        "correct": false,
+        "rationale": "The second print() is also executed and shows the value stored in result."
+      },
+      {
+        "text": "ready\nNone",
+        "correct": true,
+        "rationale": "The call runs the lambda, which prints ready and returns what print() returns, None. That None is stored in result and printed."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The lambda is called immediately, so its print() runs first and writes ready."
+      },
+      {
+        "text": "ready\nready",
+        "correct": false,
+        "rationale": "The lambda does not return the printed text; it returns the value of the print() call."
+      }
+    ],
+    "outputKey": true,
+    "output": "ready\nNone\n",
+    "explanation": "The lambda is created and called at once. Its single expression is a call to print(), which writes `ready` and itself returns None. That None becomes the lambda's implicit result, stored in result, and the second print() shows it."
+  },
+  {
+    "id": "5.3.1-05",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.4"
+    ],
+    "stem": "Which situation is best handled with a `def` function rather than a lambda?",
+    "options": [
+      {
+        "text": "A one-time key function for `sorted()` that returns the second item of a tuple",
+        "correct": false,
+        "rationale": "This is the typical good use of a lambda: short, used once, right where it is needed."
+      },
+      {
+        "text": "A short function that adds 10, passed to `map()` once",
+        "correct": false,
+        "rationale": "A single-expression throwaway function passed once is what lambdas are designed for."
+      },
+      {
+        "text": "A function returning the larger of two numbers with a conditional expression",
+        "correct": false,
+        "rationale": "A conditional expression is still one expression, so a lambda can express it."
+      },
+      {
+        "text": "A function with a loop, several steps and a docstring that is used in many places of the program",
+        "correct": true,
+        "rationale": "Correct: statements such as loops are impossible in a lambda, and a name plus docstring helps readers when the function is reused."
+      }
+    ],
+    "explanation": "Prefer def when the logic needs statements, a docstring, a descriptive name, or is reused in several places. A short expression used once as an argument is what lambda is for."
+  },
+  {
+    "id": "5.3.1-06",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.2",
+      "5.3.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "ops = {\"inc\": lambda n: n + 1, \"dbl\": lambda n: n * 2}\nvalue = 5\nfor name in (\"inc\", \"dbl\", \"inc\"):\n    value = ops[name](value)\nprint(value)",
+    "options": [
+      {
+        "text": "12",
+        "correct": false,
+        "rationale": "This stops after the doubling; the loop runs three times, so the last increment is applied as well."
+      },
+      {
+        "text": "13",
+        "correct": true,
+        "rationale": "5 becomes 6, then 12, then 13: the lambdas are looked up by name and applied in order."
+      },
+      {
+        "text": "11",
+        "correct": false,
+        "rationale": "This applies the doubling first (10) and then only one increment; the order is inc, dbl, inc."
+      },
+      {
+        "text": "16",
+        "correct": false,
+        "rationale": "This doubles twice; there is only one dbl in the tuple."
+      }
+    ],
+    "outputKey": true,
+    "output": "13\n",
+    "explanation": "The dictionary stores lambdas as values. The loop applies them in the order inc, dbl, inc: 5 + 1 = 6, 6 * 2 = 12, 12 + 1 = 13."
+  },
+  {
+    "id": "5.3.1-07",
+    "kind": "single",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "f = lambda a, b=3: a * b\nprint(f(2), f(2, 4), f())",
+    "options": [
+      {
+        "text": "A `TypeError`, because `f()` does not supply the required argument `a`",
+        "correct": true,
+        "rationale": "Correct: the call f() fails with a TypeError before print() receives its arguments, so no output appears at all."
+      },
+      {
+        "text": "`6 8 0`",
+        "correct": false,
+        "rationale": "The parameter a has no default, so f() cannot be called without an argument."
+      },
+      {
+        "text": "`6 8` followed by a TypeError",
+        "correct": false,
+        "rationale": "print() evaluates all three calls before printing anything, so nothing is printed when the last call fails."
+      },
+      {
+        "text": "`6 8 3`",
+        "correct": false,
+        "rationale": "The default 3 belongs to b, not to a; f() still lacks a."
+      }
+    ],
+    "raises": "TypeError",
+    "explanation": "Only b has a default value, so f(2) is 2 * 3 = 6 and f(2, 4) is 8. The call f() is missing the required argument a and raises a TypeError. print() evaluates its arguments first, so it never prints anything."
+  },
+  {
+    "id": "5.3.1-08",
+    "kind": "multi",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.1",
+      "5.3.1.2",
+      "5.3.1.3"
+    ],
+    "stem": "Which statements about lambda functions are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A lambda can be stored in a list and called later with `items[0](value)`.",
+        "correct": true,
+        "rationale": "Functions are objects, so a lambda can be stored in a list, dictionary or variable and called later."
+      },
+      {
+        "text": "The value of the lambda's expression is returned automatically, without the keyword `return`.",
+        "correct": true,
+        "rationale": "The result of the single expression is the implicit return value."
+      },
+      {
+        "text": "A lambda body may contain several statements separated by semicolons.",
+        "correct": false,
+        "rationale": "The body must be one expression; statements cannot be chained in it."
+      },
+      {
+        "text": "A lambda must be assigned to a name before it can be passed to another function.",
+        "correct": false,
+        "rationale": "A lambda is an expression and can be passed directly, for example `sorted(data, key=lambda x: x[1])`."
+      },
+      {
+        "text": "A lambda cannot have default parameter values.",
+        "correct": false,
+        "rationale": "Lambdas accept defaults, `*args` and keyword parameters like a def function."
+      }
+    ],
+    "explanation": "A lambda is a normal function object: it can be stored, passed and called. Its single expression is returned implicitly. It cannot hold several statements, it does not need a name, and it supports default values."
+  },
+  {
+    "id": "5.3.1-09",
+    "kind": "multi",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.4"
+    ],
+    "stem": "In which cases is a named `def` function the better choice than a lambda? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "The logic needs a `for` loop and several steps.",
+        "correct": true,
+        "rationale": "Loops and other statements cannot appear in a lambda; a def function is the only option."
+      },
+      {
+        "text": "The function is used in several places and its purpose needs a name and a docstring.",
+        "correct": true,
+        "rationale": "A descriptive name and a docstring document the intent, and reusing a named function avoids repeating code."
+      },
+      {
+        "text": "The function adds 1 and is passed once to `map()`.",
+        "correct": false,
+        "rationale": "A one-expression function used once is a typical lambda."
+      },
+      {
+        "text": "The function is a sort key such as `lambda p: p[1]` used in a single call.",
+        "correct": false,
+        "rationale": "Short and used once, right where it is written: a lambda is fine here."
+      },
+      {
+        "text": "The function should not contain a `return` keyword.",
+        "correct": false,
+        "rationale": "A def function would need `return`, but this is not a reason to avoid a lambda; the implicit return is a feature of lambda."
+      }
+    ],
+    "explanation": "Choose def when the logic has several steps or statements, or when the function is reused and deserves a name and docstring. Tiny single-use expressions are the sweet spot of lambdas."
+  },
+  {
+    "id": "5.3.1-10",
+    "kind": "gap",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.1",
+      "5.3.1.2"
+    ],
+    "stem": "Complete the code so that it prints `3 x pens 1 x ink`.",
+    "code": "label = lambda name, qty=1: __BLANK1__\nprint(label(\"pens\", 3), label(\"ink\"))",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "f\"{qty} x {name}\"",
+          "return f\"{qty} x {name}\"",
+          "print(f\"{qty} x {name}\")"
+        ],
+        "answer": "f\"{qty} x {name}\"",
+        "rationale": "The body must be one expression whose value is returned implicitly; an f-string is such an expression."
+      }
+    ],
+    "output": "3 x pens 1 x ink\n",
+    "explanation": "The lambda body is a single expression, here an f-string, and its value is the result. `return` is not allowed inside a lambda, and print() would only display the text and make the lambda return None."
+  },
+  {
+    "id": "5.3.1-11",
+    "kind": "order",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.2",
+      "5.3.1.3"
+    ],
+    "stem": "Put the lines in order so the program builds two functions, applies both to the text and prints `hi!hi!`.",
+    "mode": "code",
+    "lines": [
+      "steps = []",
+      "steps.append(lambda s: s + \"!\")",
+      "steps.append(lambda s: s * 2)",
+      "text = \"hi\"",
+      "for f in steps:",
+      "    text = f(text)",
+      "print(text)"
+    ],
+    "rationale": "steps must exist before lambdas are appended to it, the lambdas must be appended in the order they should be applied, and the loop runs before the result is printed.",
+    "output": "hi!hi!\n",
+    "explanation": "The list is created first, then the two lambdas are appended: first add an exclamation mark, then repeat. The loop applies them in that order: `hi` becomes `hi!`, and then `hi!hi!`. Appending them the other way round would give `hihi!`.",
+    "altOrders": [
+      [
+        0,
+        1,
+        3,
+        2,
+        4,
+        5,
+        6
+      ],
+      [
+        0,
+        3,
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      [
+        3,
+        0,
+        1,
+        2,
+        4,
+        5,
+        6
+      ]
+    ]
+  },
+  {
+    "id": "5.3.1-12",
+    "kind": "insert",
+    "objectiveId": "5.3.1",
+    "subpoints": [
+      "5.3.1.2",
+      "5.3.1.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `cherry`, the longest word?",
+    "code": "words = [\"plum\", \"apple\", \"fig\", \"cherry\"]\n# >>> INSERT <<<\nprint(top)",
+    "options": [
+      {
+        "text": "top = max(words, key=len(w))",
+        "correct": false,
+        "rationale": "The name w does not exist outside a lambda, so this raises a NameError; key needs a function, not a call."
+      },
+      {
+        "text": "top = max(words, key=lambda w: w)",
+        "correct": false,
+        "rationale": "This compares the words themselves, so the alphabetically largest word, plum, wins."
+      },
+      {
+        "text": "top = max(words, lambda w: len(w))",
+        "correct": false,
+        "rationale": "The function must be passed as the keyword argument key; a second positional argument is not accepted by max() here."
+      },
+      {
+        "text": "top = max(words, key=lambda w: len(w))",
+        "correct": true,
+        "rationale": "The lambda gives each word's length, so max() returns the word with the greatest length, cherry."
+      }
+    ],
+    "output": "cherry\n",
+    "explanation": "max() with key=lambda w: len(w) compares the lengths 4, 5, 3 and 6 and returns the word with the largest one, cherry. Without the key, or with a key that returns the word, the words are compared alphabetically."
+  }
+]

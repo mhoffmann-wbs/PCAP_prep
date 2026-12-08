@@ -1,0 +1,345 @@
+[
+  {
+    "id": "x.1-01",
+    "kind": "single",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import math\nprint(math.floor(-3.2), math.ceil(-3.2), math.trunc(-3.2))",
+    "output": "-4 -3 -3\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "-3 -4 -4",
+        "correct": false,
+        "rationale": "This swaps the directions: for -3.2, \"down\" is -4 and \"up\" is -3."
+      },
+      {
+        "text": "-4 -3 -3",
+        "correct": true,
+        "rationale": "floor() goes toward minus infinity (-4), ceil() toward plus infinity (-3), and trunc() cuts off the fraction, which moves toward zero (-3)."
+      },
+      {
+        "text": "-4 -3 -4",
+        "correct": false,
+        "rationale": "trunc() does not round away from zero; it simply drops the .2, giving -3."
+      },
+      {
+        "text": "-3 -3 -3",
+        "correct": false,
+        "rationale": "This is what you get if floor() behaves like trunc(). They only agree for positive numbers."
+      }
+    ],
+    "explanation": "On the number line, -3.2 lies between -4 and -3. floor() picks the lower neighbour, -4. ceil() picks the upper one, -3. trunc() removes the fractional part, so it moves toward zero and also gives -3. For negative non-integers, floor() and trunc() therefore differ by one."
+  },
+  {
+    "id": "x.1-02",
+    "kind": "single",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.2",
+      "x.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import math\nprint(math.factorial(4) + math.hypot(6, 8))",
+    "output": "34.0\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "34",
+        "correct": false,
+        "rationale": "hypot() always returns a float, so the sum is a float and prints with \".0\"."
+      },
+      {
+        "text": "38.0",
+        "correct": false,
+        "rationale": "This adds the legs (6 + 8 = 14) instead of using the Pythagorean theorem: sqrt(36 + 64) = 10.0."
+      },
+      {
+        "text": "16.0",
+        "correct": false,
+        "rationale": "This uses 3! = 6 instead of 4! = 24."
+      },
+      {
+        "text": "34.0",
+        "correct": true,
+        "rationale": "factorial(4) is the int 24 and hypot(6, 8) is the float 10.0; int plus float is the float 34.0."
+      }
+    ],
+    "explanation": "factorial(4) is 4 * 3 * 2 * 1 = 24 and is an int. hypot(6, 8) is sqrt(6*6 + 8*8) = sqrt(100) = 10.0, a float. Adding an int and a float gives a float, 34.0."
+  },
+  {
+    "id": "x.1-03",
+    "kind": "single",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.2",
+      "x.1.4"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "import math\nprint(math.factorial(-3))",
+    "raises": "ValueError",
+    "options": [
+      {
+        "text": "It raises a ValueError because factorial() is not defined for negative values.",
+        "correct": true,
+        "rationale": "Negative integers are the right type but an invalid value, which is a ValueError."
+      },
+      {
+        "text": "It prints -6, because 3 * 2 * 1 is negated.",
+        "correct": false,
+        "rationale": "factorial() never returns a negative result and does not accept negative arguments."
+      },
+      {
+        "text": "It raises a TypeError because the argument is negative.",
+        "correct": false,
+        "rationale": "The argument is an int, which is the right type. A wrong value, not a wrong type, causes the error, so it is a ValueError."
+      },
+      {
+        "text": "It prints 1, because factorial() of any number below 1 is 1.",
+        "correct": false,
+        "rationale": "Only factorial(0) is 1. Negative numbers are rejected."
+      }
+    ],
+    "explanation": "math.factorial() accepts non-negative integers only. -3 is an int, so the type is fine, but the value is outside the function's domain, which Python reports as ValueError (\"factorial() not defined for negative values\"). A TypeError would appear for a float such as 3.5 or for a string."
+  },
+  {
+    "id": "x.1-04",
+    "kind": "single",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.4",
+      "x.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import math\nprint(type(math.sqrt(25)).__name__, type(math.floor(2.7)).__name__)",
+    "output": "float int\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "int int",
+        "correct": false,
+        "rationale": "sqrt(25) is exactly 5, but the function still returns the float 5.0."
+      },
+      {
+        "text": "float float",
+        "correct": false,
+        "rationale": "floor(), ceil() and trunc() return int objects, not floats."
+      },
+      {
+        "text": "float int",
+        "correct": true,
+        "rationale": "sqrt() always returns a float (5.0), while floor() returns an int (2)."
+      },
+      {
+        "text": "int float",
+        "correct": false,
+        "rationale": "This reverses the two result types."
+      }
+    ],
+    "explanation": "sqrt() and hypot() return floats even when the result is a whole number, so math.sqrt(25) is 5.0. The rounding functions floor(), ceil() and trunc() return ints, so floor(2.7) is 2."
+  },
+  {
+    "id": "x.1-05",
+    "kind": "single",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.3",
+      "x.1.4"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "import math\nprint(\"start\")\nprint(math.sqrt(-4))\nprint(\"end\")",
+    "output": "start\n",
+    "raises": "ValueError",
+    "options": [
+      {
+        "text": "It prints start, nan and end.",
+        "correct": false,
+        "rationale": "math.sqrt() does not return nan for negative input; it raises an exception."
+      },
+      {
+        "text": "It prints start and then raises a ValueError for math.sqrt(-4).",
+        "correct": true,
+        "rationale": "The square root of a negative number is outside the domain of math.sqrt(), which raises ValueError (\"math domain error\" style)."
+      },
+      {
+        "text": "It prints start, 2j and end, because math switches to complex numbers for negative input.",
+        "correct": false,
+        "rationale": "Complex results come from the cmath module, not from math."
+      },
+      {
+        "text": "It raises a TypeError before anything is printed.",
+        "correct": false,
+        "rationale": "Nothing is wrong with the type of -4, and the first print() runs before the failing call."
+      }
+    ],
+    "explanation": "The first print() runs, so start appears. math.sqrt() works on real numbers only, so a negative argument is an invalid value and raises ValueError. The program stops there, so end is never printed. The cmath module would return a complex number instead."
+  },
+  {
+    "id": "x.1-06",
+    "kind": "multi",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.1",
+      "x.1.4"
+    ],
+    "stem": "Which of the following expressions evaluate to -3? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "math.floor(-2.5)",
+        "correct": true,
+        "rationale": "floor() moves toward minus infinity, from -2.5 down to -3."
+      },
+      {
+        "text": "math.ceil(-3.5)",
+        "correct": true,
+        "rationale": "ceil() moves toward plus infinity, from -3.5 up to -3."
+      },
+      {
+        "text": "math.trunc(-2.9)",
+        "correct": false,
+        "rationale": "trunc() cuts off the fraction and gives -2."
+      },
+      {
+        "text": "math.ceil(-2.5)",
+        "correct": false,
+        "rationale": "ceil() goes up, to -2."
+      },
+      {
+        "text": "math.floor(-3.5)",
+        "correct": false,
+        "rationale": "floor() goes down, to -4."
+      }
+    ],
+    "explanation": "Check each call against the number line. floor(-2.5) is -3 and ceil(-3.5) is -3. trunc(-2.9) and ceil(-2.5) both give -2, and floor(-3.5) gives -4. All five calls return an int."
+  },
+  {
+    "id": "x.1-07",
+    "kind": "gap",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.2",
+      "x.1.3"
+    ],
+    "stem": "Complete the code so that it prints the length of the hypotenuse of a right triangle with legs 3 and 4, and then the factorial of 3.",
+    "code": "import math\nprint(math.__BLANK1__(3, 4))\nprint(math.__BLANK2__(3))",
+    "output": "5.0\n6\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "hypot",
+          "sqrt",
+          "factorial"
+        ],
+        "answer": "hypot",
+        "rationale": "hypot(a, b) returns sqrt(a*a + b*b), here 5.0. sqrt() takes one argument."
+      },
+      {
+        "n": 2,
+        "kind": "text",
+        "accept": [
+          "factorial"
+        ],
+        "rationale": "factorial(3) is 3 * 2 * 1 = 6."
+      }
+    ],
+    "explanation": "hypot(3, 4) is sqrt(9 + 16) = 5.0, a float. factorial(3) is 6, an int. sqrt() would raise a TypeError with two arguments."
+  },
+  {
+    "id": "x.1-08",
+    "kind": "order",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.1",
+      "x.1.3"
+    ],
+    "stem": "Put the lines in order so the program prints 3, the diagonal of a 3 by 4 rectangle halved and rounded up.",
+    "mode": "code",
+    "lines": [
+      "import math",
+      "width = 3",
+      "height = 4",
+      "diagonal = math.hypot(width, height)",
+      "print(math.ceil(diagonal / 2))"
+    ],
+    "altOrders": [
+      [
+        0,
+        2,
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        0,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        0,
+        3,
+        4
+      ],
+      [
+        2,
+        0,
+        1,
+        3,
+        4
+      ],
+      [
+        2,
+        1,
+        0,
+        3,
+        4
+      ]
+    ],
+    "output": "3\n",
+    "rationale": "The module and both sides must exist before hypot() uses them, and the result must exist before it is rounded and printed. The first three lines can come in any order.",
+    "explanation": "hypot(3, 4) is 5.0, half of it is 2.5, and ceil(2.5) is 3. The import and the two assignments are independent of each other, but all three must come before the hypot() line."
+  },
+  {
+    "id": "x.1-09",
+    "kind": "insert",
+    "objectiveId": "x.1",
+    "subpoints": [
+      "x.1.1"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print -8?",
+    "code": "import math\nbalance = -7.4\n# >>> INSERT <<<\nprint(result)",
+    "output": "-8\n",
+    "options": [
+      {
+        "text": "result = math.ceil(balance)",
+        "correct": false,
+        "rationale": "ceil() moves toward plus infinity and gives -7."
+      },
+      {
+        "text": "result = math.trunc(balance)",
+        "correct": false,
+        "rationale": "trunc() drops the fraction and gives -7."
+      },
+      {
+        "text": "result = math.floor(balance)",
+        "correct": true,
+        "rationale": "floor() moves toward minus infinity, so -7.4 becomes -8."
+      },
+      {
+        "text": "result = int(balance)",
+        "correct": false,
+        "rationale": "int() also truncates toward zero, giving -7."
+      }
+    ],
+    "explanation": "Only floor() rounds a negative number away from zero here. ceil(), trunc() and int() all end up at -7, because they move toward zero or up."
+  }
+]

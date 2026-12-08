@@ -1,0 +1,417 @@
+[
+  {
+    "id": "4.1.2-01",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.1"
+    ],
+    "stem": "Consider the class below. Which statement about it is correct?",
+    "code": "class Lamp:\n    def __init__(self):\n        self.on = False\n\n    def toggle(self):\n        self.on = not self.on",
+    "options": [
+      {
+        "text": "`toggle` is an attribute holding data, and `on` is a method.",
+        "correct": false,
+        "rationale": "The roles are reversed: `toggle` is a function defined in the class, so it is a method."
+      },
+      {
+        "text": "`on` is part of the object's state; `toggle` is its behavior.",
+        "correct": true,
+        "rationale": "State is the data an object holds right now (`on`); behavior is what it can do (`toggle`, a method)."
+      },
+      {
+        "text": "`Lamp` is an object, and `toggle` is a class.",
+        "correct": false,
+        "rationale": "Lamp is the class (the blueprint); objects are created by calling it."
+      },
+      {
+        "text": "`on` and `toggle` are both methods, because both are defined inside the class.",
+        "correct": false,
+        "rationale": "`on` is assigned data, not a function, so it is an attribute rather than a method."
+      }
+    ],
+    "explanation": "An attribute that holds data, such as `on`, contributes to the object's state. A function defined in the class, such as `toggle`, is a method and describes behavior. `Lamp` itself is the class, and each `Lamp()` call creates an object (instance)."
+  },
+  {
+    "id": "4.1.2-02",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Bicycle:\n    wheels = 2\n\n    def __init__(self, color):\n        self.color = color\n\nred = Bicycle(\"red\")\nBike = Bicycle\nspare = Bike(\"green\")\nalias = red\nprint(Bike is Bicycle, alias is red, spare is red)",
+    "output": "True True False\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True False",
+        "correct": true,
+        "rationale": "`Bike` is a second name for the class, `alias` a second name for the instance, and `spare` is a new instance."
+      },
+      {
+        "text": "False True False",
+        "correct": false,
+        "rationale": "`Bike = Bicycle` gives the class another name; it does not create a new class, so the first test is True."
+      },
+      {
+        "text": "True False False",
+        "correct": false,
+        "rationale": "`alias = red` copies the reference, so both names refer to one instance and the test is True."
+      },
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "`Bike(\"green\")` calls the class and creates a new instance, so `spare` is a different object from `red`."
+      }
+    ],
+    "explanation": "Assigning a class to a new name creates no new class, so `Bike is Bicycle` is True. Assigning an instance to a new name copies the reference, so `alias is red` is True. `Bike(\"green\")` has parentheses and therefore builds a new instance, which is a different object from `red`."
+  },
+  {
+    "id": "4.1.2-03",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.3",
+      "4.1.2.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Lamp:\n    def __init__(self):\n        self.on = False\n\nlamp = Lamp\nprint(lamp.on)",
+    "raises": "AttributeError",
+    "options": [
+      {
+        "text": "It prints `False`.",
+        "correct": false,
+        "rationale": "`__init__` never ran: `Lamp` without parentheses is only another name for the class, not an instance."
+      },
+      {
+        "text": "It prints `True`.",
+        "correct": false,
+        "rationale": "No code sets `on` to True anywhere."
+      },
+      {
+        "text": "It raises an `AttributeError`.",
+        "correct": true,
+        "rationale": "`on` is created by `__init__` on instances; the class itself has no attribute `on`."
+      },
+      {
+        "text": "It raises a `TypeError` because `Lamp` was not called.",
+        "correct": false,
+        "rationale": "Referring to a class without calling it is legal; the failure happens at the attribute lookup instead."
+      }
+    ],
+    "explanation": "`lamp = Lamp` stores a reference to the class, so no instance exists and `__init__` has not run. The attribute `on` exists only on instances, so looking it up on the class raises an AttributeError. Writing `Lamp()` with parentheses would create the instance."
+  },
+  {
+    "id": "4.1.2-04",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\nd = Dog()\nprint(isinstance(d, Animal), isinstance(Animal(), Dog), issubclass(Dog, Animal))",
+    "output": "True False True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "A plain Animal is not a Dog; the relationship does not run from superclass to subclass."
+      },
+      {
+        "text": "False False True",
+        "correct": false,
+        "rationale": "A Dog instance is also an instance of its superclass Animal, so the first test is True."
+      },
+      {
+        "text": "True False False",
+        "correct": false,
+        "rationale": "`issubclass(Dog, Animal)` is True because Dog was declared with Animal as its superclass."
+      },
+      {
+        "text": "True False True",
+        "correct": true,
+        "rationale": "A Dog is an Animal, an Animal is not a Dog, and Dog is a subclass of Animal."
+      }
+    ],
+    "explanation": "`isinstance` follows inheritance: a Dog object is also an Animal object, so the first test is True. An Animal object is not a Dog, so the second is False. `issubclass(Dog, Animal)` checks the classes themselves and is True."
+  },
+  {
+    "id": "4.1.2-05",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.2",
+      "4.1.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Bicycle:\n    pass\n\nred = Bicycle()\nprint(type(red) is Bicycle, type(Bicycle).__name__, red is Bicycle)",
+    "output": "True type False\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False Bicycle False",
+        "correct": false,
+        "rationale": "`type(red)` returns the class `Bicycle`, so the first test is True; `type(Bicycle)` is `type`."
+      },
+      {
+        "text": "True Bicycle False",
+        "correct": false,
+        "rationale": "The class of the class `Bicycle` is `type`, not `Bicycle`."
+      },
+      {
+        "text": "True type False",
+        "correct": true,
+        "rationale": "`type(red)` is the class itself, `type(Bicycle)` is `type` (a class is an object too), and an instance is not its class."
+      },
+      {
+        "text": "True type True",
+        "correct": false,
+        "rationale": "An instance and its class are different objects, so `red is Bicycle` is False."
+      }
+    ],
+    "explanation": "`type(red)` gives the class the object was built from, so comparing it with `Bicycle` is True. A class is itself an object, and its type is `type`. The instance `red` and the class `Bicycle` are different objects."
+  },
+  {
+    "id": "4.1.2-06",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.3",
+      "4.1.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Book:\n    shelf = \"A1\"\n\n    def __init__(self, title):\n        self.title = title\n\na = Book(\"Dune\")\nb = a\nb.title = \"Emma\"\nprint(a.title, a.shelf)",
+    "output": "Emma A1\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "Dune A1",
+        "correct": false,
+        "rationale": "`b = a` does not copy the object; both names refer to the same instance, so the change is visible through `a`."
+      },
+      {
+        "text": "Emma A1",
+        "correct": true,
+        "rationale": "`a` and `b` are two names for one object, and `a.shelf` is found in the class."
+      },
+      {
+        "text": "Emma shelf",
+        "correct": false,
+        "rationale": "`shelf` is a class attribute; `a.shelf` reads its value, not the name."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "`a` has no `shelf` of its own, but Python continues the lookup in the class, where it exists."
+      }
+    ],
+    "explanation": "`b = a` copies the reference, not the object, so `b.title = \"Emma\"` changes the one shared instance and `a.title` shows \"Emma\". `a.shelf` is not an instance attribute, so the lookup continues in the class and finds \"A1\"."
+  },
+  {
+    "id": "4.1.2-07",
+    "kind": "single",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.4",
+      "4.1.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Bicycle:\n    wheels = 2\n\n    def __init__(self, color):\n        self.color = color\n\nred = Bicycle(\"red\")\nblue = Bicycle(\"blue\")\nBicycle.wheels = 3\nred.color = \"pink\"\nprint(red.wheels, blue.wheels, red.color, blue.color)",
+    "output": "3 3 pink blue\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "2 2 pink blue",
+        "correct": false,
+        "rationale": "The assignment to `Bicycle.wheels` changes the shared class attribute that both instances read."
+      },
+      {
+        "text": "3 3 pink pink",
+        "correct": false,
+        "rationale": "`color` is an instance attribute; changing it on `red` does not affect `blue`."
+      },
+      {
+        "text": "3 3 red blue",
+        "correct": false,
+        "rationale": "The assignment `red.color = \"pink\"` replaces red's own color."
+      },
+      {
+        "text": "3 3 pink blue",
+        "correct": true,
+        "rationale": "The class attribute is shared (both see 3), the instance attribute belongs to one object."
+      }
+    ],
+    "explanation": "`wheels` lives in the class, so after `Bicycle.wheels = 3` both instances read 3. `color` is stored per instance: `red.color = \"pink\"` changes only red's attribute, and blue keeps \"blue\"."
+  },
+  {
+    "id": "4.1.2-08",
+    "kind": "multi",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.1",
+      "4.1.2.2"
+    ],
+    "stem": "Which statements about classes and objects are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A class describes what its instances look like and can do; each instance is a separate object.",
+        "correct": true,
+        "rationale": "A class is the blueprint; instances are the things built from it."
+      },
+      {
+        "text": "Calling a class, as in `Lamp()`, creates a new instance.",
+        "correct": true,
+        "rationale": "Calling the class builds an instance, and each call builds a different one."
+      },
+      {
+        "text": "Writing `lamp = Lamp` creates an instance of `Lamp`.",
+        "correct": false,
+        "rationale": "Without parentheses it only gives the class a second name."
+      },
+      {
+        "text": "Two instances of the same class always share all of their attributes.",
+        "correct": false,
+        "rationale": "Instance attributes belong to one object each; only class attributes are shared."
+      },
+      {
+        "text": "A method is a piece of data stored in an object, and it makes up the object's state.",
+        "correct": false,
+        "rationale": "A method is a function that defines behavior; state is made of data attributes."
+      }
+    ],
+    "explanation": "A class is the blueprint, and calling it produces instances. Each instance has its own state in its own attributes. A name without parentheses refers to the class itself, and methods are behavior rather than state."
+  },
+  {
+    "id": "4.1.2-09",
+    "kind": "multi",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.5"
+    ],
+    "stem": "Given the classes below, which expressions evaluate to `True`? (Select TWO)",
+    "code": "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\nd = Dog()",
+    "select": 2,
+    "options": [
+      {
+        "text": "`isinstance(d, Animal)`",
+        "correct": true,
+        "rationale": "A Dog instance is also an instance of its superclass."
+      },
+      {
+        "text": "`issubclass(Dog, Animal)`",
+        "correct": true,
+        "rationale": "Dog was declared with Animal as its superclass."
+      },
+      {
+        "text": "`issubclass(Animal, Dog)`",
+        "correct": false,
+        "rationale": "The relationship does not run from the superclass to the subclass."
+      },
+      {
+        "text": "`type(d) is Animal`",
+        "correct": false,
+        "rationale": "`type(d)` is exactly `Dog`; type() does not report superclasses."
+      },
+      {
+        "text": "`isinstance(Animal(), Dog)`",
+        "correct": false,
+        "rationale": "A plain Animal is not an instance of the subclass."
+      }
+    ],
+    "explanation": "`isinstance` accepts instances of subclasses, and `issubclass(Dog, Animal)` is True. The reverse checks are False, and `type(d)` is exactly the class the object was created from, which is Dog."
+  },
+  {
+    "id": "4.1.2-10",
+    "kind": "gap",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.5"
+    ],
+    "stem": "Complete the code so that it prints `True` twice: first for the object-to-class check, then for the class-to-superclass check.",
+    "code": "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\nd = Dog()\nprint(__BLANK1__(d, Dog))\nprint(__BLANK2__(Dog, Animal))",
+    "output": "True\nTrue\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "isinstance",
+          "issubclass",
+          "type"
+        ],
+        "answer": "isinstance",
+        "rationale": "isinstance() takes an object and a class; issubclass() would reject an instance with a TypeError."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "issubclass",
+          "isinstance",
+          "type"
+        ],
+        "answer": "issubclass",
+        "rationale": "issubclass() compares two classes; isinstance(Dog, Animal) would be False because Dog is a class, not an Animal instance."
+      }
+    ],
+    "explanation": "`isinstance(obj, cls)` asks whether an object is an instance of a class. `issubclass(cls, parent)` asks whether one class derives from another. Mixing them up gives a TypeError (an instance passed to issubclass) or the wrong answer False (a class passed to isinstance)."
+  },
+  {
+    "id": "4.1.2-11",
+    "kind": "order",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.4"
+    ],
+    "stem": "Put the lines in order so the program prints `250 300`.",
+    "mode": "code",
+    "lines": [
+      "class Mug:",
+      "    size = 300",
+      "mug = Mug()",
+      "mug.size = 250",
+      "print(mug.size, Mug.size)"
+    ],
+    "output": "250 300\n",
+    "rationale": "The class comes first, then the instance, then the assignment through the instance, and finally the print.",
+    "explanation": "`size = 300` is a class attribute. `mug.size = 250` creates an instance attribute on `mug` that hides the class attribute, so `mug.size` is 250 while `Mug.size` is still 300. The assignment must come after the instance exists and before the print."
+  },
+  {
+    "id": "4.1.2-12",
+    "kind": "insert",
+    "objectiveId": "4.1.2",
+    "subpoints": [
+      "4.1.2.5",
+      "4.1.2.4"
+    ],
+    "stem": "Which code, inserted at the marked spot, makes the program print `2 True`?",
+    "code": "class Bicycle:\n    wheels = 2\n\n# >>> INSERT <<<\n\ne = Electric()\nprint(e.wheels, isinstance(e, Bicycle))",
+    "output": "2 True\n",
+    "options": [
+      {
+        "text": "class Electric:\n    pass",
+        "correct": false,
+        "rationale": "Without the superclass, Electric has no `wheels` and the lookup raises an AttributeError."
+      },
+      {
+        "text": "class Electric(Bicycle):\n    pass",
+        "correct": true,
+        "rationale": "Electric inherits `wheels` from Bicycle, and its instances are also Bicycle instances."
+      },
+      {
+        "text": "class Electric(Bicycle()):\n    pass",
+        "correct": false,
+        "rationale": "The base must be the class, not an instance; an instance cannot serve as a base class."
+      },
+      {
+        "text": "class Bicycle(Electric):\n    pass",
+        "correct": false,
+        "rationale": "This redefines Bicycle and refers to Electric before it exists, which raises a NameError."
+      }
+    ],
+    "explanation": "`class Electric(Bicycle)` makes Electric a subclass of Bicycle. `e.wheels` is found by climbing from the instance to Electric to Bicycle, and `isinstance(e, Bicycle)` is True because subclass instances are also superclass instances."
+  }
+]

@@ -1,0 +1,405 @@
+[
+  {
+    "id": "6.3.2-01",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.1"
+    ],
+    "stem": "What does the human-in-the-loop (HITL) approach mean when using AI-generated code?",
+    "explanation": "Human-in-the-loop places a person between the tool and the project. The person reads the code, runs and tests it, fixes or rejects it, and approves it before it is used. The assistant produces text that looks right; it does not run or verify it.",
+    "options": [
+      {
+        "text": "The assistant reviews its own code and approves it automatically, because it knows its own code better than any other reviewer.",
+        "correct": false,
+        "rationale": "That removes the human; HITL means a person is the check."
+      },
+      {
+        "text": "A person reviews, validates and approves the generated output before it is used.",
+        "correct": true,
+        "rationale": "The tool proposes and a human decides."
+      },
+      {
+        "text": "The code is used as soon as it compiles, and a human is informed later.",
+        "correct": false,
+        "rationale": "The review has to happen before use, not after."
+      },
+      {
+        "text": "Only experts may ask the assistant questions.",
+        "correct": false,
+        "rationale": "HITL is about approving outputs, not about who is allowed to ask."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-02",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.3",
+      "6.3.2.2"
+    ],
+    "stem": "An assistant's code passes the one sample input you tried, and the deadline is close. What should you do before merging it?",
+    "explanation": "Generated code can look right and pass an example while failing elsewhere. HITL means executing it with more cases, particularly edge cases, and reviewing it for correctness, readability, security and requirements before it enters the project. Time pressure raises the risk but does not move the responsibility.",
+    "options": [
+      {
+        "text": "Merge it, because passing the sample proves that the code is correct; the assistant would not suggest code that fails on other inputs.",
+        "correct": false,
+        "rationale": "A single passing case does not show correctness for other inputs."
+      },
+      {
+        "text": "Merge it now and test it in production later.",
+        "correct": false,
+        "rationale": "Users would find the defects instead of the developer."
+      },
+      {
+        "text": "Ask the assistant to confirm that its code is correct and merge if it says yes.",
+        "correct": false,
+        "rationale": "The tool's confidence is not evidence; only tests and review are."
+      },
+      {
+        "text": "Run it against more tests, including edge cases, and review it for security and the stated requirements.",
+        "correct": true,
+        "rationale": "One passing sample says little; the deadline does not remove the responsibility to validate."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-03",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.2",
+      "6.3.2.3"
+    ],
+    "stem": "A paging function was generated for pages that start at 1. Pages of size 3 over the list 1 to 7 are expected: page 1 is [1, 2, 3]. What is the output of the following code?",
+    "code": "def page(items, size, number):\n    return items[number * size:(number + 1) * size]\n\nprint(page(list(range(1, 8)), 3, 1))",
+    "output": "[4, 5, 6]\n",
+    "explanation": "For `number = 1` and `size = 3` the slice is `items[3:6]`, which is `[4, 5, 6]`. A 1-based page should start at `(number - 1) * size`. The code looks plausible and has the right shape, which is why it must be executed with a known answer: a quick test of page 1 reveals the defect immediately.",
+    "options": [
+      {
+        "text": "[4, 5, 6]",
+        "correct": true,
+        "rationale": "The slice starts at `number * size`, which is 3 for page 1, so it skips the first page: an off-by-one defect for 1-based pages."
+      },
+      {
+        "text": "[1, 2, 3]",
+        "correct": false,
+        "rationale": "That is the expected page 1, but the generated code returns the second page."
+      },
+      {
+        "text": "[3, 4, 5]",
+        "correct": false,
+        "rationale": "The slice starts at index 3 and has three elements, 4 to 6."
+      },
+      {
+        "text": "[]",
+        "correct": false,
+        "rationale": "The list has seven items, so the slice at index 3 is not empty."
+      }
+    ],
+    "outputKey": true
+  },
+  {
+    "id": "6.3.2-04",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.4",
+      "6.3.2.3"
+    ],
+    "stem": "An assistant suggested the code below to remove duplicates. What happens when it runs, and what is the correct reaction?",
+    "code": "names = [\"tea\", \"cake\", \"tea\"]\nprint(names.unique())",
+    "output": "",
+    "raises": "AttributeError",
+    "explanation": "Lists have no method called `unique`; the call fails at run time with AttributeError. Assistants sometimes name functions or methods that do not exist (hallucinations) in a confident tone. Verify with the official documentation and by running the code. For this task a real approach is `list(dict.fromkeys(names))`.",
+    "options": [
+      {
+        "text": "It prints `['tea', 'cake']`, because the assistant knows the language well enough to name only methods that really exist and would never invent one.",
+        "correct": false,
+        "rationale": "The method does not exist, so nothing is printed."
+      },
+      {
+        "text": "It prints `['tea', 'cake', 'tea']`, because unknown methods are ignored.",
+        "correct": false,
+        "rationale": "Python raises an exception for an unknown attribute; it does not ignore it."
+      },
+      {
+        "text": "An AttributeError is raised, because lists have no `unique` method; check the documentation before trusting a method the tool names.",
+        "correct": true,
+        "rationale": "The tool invented a method. Technical claims must be verified in the documentation and by running the code."
+      },
+      {
+        "text": "A SyntaxError is raised, because the method name is wrong.",
+        "correct": false,
+        "rationale": "The grammar is fine; the missing attribute is found when the line runs, as an AttributeError."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-05",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.5"
+    ],
+    "stem": "A developer wants help with a failing database login and is about to paste the connection string `db://admin:S3cret@10.0.0.5/shop` into an AI assistant. What is the right action?",
+    "explanation": "Passwords, keys, personal data and proprietary code must not be sent to an AI tool you are not allowed to share them with. A placeholder such as `db://user:PASSWORD@HOST/shop` plus the relevant lines of the error message give the assistant what it needs.",
+    "options": [
+      {
+        "text": "Paste it as it is, because the tool needs the real values to help, and the conversation is private anyway.",
+        "correct": false,
+        "rationale": "The tool does not need the real password, and the text may leave your control."
+      },
+      {
+        "text": "Paste it, but delete the conversation afterwards.",
+        "correct": false,
+        "rationale": "Once shared, you cannot rely on getting the information back."
+      },
+      {
+        "text": "Paste only the password, because the host name is harmless.",
+        "correct": false,
+        "rationale": "The password is the most sensitive part."
+      },
+      {
+        "text": "Replace the password and host with placeholders and share only the relevant part of the error message.",
+        "correct": true,
+        "rationale": "Credentials must not be shared; the error and the code structure are usually enough."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-06",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.4"
+    ],
+    "stem": "The assistant says that `import csvtools` from the standard library reads CSV files with one call. What happens when the following code runs, and what should you do?",
+    "code": "import csvtools\n\nprint(\"ready\")",
+    "output": "",
+    "raises": "ModuleNotFoundError",
+    "explanation": "Importing a module that does not exist raises ModuleNotFoundError (a kind of ImportError). Verify every module, function and API an assistant names, in the official documentation and by running a small test. The standard-library module for CSV files is `csv`.",
+    "options": [
+      {
+        "text": "A ModuleNotFoundError is raised; check the documentation, and use the real `csv` module.",
+        "correct": true,
+        "rationale": "Claims about modules must be verified; the standard library module is called `csv`."
+      },
+      {
+        "text": "It prints `ready`, because the assistant would not name a module that does not exist.",
+        "correct": false,
+        "rationale": "Assistants can invent plausible module names."
+      },
+      {
+        "text": "It prints `ready`, because Python imports missing modules from the internet.",
+        "correct": false,
+        "rationale": "Python does not download modules; a missing module raises an error."
+      },
+      {
+        "text": "A TypeError is raised, because the module needs arguments.",
+        "correct": false,
+        "rationale": "The failure occurs while importing, before anything is called."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-07",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.6"
+    ],
+    "stem": "Code generated by an assistant is approved by a developer and deployed. It later fails in production. Who is responsible?",
+    "explanation": "Under HITL, a person approves the final implementation and so carries responsibility for it. Generated code is treated like any code you did not write yourself: it is reviewed, tested and owned by the team that accepts it.",
+    "options": [
+      {
+        "text": "The AI tool, because it wrote the code and the team only copied it into the repository.",
+        "correct": false,
+        "rationale": "A tool cannot be held accountable; the team decides what to use."
+      },
+      {
+        "text": "Nobody, because the code came from an AI tool.",
+        "correct": false,
+        "rationale": "\"The AI wrote it\" is not an excuse."
+      },
+      {
+        "text": "The people who approved and deployed it, because they own what they accept.",
+        "correct": true,
+        "rationale": "Humans keep the responsibility for the final implementation and its consequences."
+      },
+      {
+        "text": "The author of the programming language.",
+        "correct": false,
+        "rationale": "The language does not decide whether a project accepts a piece of code."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-08",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.2",
+      "6.3.2.3"
+    ],
+    "stem": "An assistant generated this user lookup, and a test with a user named `x' OR '1'='1` is run. What is the output, and what is the review finding?",
+    "code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE users (name TEXT)\")\ncon.execute(\"INSERT INTO users VALUES ('ann'), ('bob')\")\nname = \"x' OR '1'='1\"\nrows = con.execute(f\"SELECT name FROM users WHERE name = '{name}'\").fetchall()\nprint(len(rows))",
+    "output": "2\n",
+    "explanation": "The f-string builds `SELECT name FROM users WHERE name = 'x' OR '1'='1'`. The condition `'1'='1'` is always true, so both rows are returned and the length is 2. A security review of generated code looks for unchecked input in queries; the fix is a parameterised query such as `con.execute(\"SELECT ... WHERE name = ?\", (name,))`.",
+    "options": [
+      {
+        "text": "0: no user has that name, so no row matches.",
+        "correct": false,
+        "rationale": "That would be expected for safe code, but the quoting is broken by the input and the condition becomes always true."
+      },
+      {
+        "text": "2: the input becomes part of the SQL text, so the query returns every user (an injection vulnerability).",
+        "correct": true,
+        "rationale": "String formatting puts the input into the query; the OR condition is true for all rows. A parameterised query avoids this."
+      },
+      {
+        "text": "1: only one of the users matches.",
+        "correct": false,
+        "rationale": "The injected condition is true for every row, not just one."
+      },
+      {
+        "text": "An error is raised, because the quote characters are invalid.",
+        "correct": false,
+        "rationale": "The injected quotes complete the string cleanly, so the query is valid and runs."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-09",
+    "kind": "single",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.2",
+      "6.3.2.3"
+    ],
+    "stem": "A code review of generated code finds the following function. What is the output of the code, and what is the defect?",
+    "code": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n\nprint(add_tag(\"a\"), add_tag(\"b\"))",
+    "output": "['a', 'b'] ['a', 'b']\n",
+    "explanation": "The default `tags=[]` is created once and reused by every call that omits the argument. The first call appends `a`, the second appends `b` to the same list, and both calls return that same object, so print shows it twice. A reviewer should reject this and use `tags=None` with `if tags is None: tags = []`. Reading would miss it easily; running it makes the defect visible.",
+    "options": [
+      {
+        "text": "`['a', 'b'] ['a', 'b']`: the default list is created once and shared by all calls.",
+        "correct": true,
+        "rationale": "The mutable default argument keeps its contents between calls, so both calls return the same list."
+      },
+      {
+        "text": "`['a'] ['b']`: each call starts with a new empty list.",
+        "correct": false,
+        "rationale": "The default value is evaluated once, when the function is defined, not on every call."
+      },
+      {
+        "text": "`['a'] ['a', 'b']`: the second call sees the first call's result.",
+        "correct": false,
+        "rationale": "Both results are the same list object, so by the time print runs, both show both items."
+      },
+      {
+        "text": "A TypeError, because `tags` has a default value and also receives data.",
+        "correct": false,
+        "rationale": "No exception is raised; the default is a valid list."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-10",
+    "kind": "multi",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.1",
+      "6.3.2.6"
+    ],
+    "stem": "Which statements about reviewing AI-generated code are true? (Select TWO)",
+    "explanation": "Under HITL a person validates and approves every AI output before use and owns the result. Tools can write tests, but those tests are drafts that a person must check, and neither length nor professional appearance replaces review.",
+    "select": 2,
+    "options": [
+      {
+        "text": "The developer who accepts the code remains responsible for it.",
+        "correct": true,
+        "rationale": "Responsibility cannot be passed to the tool."
+      },
+      {
+        "text": "If the code compiles and looks professional, it can be merged without testing.",
+        "correct": false,
+        "rationale": "Appearance and a clean import do not prove correctness."
+      },
+      {
+        "text": "Tests written by the same tool are always enough to prove the code is correct.",
+        "correct": false,
+        "rationale": "The tool can make the same wrong assumption in the code and the tests, so a human must check them."
+      },
+      {
+        "text": "A person should read, test and approve the code before it goes into the project.",
+        "correct": true,
+        "rationale": "Review and approval before use is the HITL approach."
+      },
+      {
+        "text": "Reviewing is only necessary for long code, not for short snippets.",
+        "correct": false,
+        "rationale": "Short snippets can also contain subtle defects such as an off-by-one error."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-11",
+    "kind": "multi",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.5"
+    ],
+    "stem": "Which of the following should be removed or replaced before sharing code or error text with an AI tool? (Select THREE)",
+    "explanation": "Before using an AI tool, remove passwords, keys, personal data and confidential code. You can usually get help with a placeholder, an invented example and the relevant error message.",
+    "select": 3,
+    "options": [
+      {
+        "text": "A password or API key inside a configuration line or connection string.",
+        "correct": true,
+        "rationale": "Secrets must never be shared; load them from the environment or a secrets store."
+      },
+      {
+        "text": "Proprietary code that your company's policy does not allow you to share.",
+        "correct": true,
+        "rationale": "Confidential code must stay inside the permitted channels."
+      },
+      {
+        "text": "Real customer names and email addresses used as test data.",
+        "correct": true,
+        "rationale": "Personal data must be protected; made-up sample values work just as well."
+      },
+      {
+        "text": "A short made-up example that reproduces the problem.",
+        "correct": false,
+        "rationale": "Invented data that contains nothing sensitive is a good way to ask for help."
+      },
+      {
+        "text": "The exception type and message of an error, without secrets.",
+        "correct": false,
+        "rationale": "These help the assistant and are usually safe once secrets are removed."
+      }
+    ]
+  },
+  {
+    "id": "6.3.2-12",
+    "kind": "order",
+    "objectiveId": "6.3.2",
+    "subpoints": [
+      "6.3.2.1",
+      "6.3.2.3"
+    ],
+    "stem": "Put the steps for handling AI-generated code in order.",
+    "explanation": "Reading comes first, because you cannot approve what you do not understand. Running it with tests shows what the code really does. Anything that fails is fixed or rejected, and only then does the code enter the project through a reviewed pull request, merged after approval and green checks.",
+    "mode": "values",
+    "lines": [
+      "Read the generated code and make sure you understand it",
+      "Run it with tests, including edge cases",
+      "Fix or reject whatever fails or does not meet the requirements",
+      "Commit it through a pull request that another person reviews",
+      "Merge it only after the review is approved and the checks pass"
+    ],
+    "rationale": "Understand the code, test it, fix or reject, then submit it for human review and merge when approved."
+  }
+]

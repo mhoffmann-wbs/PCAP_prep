@@ -1,0 +1,450 @@
+[
+  {
+    "id": "1.1.1-01",
+    "kind": "single",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.1",
+      "1.1.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import math\nprint(\"sqrt\" in dir(), \"math\" in dir())",
+    "output": "False True\n",
+    "options": [
+      {
+        "text": "True True",
+        "correct": false,
+        "rationale": "This assumes that import math also copies the module's names into your namespace, which only a wildcard import does."
+      },
+      {
+        "text": "False True",
+        "correct": true,
+        "rationale": "import math binds only the name math; sqrt stays inside the module."
+      },
+      {
+        "text": "True False",
+        "correct": false,
+        "rationale": "This reverses the result: the module name is bound, the function name is not."
+      },
+      {
+        "text": "False False",
+        "correct": false,
+        "rationale": "The module name math is bound by the import, so the second check is True."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "import math loads the module and binds a single name, math, in the current namespace. The names inside the module, such as sqrt, are reached through it as math.sqrt and are not bound on their own. So \"sqrt\" is not in dir() (False) and \"math\" is (True)."
+  },
+  {
+    "id": "1.1.1-02",
+    "kind": "single",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.2",
+      "1.1.1.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "from math import floor as fl\nprint(fl(3.7))\nprint(floor(3.7))",
+    "output": "3\n",
+    "raises": "NameError",
+    "options": [
+      {
+        "text": "It prints 3 and then raises NameError, because the alias replaced the original name.",
+        "correct": true,
+        "rationale": "The alias fl is the only name bound; floor was never created."
+      },
+      {
+        "text": "It prints 3 twice, because floor is still available under its own name.",
+        "correct": false,
+        "rationale": "from ... import ... as binds only the alias, not the original name."
+      },
+      {
+        "text": "It raises ImportError on the first line, because an imported name cannot be renamed.",
+        "correct": false,
+        "rationale": "Renaming with as is allowed in both import forms."
+      },
+      {
+        "text": "It raises NameError before anything is printed, because fl is not defined.",
+        "correct": false,
+        "rationale": "fl is defined by the import, so the first print runs and shows 3."
+      }
+    ],
+    "explanation": "from math import floor as fl binds the name fl and nothing else. print(fl(3.7)) therefore prints 3. The next line uses floor, a name that does not exist, so a NameError ends the program. Aliases replace the original name; they do not add a second one."
+  },
+  {
+    "id": "1.1.1-03",
+    "kind": "single",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.4",
+      "1.1.1.7"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def sqrt(x):\n    return \"mine\"\n\nfrom math import *\nprint(sqrt(16))",
+    "output": "4.0\n",
+    "options": [
+      {
+        "text": "mine",
+        "correct": false,
+        "rationale": "This assumes your own definition is protected, but the later import simply rebinds the name."
+      },
+      {
+        "text": "4",
+        "correct": false,
+        "rationale": "math.sqrt always returns a float, never an int."
+      },
+      {
+        "text": "16",
+        "correct": false,
+        "rationale": "Nothing in the code returns the argument itself."
+      },
+      {
+        "text": "4.0",
+        "correct": true,
+        "rationale": "The wildcard import runs after the def and rebinds sqrt to math.sqrt, so the call returns 4.0."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The def binds sqrt to the local function first. from math import * then binds every public name of math, including sqrt, and the last binding wins. The call therefore reaches math.sqrt(16), which returns the float 4.0. A wildcard import can silently replace names you defined yourself."
+  },
+  {
+    "id": "1.1.1-04",
+    "kind": "single",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.5",
+      "1.1.1.6",
+      "1.1.1.1"
+    ],
+    "stem": "What is the output of the following code? The three values tell whether zoo, owl and birds are bound as names.",
+    "code": "import zoo.birds.owl\n\nprint(\"zoo\" in dir(), \"owl\" in dir(), \"birds\" in dir())",
+    "output": "True False False\n",
+    "files": {
+      "zoo/__init__.py": "",
+      "zoo/birds/__init__.py": "",
+      "zoo/birds/owl.py": "SOUND = \"hoo\"\n"
+    },
+    "options": [
+      {
+        "text": "False True False",
+        "correct": false,
+        "rationale": "Only from zoo.birds import owl (or an alias) would bind the short name owl."
+      },
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "The import statement binds exactly one name, not one per dotted part."
+      },
+      {
+        "text": "True False False",
+        "correct": true,
+        "rationale": "import zoo.birds.owl binds only the top-level name zoo; the rest is reached through it."
+      },
+      {
+        "text": "False False True",
+        "correct": false,
+        "rationale": "birds is a sub-package reached as zoo.birds; it is never bound on its own here."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "A plain import of a dotted name loads every package and module along the path but binds only the first part, zoo, in your namespace. You then write the fully qualified name zoo.birds.owl on every use. So zoo is in dir(), while owl and birds are not."
+  },
+  {
+    "id": "1.1.1-05",
+    "kind": "single",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.7",
+      "1.1.1.2"
+    ],
+    "stem": "What is the result of running the following program?",
+    "code": "from metric import convert\nfrom imperial import convert\n\nprint(convert(2))",
+    "output": "10560\n",
+    "files": {
+      "metric.py": "def convert(x):\n    return x * 1000\n",
+      "imperial.py": "def convert(x):\n    return x * 5280\n"
+    },
+    "options": [
+      {
+        "text": "It prints 2000, because the first import wins.",
+        "correct": false,
+        "rationale": "The second import is executed later and rebinds convert, so the first function is no longer reachable by that name."
+      },
+      {
+        "text": "It prints 10560, because the second import replaced the first binding of convert.",
+        "correct": true,
+        "rationale": "Both lines bind the same name; the later one wins, and imperial.convert multiplies by 5280."
+      },
+      {
+        "text": "It raises ImportError, because convert is already bound in the namespace.",
+        "correct": false,
+        "rationale": "Python does not check whether a name is already bound; it just rebinds it."
+      },
+      {
+        "text": "It prints 12560, because both functions are applied one after the other.",
+        "correct": false,
+        "rationale": "There is only one name convert and it refers to a single function at a time."
+      }
+    ],
+    "explanation": "Importing the same name from two modules is a name collision: the second binding replaces the first without any warning. After the second line, convert is imperial.convert, so convert(2) is 2 * 5280 = 10560. Importing the modules with import metric and import imperial keeps both functions available as metric.convert and imperial.convert."
+  },
+  {
+    "id": "1.1.1-06",
+    "kind": "single",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.3",
+      "1.1.1.6",
+      "1.1.1.5"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "import xml.etree.ElementTree as ET\n\nprint(ET.fromstring(\"<a/>\").tag)\nprint(xml.etree)",
+    "output": "a\n",
+    "raises": "NameError",
+    "options": [
+      {
+        "text": "It prints a and then shows the xml.etree package.",
+        "correct": false,
+        "rationale": "xml is not bound when an alias is used, so the name cannot be printed."
+      },
+      {
+        "text": "It raises ModuleNotFoundError, because as cannot be combined with a dotted name.",
+        "correct": false,
+        "rationale": "Aliases work with dotted names, and binding the alias to the last module is the usual reason to use them."
+      },
+      {
+        "text": "It prints a and then raises NameError, because import ... as binds only the alias.",
+        "correct": true,
+        "rationale": "ET is bound, but neither xml nor etree exists as a name."
+      },
+      {
+        "text": "It prints a and then raises AttributeError, because xml has no attribute etree.",
+        "correct": false,
+        "rationale": "The failure comes earlier: the name xml itself does not exist."
+      }
+    ],
+    "explanation": "import xml.etree.ElementTree as ET loads the three levels and binds only the alias ET, which refers to the ElementTree module itself. The first print works and shows the tag a. The second print looks up the name xml, which was never bound, and raises a NameError."
+  },
+  {
+    "id": "1.1.1-07",
+    "kind": "multi",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.4",
+      "1.1.1.5"
+    ],
+    "stem": "Consider the following module and program. Which statements are true? (Select TWO)",
+    "code": "from tools import *\n\nprint(hammer)",
+    "output": "H\n",
+    "files": {
+      "tools.py": "__all__ = [\"hammer\"]\nhammer = \"H\"\nsaw = \"S\"\n_nail = \"N\"\n"
+    },
+    "select": 2,
+    "options": [
+      {
+        "text": "hammer is bound in the current namespace and can be used without a prefix.",
+        "correct": true,
+        "rationale": "It is listed in __all__, so the wildcard import copies it."
+      },
+      {
+        "text": "saw is not imported, because __all__ does not list it.",
+        "correct": true,
+        "rationale": "When a module defines __all__, only the listed names are imported by a wildcard import."
+      },
+      {
+        "text": "The name tools is also bound, so tools.saw can still be used.",
+        "correct": false,
+        "rationale": "A from ... import form never binds the module name."
+      },
+      {
+        "text": "_nail is imported as well, because a wildcard imports every name.",
+        "correct": false,
+        "rationale": "Names with a leading underscore are skipped, and __all__ restricts the list even further."
+      },
+      {
+        "text": "Without __all__, saw would still not be imported.",
+        "correct": false,
+        "rationale": "Without __all__, every name that does not start with an underscore is imported, so saw would be."
+      }
+    ],
+    "explanation": "from tools import * binds the names listed in tools.__all__, here only hammer. saw is skipped because it is not listed, and _nail is skipped for the same reason. The form binds no module name. If __all__ were missing, the wildcard would import all names without a leading underscore, saw included."
+  },
+  {
+    "id": "1.1.1-08",
+    "kind": "multi",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.4",
+      "1.1.1.7"
+    ],
+    "stem": "Which statements about wildcard imports (from module import *) are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "They can silently replace a name that you defined or imported earlier.",
+        "correct": true,
+        "rationale": "The imported name is bound last, so it wins without any warning."
+      },
+      {
+        "text": "They make it harder to see which module a name comes from.",
+        "correct": true,
+        "rationale": "A name such as floor gives no hint of its origin when many modules are imported with *."
+      },
+      {
+        "text": "They also bind the module name, so qualified access keeps working.",
+        "correct": false,
+        "rationale": "Only the module's public names are bound; the module name is not."
+      },
+      {
+        "text": "They are faster than explicit imports, because the module is loaded only once.",
+        "correct": false,
+        "rationale": "Every import form loads a module only once; the wildcard form is no faster."
+      },
+      {
+        "text": "They are the only way to import more than one name from a module.",
+        "correct": false,
+        "rationale": "from module import a, b imports several names explicitly."
+      }
+    ],
+    "explanation": "The two real risks are readability (you cannot tell where a name comes from) and silent replacement of existing names, including built-ins. A wildcard import does not bind the module name, does not load the module any faster, and is never required: several names can be listed after import, separated by commas."
+  },
+  {
+    "id": "1.1.1-09",
+    "kind": "gap",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.2",
+      "1.1.1.3"
+    ],
+    "stem": "Complete the code so that it prints 3.0.",
+    "code": "from math import sqrt __BLANK1__ root\nprint(__BLANK2__(9))",
+    "output": "3.0\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "as",
+          "import",
+          "from"
+        ],
+        "answer": "as",
+        "rationale": "as introduces the alias that is bound instead of sqrt."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "root",
+          "sqrt",
+          "math"
+        ],
+        "answer": "root",
+        "rationale": "Only the alias root is bound; sqrt and math do not exist as names."
+      }
+    ],
+    "explanation": "from math import sqrt as root binds the alias root to math.sqrt. The original name sqrt is not bound, and neither is math, so the call has to use root: root(9) is 3.0."
+  },
+  {
+    "id": "1.1.1-10",
+    "kind": "gap",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.6",
+      "1.1.1.1"
+    ],
+    "stem": "Complete the code so that it prints report.txt.",
+    "code": "import os.path\nprint(os.__BLANK1__.basename(\"data/report.txt\"))",
+    "output": "report.txt\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "path",
+          "basename",
+          "join"
+        ],
+        "answer": "path",
+        "rationale": "path is the module inside the os package; basename is a function of that module."
+      }
+    ],
+    "explanation": "import os.path binds the name os. The fully qualified name of the function is os.path.basename, so the missing part is the module name path."
+  },
+  {
+    "id": "1.1.1-11",
+    "kind": "order",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.1",
+      "1.1.1.2",
+      "1.1.1.3"
+    ],
+    "stem": "Put the lines in order so the program prints 4.",
+    "mode": "code",
+    "lines": [
+      "import math as m",
+      "from math import floor",
+      "x = m.sqrt(17)",
+      "y = floor(x)",
+      "print(y)"
+    ],
+    "output": "4\n",
+    "altOrders": [
+      [
+        1,
+        0,
+        2,
+        3,
+        4
+      ],
+      [
+        0,
+        2,
+        1,
+        3,
+        4
+      ]
+    ],
+    "rationale": "Both imports must come before the names m and floor are used, the square root is computed before it is rounded, and the print comes last.",
+    "explanation": "m.sqrt(17) is about 4.12, and floor() rounds it down to 4. The two imports are independent of each other, and the name floor only has to exist before it is called."
+  },
+  {
+    "id": "1.1.1-12",
+    "kind": "insert",
+    "objectiveId": "1.1.1",
+    "subpoints": [
+      "1.1.1.2",
+      "1.1.1.5"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print 6?",
+    "code": "import shapes\n# >>> INSERT <<<\nprint(area(2, 3))",
+    "output": "6\n",
+    "files": {
+      "shapes.py": "def area(w, h):\n    return w * h\n"
+    },
+    "options": [
+      {
+        "text": "from shapes import area",
+        "correct": true,
+        "rationale": "Binds the function area directly, so area(2, 3) works."
+      },
+      {
+        "text": "import shapes as area",
+        "correct": false,
+        "rationale": "area would then be the module, and calling a module raises a TypeError."
+      },
+      {
+        "text": "from area import shapes",
+        "correct": false,
+        "rationale": "There is no module named area; the roles of the two names are swapped."
+      },
+      {
+        "text": "import shapes.area",
+        "correct": false,
+        "rationale": "shapes is a module, not a package, so shapes.area cannot be imported."
+      }
+    ],
+    "explanation": "The program already has the module name shapes bound, but print uses the bare name area. from shapes import area binds the function itself, so area(2, 3) gives 6. The other lines either bind the wrong object, swap module and function, or try to import a function as if it were a module."
+  }
+]

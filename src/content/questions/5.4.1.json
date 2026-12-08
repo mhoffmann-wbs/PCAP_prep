@@ -1,0 +1,426 @@
+[
+  {
+    "id": "5.4.1-01",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.4",
+      "5.4.1.5"
+    ],
+    "stem": "The file `log.txt` already contains the line `first`. What is the output of the following code?",
+    "code": "with open(\"log.txt\", \"a\") as f:\n    f.write(\"second\\n\")\n\nwith open(\"log.txt\") as f:\n    print(f.read().split())",
+    "options": [
+      {
+        "text": "['second']",
+        "correct": false,
+        "rationale": "This is what mode \"w\" would leave: it erases the old content. Mode \"a\" keeps it."
+      },
+      {
+        "text": "['second', 'first']",
+        "correct": false,
+        "rationale": "Append mode writes at the end of the file, not at the beginning."
+      },
+      {
+        "text": "['first', 'second']",
+        "correct": true,
+        "rationale": "Append mode keeps the existing line and writes the new text after it."
+      },
+      {
+        "text": "['first']",
+        "correct": false,
+        "rationale": "The write is not lost; the with block closes the file and flushes the data."
+      }
+    ],
+    "outputKey": true,
+    "files": {
+      "log.txt": "first\n"
+    },
+    "output": "['first', 'second']\n",
+    "explanation": "Mode \"a\" opens the file for writing at its end without erasing anything, so `second` is added after `first`. Reading the file back and splitting it on whitespace gives both words in file order."
+  },
+  {
+    "id": "5.4.1-02",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.4"
+    ],
+    "stem": "The file `report.txt` already contains `v1`. What is the output of the following code?",
+    "code": "try:\n    with open(\"report.txt\", \"x\") as f:\n        f.write(\"v2\\n\")\nexcept FileExistsError:\n    print(\"exists\")\n\nwith open(\"report.txt\") as f:\n    print(f.read().strip())",
+    "options": [
+      {
+        "text": "exists\nv1",
+        "correct": true,
+        "rationale": "\"x\" raises FileExistsError because the file is already there, and the old content stays untouched."
+      },
+      {
+        "text": "exists\nv2",
+        "correct": false,
+        "rationale": "Mode \"x\" does not open an existing file at all, so nothing is written."
+      },
+      {
+        "text": "v2",
+        "correct": false,
+        "rationale": "Mode \"x\" never overwrites an existing file; it raises an error instead."
+      },
+      {
+        "text": "v1",
+        "correct": false,
+        "rationale": "The except clause runs and prints exists first, so there are two lines of output."
+      }
+    ],
+    "outputKey": true,
+    "files": {
+      "report.txt": "v1\n"
+    },
+    "output": "exists\nv1\n",
+    "explanation": "Exclusive creation mode \"x\" is meant to fail when the file exists. FileExistsError is raised before anything is written, the handler prints `exists`, and the later read still finds `v1`."
+  },
+  {
+    "id": "5.4.1-03",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.5",
+      "5.4.1.4"
+    ],
+    "stem": "A program must add new lines to the end of an existing log file. It must not erase the old lines, and it never reads the file. Which mode should it use?",
+    "options": [
+      {
+        "text": "\"r\"",
+        "correct": false,
+        "rationale": "Mode \"r\" opens the file for reading only, so writing fails."
+      },
+      {
+        "text": "\"w\"",
+        "correct": false,
+        "rationale": "\"w\" truncates the file as soon as it is opened and destroys the old lines."
+      },
+      {
+        "text": "\"x\"",
+        "correct": false,
+        "rationale": "\"x\" only creates new files and raises FileExistsError when the log already exists."
+      },
+      {
+        "text": "\"a\"",
+        "correct": true,
+        "rationale": "Append mode writes at the end and keeps the existing content."
+      }
+    ],
+    "explanation": "Mode \"a\" is the one for adding to the end of a file: it keeps the content and creates the file if it is missing. \"w\" erases, \"x\" fails if the file exists, and \"r\" cannot write."
+  },
+  {
+    "id": "5.4.1-04",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.3",
+      "5.4.1.4",
+      "5.4.1.5"
+    ],
+    "stem": "A program must change a few bytes in the middle of an existing binary file, without truncating it. Which mode string fits?",
+    "options": [
+      {
+        "text": "\"rb\"",
+        "correct": false,
+        "rationale": "Read-only: the program could not change any byte."
+      },
+      {
+        "text": "\"r+b\"",
+        "correct": true,
+        "rationale": "Read and write in binary mode, without truncation; the file must exist, and seek() can move to the position to change."
+      },
+      {
+        "text": "\"ab\"",
+        "correct": false,
+        "rationale": "Append mode writes only at the end of the file, so bytes in the middle cannot be changed."
+      },
+      {
+        "text": "\"wb+\"",
+        "correct": false,
+        "rationale": "\"w\" truncates the file when it is opened, so the existing data would be gone."
+      }
+    ],
+    "explanation": "\"r+b\" opens an existing file for reading and writing in binary mode and does not erase it. \"wb+\" would truncate, \"ab\" always writes at the end, and \"rb\" is read-only."
+  },
+  {
+    "id": "5.4.1-05",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "with open(\"data.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"héllo\")\n\nwith open(\"data.txt\", \"rb\") as f:\n    raw = f.read()\nwith open(\"data.txt\", encoding=\"utf-8\") as f:\n    text = f.read()\n\nprint(len(text), len(raw), type(raw).__name__)",
+    "options": [
+      {
+        "text": "5 5 str",
+        "correct": false,
+        "rationale": "Binary mode returns bytes, not str, and é takes two bytes in UTF-8."
+      },
+      {
+        "text": "6 5 bytes",
+        "correct": false,
+        "rationale": "The numbers are swapped: the str has fewer elements than the bytes object."
+      },
+      {
+        "text": "5 6 str",
+        "correct": false,
+        "rationale": "Opening with \"rb\" gives a bytes object; only text mode returns str."
+      },
+      {
+        "text": "5 6 bytes",
+        "correct": true,
+        "rationale": "The text has 5 characters; the é is stored as two bytes, so the bytes object has length 6."
+      }
+    ],
+    "outputKey": true,
+    "output": "5 6 bytes\n",
+    "explanation": "In text mode the file is decoded, giving a str of 5 characters. In binary mode the raw bytes are returned as a bytes object. The letter é needs two bytes in UTF-8, so the length is 6."
+  },
+  {
+    "id": "5.4.1-06",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.1",
+      "5.4.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import sys\nn = sys.stdout.write(\"done\\n\")\nprint(n)",
+    "options": [
+      {
+        "text": "done\n4",
+        "correct": false,
+        "rationale": "The text done\\n has five characters: four letters in done and the newline."
+      },
+      {
+        "text": "done\n5",
+        "correct": true,
+        "rationale": "write() returns the number of characters written: four letters plus the newline."
+      },
+      {
+        "text": "done\nNone",
+        "correct": false,
+        "rationale": "Unlike print(), the write() method of a text stream returns the number of characters."
+      },
+      {
+        "text": "5\ndone",
+        "correct": false,
+        "rationale": "The text is written before the second statement runs, so done comes first."
+      }
+    ],
+    "outputKey": true,
+    "output": "done\n5\n",
+    "explanation": "sys.stdout is a text stream, and print() writes to it. Its write() method writes the string as it is, without adding a newline, and returns the number of characters written: 5. The print() then shows that number."
+  },
+  {
+    "id": "5.4.1-07",
+    "kind": "single",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.2",
+      "5.4.1.1"
+    ],
+    "stem": "Which statement about the standard streams is correct?",
+    "options": [
+      {
+        "text": "`print()` writes to `sys.stdout` by default and can write to `sys.stderr` with the `file` argument.",
+        "correct": true,
+        "rationale": "Correct: both are text streams, and `print(\"msg\", file=sys.stderr)` sends the text to the error stream."
+      },
+      {
+        "text": "`sys.stdin` is an output stream; `input()` writes the prompt to it.",
+        "correct": false,
+        "rationale": "sys.stdin is the input stream; input() reads from it."
+      },
+      {
+        "text": "`sys.stderr` and `sys.stdout` are always the same stream and cannot be separated.",
+        "correct": false,
+        "rationale": "They are separate streams; they usually both show in the terminal but can be redirected independently."
+      },
+      {
+        "text": "`sys.stdout` is a binary stream that only accepts `bytes`.",
+        "correct": false,
+        "rationale": "The standard streams are text streams and accept str."
+      }
+    ],
+    "explanation": "Python provides three standard streams: sys.stdin for input, sys.stdout for normal output and sys.stderr for error messages. print() uses sys.stdout unless another stream is passed with file=."
+  },
+  {
+    "id": "5.4.1-08",
+    "kind": "multi",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.1",
+      "5.4.1.3",
+      "5.4.1.4"
+    ],
+    "stem": "Consider the code below. Which statements are true? (Select TWO)",
+    "code": "f = open(\"notes.txt\")",
+    "select": 2,
+    "options": [
+      {
+        "text": "`f` is a file handle (file object) through which the program reads the file's stream.",
+        "correct": true,
+        "rationale": "A file handle is the object returned by open(), the program's link to the data."
+      },
+      {
+        "text": "`f.read()` returns a `str`, because the default mode is text mode.",
+        "correct": true,
+        "rationale": "The default mode is \"rt\": read, text."
+      },
+      {
+        "text": "The whole file is read into memory by the call to `open()`.",
+        "correct": false,
+        "rationale": "open() only creates the handle; data is read when read(), readline() or iteration asks for it."
+      },
+      {
+        "text": "`open()` creates `notes.txt` if it does not exist.",
+        "correct": false,
+        "rationale": "Mode \"r\" never creates a file; a missing file raises FileNotFoundError."
+      },
+      {
+        "text": "`f` is a `str` that holds the file's contents.",
+        "correct": false,
+        "rationale": "open() returns a file object, not text."
+      }
+    ],
+    "files": {
+      "notes.txt": "hello\n"
+    },
+    "explanation": "open() returns a file object, also called a file handle, and without a mode argument it opens the file for reading in text mode. Data is read on demand, a missing file is an error, and the handle is not the text itself."
+  },
+  {
+    "id": "5.4.1-09",
+    "kind": "multi",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.4"
+    ],
+    "stem": "Which statements about file modes are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "Mode \"w+\" truncates an existing file and then allows both reading and writing.",
+        "correct": true,
+        "rationale": "The plus adds the missing direction, but \"w\" still erases the old content first."
+      },
+      {
+        "text": "Mode \"rb\" reads the file as `bytes`.",
+        "correct": true,
+        "rationale": "The \"b\" selects binary mode, in which read() returns bytes."
+      },
+      {
+        "text": "Mode \"rw\" opens a file for reading and writing.",
+        "correct": false,
+        "rationale": "A mode string may contain only one of r, w, a, x; \"rw\" raises a ValueError. Use \"r+\" instead."
+      },
+      {
+        "text": "In mode \"a\", a write after `seek(0)` replaces the start of the file.",
+        "correct": false,
+        "rationale": "In append mode every write goes to the end of the file, whatever the position."
+      },
+      {
+        "text": "Mode \"x\" overwrites the file if it exists.",
+        "correct": false,
+        "rationale": "\"x\" raises FileExistsError for an existing file and never overwrites."
+      }
+    ],
+    "explanation": "The plus sign adds reading or writing, \"w\" always truncates, and \"b\" switches to bytes. \"rw\" is not a valid mode, append mode always writes at the end, and \"x\" fails on existing files."
+  },
+  {
+    "id": "5.4.1-10",
+    "kind": "gap",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.3",
+      "5.4.1.4",
+      "5.4.1.5"
+    ],
+    "stem": "Complete the code so that it writes three bytes and reads them back, printing `b'ABC'`.",
+    "code": "with open(\"tmp.bin\", __BLANK1__) as f:\n    f.write(bytes([65, 66, 67]))\n\nwith open(\"tmp.bin\", __BLANK2__) as f:\n    print(f.read())",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "\"wb\"",
+          "\"w\"",
+          "\"rb\""
+        ],
+        "answer": "\"wb\"",
+        "rationale": "Writing bytes needs binary write mode; \"w\" would expect a str and \"rb\" cannot write."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "\"rb\"",
+          "\"r\"",
+          "\"wb\""
+        ],
+        "answer": "\"rb\"",
+        "rationale": "Binary read mode returns bytes, which print as b'ABC'; text mode would return the str ABC, and \"wb\" is write-only."
+      }
+    ],
+    "output": "b'ABC'\n",
+    "explanation": "Bytes can only be written to a file opened in binary mode, so the first mode is \"wb\". Reading back in \"rb\" returns a bytes object, whose representation is b'ABC'. In text mode the same data would come back as the string ABC."
+  },
+  {
+    "id": "5.4.1-11",
+    "kind": "order",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.4"
+    ],
+    "stem": "Put the lines in order so the program first creates the file with `1`, then adds `2`, and finally prints `['1', '2']`.",
+    "mode": "code",
+    "lines": [
+      "with open(\"count.txt\", \"w\") as f:",
+      "    f.write(\"1\\n\")",
+      "with open(\"count.txt\", \"a\") as f:",
+      "    f.write(\"2\\n\")",
+      "with open(\"count.txt\") as f:",
+      "    print(f.read().split())"
+    ],
+    "rationale": "The \"w\" block must come first because it creates the file and erases anything old; the \"a\" block then adds to it, and the read comes last. Each indented line follows its with line.",
+    "output": "['1', '2']\n",
+    "explanation": "The first block creates the file with \"w\" and writes 1. The append block adds 2 at the end. Reading it back and splitting on whitespace gives ['1', '2']. If the \"w\" block ran later, it would erase the earlier lines."
+  },
+  {
+    "id": "5.4.1-12",
+    "kind": "insert",
+    "objectiveId": "5.4.1",
+    "subpoints": [
+      "5.4.1.4",
+      "5.4.1.5"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `['kim', 'lee']`?",
+    "code": "with open(\"names.txt\", \"w\") as f:\n    f.write(\"kim\\n\")\n# >>> INSERT <<<\n    f.write(\"lee\\n\")\n\nwith open(\"names.txt\") as f:\n    print(f.read().split())",
+    "options": [
+      {
+        "text": "with open(\"names.txt\", \"w\") as f:",
+        "correct": false,
+        "rationale": "\"w\" erases the file again, so only lee remains."
+      },
+      {
+        "text": "with open(\"names.txt\", \"r\") as f:",
+        "correct": false,
+        "rationale": "The file is opened for reading only; f.write() raises an UnsupportedOperation error."
+      },
+      {
+        "text": "with open(\"names.txt\", \"x\") as f:",
+        "correct": false,
+        "rationale": "The file was created by the first block, so \"x\" raises a FileExistsError."
+      },
+      {
+        "text": "with open(\"names.txt\", \"a\") as f:",
+        "correct": true,
+        "rationale": "\"a\" keeps kim and appends lee at the end."
+      }
+    ],
+    "output": "['kim', 'lee']\n",
+    "explanation": "The first block writes kim and closes the file. The second block must add to it without erasing, which is what mode \"a\" does. Mode \"w\" would truncate the file, \"x\" fails because the file exists, and \"r\" cannot write."
+  }
+]

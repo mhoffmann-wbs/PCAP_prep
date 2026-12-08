@@ -1,0 +1,426 @@
+[
+  {
+    "id": "5.1.1-01",
+    "kind": "single",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.1",
+      "5.1.1.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "squares = [n * n for n in range(4)]\nprint(squares[-1])\nprint(n)",
+    "output": "9\n",
+    "raises": "NameError",
+    "options": [
+      {
+        "text": "It prints 9 and then 3.",
+        "correct": false,
+        "rationale": "This treats n like a normal loop variable that keeps its last value; in a comprehension it does not leak out."
+      },
+      {
+        "text": "It prints 9 and then None.",
+        "correct": false,
+        "rationale": "An unbound name is never None; looking it up is an error."
+      },
+      {
+        "text": "It prints 9 and then raises a NameError.",
+        "correct": true,
+        "rationale": "The comprehension builds the list and 9 is printed. The loop variable n lives only inside the comprehension, so the second print fails."
+      },
+      {
+        "text": "It raises a NameError before printing anything.",
+        "correct": false,
+        "rationale": "The first print runs fine: squares is a complete list and squares[-1] is 9."
+      }
+    ],
+    "explanation": "range(4) gives 0, 1, 2, 3, so squares is [0, 1, 4, 9] and squares[-1] is 9. The variable n of a comprehension has its own scope and does not exist afterwards, so print(n) raises a NameError after the first line has already been printed. The tempting answer 3 comes from ordinary for loops, where the loop variable stays visible."
+  },
+  {
+    "id": "5.1.1-02",
+    "kind": "single",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "temps = [18, 25, 31, 22, 35]\nhot = [t for t in temps if t > 24]\nprint(len(hot), hot[0])",
+    "output": "3 25\n",
+    "options": [
+      {
+        "text": "3 25",
+        "correct": true,
+        "rationale": "Three values exceed 24 (25, 31, 35) and the first of them is 25."
+      },
+      {
+        "text": "3 31",
+        "correct": false,
+        "rationale": "hot keeps the original order, so index 0 is 25, not 31."
+      },
+      {
+        "text": "5 18",
+        "correct": false,
+        "rationale": "This ignores the if clause: the comprehension would then copy all five values."
+      },
+      {
+        "text": "2 31",
+        "correct": false,
+        "rationale": "Only 22 and 18 are not above 24; three values pass the filter, not two."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The trailing if clause keeps only the items for which the condition is true: 25, 31 and 35. The result is [25, 31, 35], so len(hot) is 3 and hot[0] is 25. The order of the source is preserved."
+  },
+  {
+    "id": "5.1.1-03",
+    "kind": "single",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "scores = [45, 80, 62, 30]\nlabels = [\"pass\" if s >= 50 else \"fail\" for s in scores]\nprint(len(labels), labels.count(\"pass\"))",
+    "output": "4 2\n",
+    "options": [
+      {
+        "text": "2 2",
+        "correct": false,
+        "rationale": "This treats the if/else as a filter; a conditional expression in front of for never drops items."
+      },
+      {
+        "text": "4 3",
+        "correct": false,
+        "rationale": "Only 80 and 62 reach 50; 45 and 30 are below it."
+      },
+      {
+        "text": "3 2",
+        "correct": false,
+        "rationale": "The result always has one element per score, so its length is 4."
+      },
+      {
+        "text": "4 2",
+        "correct": true,
+        "rationale": "The conditional expression picks a value for every item, so there are four labels, two of them \"pass\" (80 and 62)."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "When if and else appear before the for, they form a conditional expression that produces one of two values per item. Nothing is dropped, so labels is ['fail', 'pass', 'pass', 'fail'] with length 4 and two \"pass\" entries. Only an if after the for filters items."
+  },
+  {
+    "id": "5.1.1-04",
+    "kind": "single",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.1",
+      "5.1.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "words = [\"tea\", \"cup\", \"coffee\", \"milk\", \"cocoa\"]\nd = {len(w): w for w in words}\nprint(len(d), d[3])",
+    "output": "4 cup\n",
+    "options": [
+      {
+        "text": "4 tea",
+        "correct": false,
+        "rationale": "When a key repeats, the later value overwrites the earlier one, so d[3] is \"cup\"."
+      },
+      {
+        "text": "4 cup",
+        "correct": true,
+        "rationale": "The lengths are 3, 3, 6, 4, 5. Key 3 occurs twice, so the dictionary has 4 keys and the later word \"cup\" replaces \"tea\"."
+      },
+      {
+        "text": "5 cup",
+        "correct": false,
+        "rationale": "Duplicate keys collapse into one entry, so the dictionary is shorter than the source list."
+      },
+      {
+        "text": "5 tea",
+        "correct": false,
+        "rationale": "Both numbers are wrong: the duplicate key 3 reduces the length to 4 and the last value wins."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "A dictionary comprehension runs through the words in order. \"tea\" and \"cup\" both produce the key 3; the second assignment overwrites the first, so d[3] is \"cup\". The keys 3, 6, 4 and 5 remain, giving len(d) == 4."
+  },
+  {
+    "id": "5.1.1-05",
+    "kind": "single",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.1",
+      "5.1.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "nums = [3, 8, 12, 5, 7, 10]\nr = {n // 5 for n in nums}\nprint(sorted(r), len(r))",
+    "output": "[0, 1, 2] 3\n",
+    "options": [
+      {
+        "text": "[0, 1, 1, 1, 2, 2] 6",
+        "correct": false,
+        "rationale": "That is what a list comprehension would give; a set drops duplicates."
+      },
+      {
+        "text": "[0, 1, 2] 6",
+        "correct": false,
+        "rationale": "The elements are right but the length of a set counts unique values only."
+      },
+      {
+        "text": "[0, 1, 2] 3",
+        "correct": true,
+        "rationale": "The quotients are 0, 1, 2, 1, 1, 2. A set keeps each value once: {0, 1, 2}."
+      },
+      {
+        "text": "[3, 5, 7, 8, 10, 12] 6",
+        "correct": false,
+        "rationale": "This shows the original numbers; the expression n // 5 transforms each one first."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "n // 5 gives 0 (for 3), 1 (8), 2 (12), 1 (5), 1 (7), 2 (10). Curly brackets without a key: value pair make a set comprehension, so duplicates disappear and the set is {0, 1, 2}. sorted() makes the printing order predictable."
+  },
+  {
+    "id": "5.1.1-06",
+    "kind": "single",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.3",
+      "5.1.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "data = [4, -1, 7, 0, -5]\na = [x for x in data if x > 0]\nb = [x if x > 0 else 0 for x in data]\nprint(len(a), len(b), sum(b))",
+    "output": "2 5 11\n",
+    "options": [
+      {
+        "text": "2 5 11",
+        "correct": true,
+        "rationale": "a keeps only 4 and 7; b replaces each non-positive value by 0, so it has 5 items summing to 11."
+      },
+      {
+        "text": "2 2 11",
+        "correct": false,
+        "rationale": "b does not filter: its conditional expression gives a value for every item."
+      },
+      {
+        "text": "5 5 11",
+        "correct": false,
+        "rationale": "a filters with its trailing if, so it holds only the two positive values."
+      },
+      {
+        "text": "2 5 5",
+        "correct": false,
+        "rationale": "5 is the sum of the original list; b has had the negatives replaced by 0, so it sums to 11."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "a uses a trailing if, which is a filter: [4, 7]. b uses if/else before the for, a conditional expression: [4, 0, 7, 0, 0]. So the lengths are 2 and 5, and sum(b) is 11."
+  },
+  {
+    "id": "5.1.1-07",
+    "kind": "single",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "empty = {}\nletters = {c for c in \"aab\"}\ngen = (c for c in \"aab\")\nprint(type(empty).__name__, type(letters).__name__, type(gen).__name__)",
+    "output": "dict set generator\n",
+    "options": [
+      {
+        "text": "set set tuple",
+        "correct": false,
+        "rationale": "An empty {} is a dict, and round brackets around a for clause do not build a tuple."
+      },
+      {
+        "text": "dict set tuple",
+        "correct": false,
+        "rationale": "There is no tuple comprehension; round brackets create a generator."
+      },
+      {
+        "text": "dict dict generator",
+        "correct": false,
+        "rationale": "Without a key: value pair, curly brackets build a set, not a dictionary."
+      },
+      {
+        "text": "dict set generator",
+        "correct": true,
+        "rationale": "{} is an empty dict, curly brackets with a for clause build a set, and round brackets give a generator expression."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "Empty curly brackets are a dictionary. {c for c in ...} has no key: value pair, so it is a set comprehension. Round brackets with a for clause create a generator expression, because Python has no tuple comprehension."
+  },
+  {
+    "id": "5.1.1-08",
+    "kind": "multi",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.2",
+      "5.1.1.3"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "nums = [1, 2, 3, 4, 5, 6]\nevens = [n * n for n in nums if n % 2 == 0]",
+    "select": 2,
+    "options": [
+      {
+        "text": "`evens` is `[4, 16, 36]`.",
+        "correct": true,
+        "rationale": "The even numbers 2, 4, 6 are squared."
+      },
+      {
+        "text": "`evens` is `[2, 4, 6]` and the squares are computed afterwards.",
+        "correct": false,
+        "rationale": "The expression n * n is applied to the kept items; the result holds squares."
+      },
+      {
+        "text": "`nums` is changed so that it holds only the even values.",
+        "correct": false,
+        "rationale": "A comprehension builds a new list and leaves its source untouched."
+      },
+      {
+        "text": "The condition `n % 2 == 0` is tested on the items of `nums`, not on the squares.",
+        "correct": true,
+        "rationale": "The if clause refers to the loop variable n, which takes each value of nums."
+      },
+      {
+        "text": "`evens` has six items, with 0 in place of the odd numbers.",
+        "correct": false,
+        "rationale": "That would need a conditional expression; a trailing if drops the items."
+      }
+    ],
+    "explanation": "The comprehension reads from left to right: take each n from nums, keep it only if n % 2 == 0, and store n * n. The result is a new list [4, 16, 36]. The source list is never modified, and odd numbers are skipped rather than replaced."
+  },
+  {
+    "id": "5.1.1-09",
+    "kind": "multi",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.1",
+      "5.1.1.2"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "a = {x: x * x for x in range(4)}\nb = {x * x for x in range(-2, 3)}",
+    "select": 2,
+    "options": [
+      {
+        "text": "`a[3]` is 9.",
+        "correct": true,
+        "rationale": "The key 3 is paired with 3 * 3."
+      },
+      {
+        "text": "`b` is a dictionary with five keys.",
+        "correct": false,
+        "rationale": "Without a key: value pair this is a set comprehension."
+      },
+      {
+        "text": "`a` has three keys.",
+        "correct": false,
+        "rationale": "range(4) gives 0, 1, 2, 3, so there are four keys."
+      },
+      {
+        "text": "`b` has three elements.",
+        "correct": true,
+        "rationale": "The squares of -2 to 2 are 4, 1, 0, 1, 4; as a set that is {0, 1, 4}."
+      },
+      {
+        "text": "`b` contains the values 4, 1, 0, 1, 4 in that order.",
+        "correct": false,
+        "rationale": "A set stores no duplicates and has no defined order of insertion to rely on."
+      }
+    ],
+    "explanation": "a is a dictionary comprehension: {0: 0, 1: 1, 2: 4, 3: 9}, so a[3] is 9 and there are four keys. b has no colon, so it is a set comprehension; the squares repeat (4 and 1 twice) and the set keeps each value once: {0, 1, 4}, three elements."
+  },
+  {
+    "id": "5.1.1-10",
+    "kind": "gap",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.4",
+      "5.1.1.2"
+    ],
+    "stem": "Complete the code so that it prints `['odd', 'even', 'odd', 'even']`.",
+    "code": "nums = [1, 2, 3, 4]\nlabels = [\"even\" __BLANK1__ n % 2 == 0 __BLANK2__ \"odd\" for n in nums]\nprint(labels)",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "rationale": "A conditional expression has the form value_if_true if condition else value_if_false.",
+        "choices": [
+          "if",
+          "for",
+          "in"
+        ],
+        "answer": "if"
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "rationale": "The else branch supplies the value for items that fail the condition.",
+        "choices": [
+          "else",
+          "elif",
+          "or"
+        ],
+        "answer": "else"
+      }
+    ],
+    "output": "['odd', 'even', 'odd', 'even']\n",
+    "explanation": "The expression \"even\" if n % 2 == 0 else \"odd\" is evaluated for each n before the for clause. For 1 and 3 the condition is false and gives \"odd\"; for 2 and 4 it is true and gives \"even\". elif does not exist in a conditional expression."
+  },
+  {
+    "id": "5.1.1-11",
+    "kind": "order",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.1",
+      "5.1.1.2",
+      "5.1.1.3"
+    ],
+    "stem": "Put the lines in order so that the program prints `['KIWI', 'FIG', 'PLUM']`.",
+    "mode": "code",
+    "lines": [
+      "words = [\"kiwi\", \"fig\", \"banana\", \"plum\"]",
+      "short = [",
+      "    w.upper()",
+      "    for w in words",
+      "    if len(w) <= 4",
+      "]",
+      "print(short)"
+    ],
+    "output": "['KIWI', 'FIG', 'PLUM']\n",
+    "rationale": "The source list must exist before the comprehension. Inside the brackets the expression comes first, then the for clause, then the optional if filter. The closing bracket ends the comprehension and print comes last.",
+    "explanation": "The comprehension is spread over several lines, which is allowed inside brackets. Its parts always come in the order expression, for clause, if clause. Words with at most four letters (kiwi, fig, plum) are kept and converted to upper case."
+  },
+  {
+    "id": "5.1.1-12",
+    "kind": "insert",
+    "objectiveId": "5.1.1",
+    "subpoints": [
+      "5.1.1.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `['ok', 'retry', 'ok']`?",
+    "code": "marks = [72, 41, 90]\n# >>> INSERT <<<\nprint(result)",
+    "options": [
+      {
+        "text": "result = [\"ok\" for m in marks if m >= 50]",
+        "correct": false,
+        "rationale": "This filters: it gives ['ok', 'ok'] and never produces 'retry'."
+      },
+      {
+        "text": "result = [\"ok\" if m >= 50 else \"retry\" for m in marks]",
+        "correct": true,
+        "rationale": "The conditional expression gives one value per mark: ok for 72 and 90, retry for 41."
+      },
+      {
+        "text": "result = [\"ok\" for m in marks if m >= 50 else \"retry\"]",
+        "correct": false,
+        "rationale": "A trailing if cannot have an else; this is a SyntaxError."
+      },
+      {
+        "text": "result = [\"ok\" if m >= 50 for m in marks else \"retry\"]",
+        "correct": false,
+        "rationale": "The else belongs right after the value, before the for clause; this is a SyntaxError."
+      }
+    ],
+    "output": "['ok', 'retry', 'ok']\n",
+    "explanation": "To choose between two values for every item, use a conditional expression in front of the for: value_if_true if condition else value_if_false. A trailing if only filters and cannot carry an else."
+  }
+]

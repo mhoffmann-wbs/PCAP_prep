@@ -1,0 +1,425 @@
+[
+  {
+    "id": "5.2.2-01",
+    "kind": "single",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.2",
+      "5.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "for n in range(3):\n    print(n, end=\" \")\nelse:\n    print(\"done\")",
+    "output": "0 1 2 done\n",
+    "options": [
+      {
+        "text": "0 1 2",
+        "correct": false,
+        "rationale": "Nothing stops the else block here: no break was executed."
+      },
+      {
+        "text": "0 done 1 done 2 done",
+        "correct": false,
+        "rationale": "else runs once after the whole loop, not after every iteration."
+      },
+      {
+        "text": "0 1 2 done",
+        "correct": true,
+        "rationale": "The loop ends normally, so the else block runs once after the last iteration."
+      },
+      {
+        "text": "done",
+        "correct": false,
+        "rationale": "The loop body still runs for 0, 1 and 2 before else is reached."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "range(3) yields 0, 1, 2 and each is printed followed by a space. The loop is never interrupted by break, so the else block runs once at the end and prints done on the same line."
+  },
+  {
+    "id": "5.2.2-02",
+    "kind": "single",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.2",
+      "5.2.2.3",
+      "5.2.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "for n in [3, 8, 5, 12]:\n    if n % 4 == 0:\n        print(\"found\", n)\n        break\nelse:\n    print(\"none\")\nprint(\"end\")",
+    "output": "found 8\nend\n",
+    "options": [
+      {
+        "text": "found 8\nend",
+        "correct": true,
+        "rationale": "The loop stops at 8 with break, which skips the else block; the last print is outside the loop."
+      },
+      {
+        "text": "found 8\nnone\nend",
+        "correct": false,
+        "rationale": "A break skips the else block, so none is not printed."
+      },
+      {
+        "text": "found 8\nfound 12\nend",
+        "correct": false,
+        "rationale": "break ends the loop at the first match, so 12 is never reached."
+      },
+      {
+        "text": "none\nend",
+        "correct": false,
+        "rationale": "The loop finds 8 and breaks; the else block would only run if no item had been found."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "3 is not divisible by 4, but 8 is: the loop prints found 8 and executes break. Leaving the loop through break skips its else block, so none is not printed, and the program continues with print(\"end\")."
+  },
+  {
+    "id": "5.2.2-03",
+    "kind": "single",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.1",
+      "5.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "n = 5\nwhile n < 3:\n    print(\"loop\")\n    n += 1\nelse:\n    print(\"else\", n)",
+    "output": "else 5\n",
+    "options": [
+      {
+        "text": "loop\nelse 6",
+        "correct": false,
+        "rationale": "The body does not run at all, because 5 < 3 is false at the first test."
+      },
+      {
+        "text": "Nothing is printed.",
+        "correct": false,
+        "rationale": "A loop that never starts has ended without break, so its else block runs."
+      },
+      {
+        "text": "else 3",
+        "correct": false,
+        "rationale": "n is not changed by anything; it still has the value 5."
+      },
+      {
+        "text": "else 5",
+        "correct": true,
+        "rationale": "The condition is false at the start, so the body never runs, but the loop still finishes normally and else runs."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The condition 5 < 3 is false at once, so the loop body is skipped. A while loop whose condition becomes false (even immediately) ends normally, and then its else block runs, printing else 5."
+  },
+  {
+    "id": "5.2.2-04",
+    "kind": "single",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.2",
+      "5.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "for i in range(4):\n    if i % 2 == 0:\n        continue\n    print(i)\nelse:\n    print(\"else\")",
+    "output": "1\n3\nelse\n",
+    "options": [
+      {
+        "text": "1\n3",
+        "correct": false,
+        "rationale": "continue does not prevent the else block; only break does."
+      },
+      {
+        "text": "1\n3\nelse",
+        "correct": true,
+        "rationale": "continue only skips to the next iteration; the loop is still finished normally, so else runs."
+      },
+      {
+        "text": "else",
+        "correct": false,
+        "rationale": "The odd numbers 1 and 3 are printed inside the loop before else."
+      },
+      {
+        "text": "0\n2\nelse",
+        "correct": false,
+        "rationale": "continue skips the even values, so the odd ones are printed."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "For i = 0 and 2 the condition is true and continue skips the print. For i = 1 and 3 the numbers are printed. The loop is never left by break, so the else block runs after the last iteration."
+  },
+  {
+    "id": "5.2.2-05",
+    "kind": "single",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.2",
+      "5.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "for i in range(2):\n    for j in range(3):\n        if j == 1:\n            break\n    else:\n        print(\"inner else\", i)\nelse:\n    print(\"outer else\")",
+    "output": "outer else\n",
+    "options": [
+      {
+        "text": "inner else 0\ninner else 1\nouter else",
+        "correct": false,
+        "rationale": "The inner else is skipped because every inner loop ends with break."
+      },
+      {
+        "text": "inner else 0\ninner else 1",
+        "correct": false,
+        "rationale": "The outer loop finishes normally, so its else block runs as well."
+      },
+      {
+        "text": "outer else",
+        "correct": true,
+        "rationale": "The inner loop always breaks at j == 1, so its else never runs; the outer loop is never broken, so its else runs once."
+      },
+      {
+        "text": "Nothing is printed.",
+        "correct": false,
+        "rationale": "A break inside the inner loop does not stop the outer loop, so the outer else still runs."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "In each pass of the outer loop the inner loop stops at j == 1 through break, so the inner else block is skipped. The break leaves only the inner loop; the outer loop runs through both values of i and ends normally, which makes its else block print outer else."
+  },
+  {
+    "id": "5.2.2-06",
+    "kind": "single",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.2",
+      "5.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "for n in [1, 2, 3]:\n    if n == 2:\n        print(\"two\")\n    else:\n        print(\"not two\")",
+    "output": "not two\ntwo\nnot two\n",
+    "options": [
+      {
+        "text": "not two\ntwo\nnot two",
+        "correct": true,
+        "rationale": "The else is aligned with the if, so it belongs to the if and runs for every n that is not 2."
+      },
+      {
+        "text": "two",
+        "correct": false,
+        "rationale": "That is only the result for the middle item; the else of the if also runs for 1 and 3."
+      },
+      {
+        "text": "two\nnot two",
+        "correct": false,
+        "rationale": "else is not a loop clause here, so it is not printed once at the end."
+      },
+      {
+        "text": "not two\ntwo\nnot two\nnot two",
+        "correct": false,
+        "rationale": "An else belonging to the loop would run once at the end, but here it belongs to the if, which gives exactly one line per item."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The indentation decides who owns an else. Here it is aligned with if, so it is the else branch of the condition and is evaluated in every iteration: not two, two, not two. A loop else would be aligned with for."
+  },
+  {
+    "id": "5.2.2-07",
+    "kind": "single",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.1",
+      "5.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "tries = 0\nwhile tries < 3:\n    tries += 1\n    if tries == 2:\n        break\nelse:\n    print(\"gave up\")\nprint(\"tries\", tries)",
+    "output": "tries 2\n",
+    "options": [
+      {
+        "text": "gave up\ntries 2",
+        "correct": false,
+        "rationale": "break skips the else block, so gave up is not printed."
+      },
+      {
+        "text": "tries 2",
+        "correct": true,
+        "rationale": "The loop is left by break when tries reaches 2, so the else block is skipped."
+      },
+      {
+        "text": "gave up\ntries 3",
+        "correct": false,
+        "rationale": "The loop never runs to the condition tries < 3 being false, because it stops earlier."
+      },
+      {
+        "text": "tries 3",
+        "correct": false,
+        "rationale": "break ends the loop at tries == 2; the counter does not reach 3."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "tries becomes 1, then 2, and at 2 the break statement ends the loop. The else block of a while loop is skipped when the loop is left through break, so only tries 2 is printed."
+  },
+  {
+    "id": "5.2.2-08",
+    "kind": "multi",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.3"
+    ],
+    "stem": "Which events prevent the `else` block of a `for` loop from running? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A `break` statement is executed inside the loop.",
+        "correct": true,
+        "rationale": "break leaves the loop at once and skips its else block."
+      },
+      {
+        "text": "The loop is inside a function and executes `return` in its body.",
+        "correct": true,
+        "rationale": "return leaves the whole function, so the else block is never reached."
+      },
+      {
+        "text": "A `continue` statement is executed in some iteration.",
+        "correct": false,
+        "rationale": "continue only skips the rest of that iteration; else still runs at the end."
+      },
+      {
+        "text": "The sequence being looped over is empty.",
+        "correct": false,
+        "rationale": "An empty sequence finishes the loop at once, so else runs."
+      },
+      {
+        "text": "The loop runs through all its items.",
+        "correct": false,
+        "rationale": "This is the normal case in which else runs."
+      }
+    ],
+    "explanation": "The else block runs when a loop finishes on its own: after the last item, with an empty sequence, or when the while condition turns false. It is skipped when something leaves the loop early: break, return inside a function, or an exception. continue does not count, because the loop still goes on."
+  },
+  {
+    "id": "5.2.2-09",
+    "kind": "multi",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.4"
+    ],
+    "stem": "Which tasks are appropriate uses of a loop's `else` clause? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "Reporting that a search through a list found no matching item.",
+        "correct": true,
+        "rationale": "The else block runs only if no iteration executed break, which means nothing was found."
+      },
+      {
+        "text": "Deciding that a number is prime because no divisor made the loop break.",
+        "correct": true,
+        "rationale": "If the loop is not interrupted by a divisor, else can report that the number is prime."
+      },
+      {
+        "text": "Running cleanup code even if an exception interrupts the loop.",
+        "correct": false,
+        "rationale": "That is the job of finally; an exception skips the else block."
+      },
+      {
+        "text": "Printing a separator after every iteration of the loop.",
+        "correct": false,
+        "rationale": "else runs once, after the loop; it is not part of each iteration."
+      },
+      {
+        "text": "Running code only when the loop was stopped by `break`.",
+        "correct": false,
+        "rationale": "It is the opposite: else is skipped when break stops the loop."
+      }
+    ],
+    "explanation": "Loop else suits searches and checks where the loop either finds a reason to break or runs to the end. Cleanup that must always happen belongs in finally, per-iteration work in the loop body, and code for the break case goes right after the break (or in a flag check)."
+  },
+  {
+    "id": "5.2.2-10",
+    "kind": "gap",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.2",
+      "5.2.2.4"
+    ],
+    "stem": "Complete the code so that it prints only `found`.",
+    "code": "for name in [\"ann\", \"bo\", \"cy\"]:\n    if name == \"bo\":\n        print(\"found\")\n        __BLANK1__\n__BLANK2__:\n    print(\"not found\")",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "rationale": "break leaves the loop after the match, which also skips the else block.",
+        "choices": [
+          "break",
+          "continue",
+          "pass"
+        ],
+        "answer": "break"
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "rationale": "else attached to the loop reports the case that nothing was found.",
+        "choices": [
+          "else",
+          "finally",
+          "elif"
+        ],
+        "answer": "else"
+      }
+    ],
+    "output": "found\n",
+    "explanation": "The loop prints found when it reaches \"bo\". With break the loop ends there and its else block is skipped, so \"not found\" is not printed. With continue or pass the loop would run on to the end and the else block would print not found as well."
+  },
+  {
+    "id": "5.2.2-11",
+    "kind": "order",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.1",
+      "5.2.2.3"
+    ],
+    "stem": "Put the lines in order so that the program prints `3 2 1 done`.",
+    "mode": "code",
+    "lines": [
+      "n = 3",
+      "while n > 0:",
+      "    print(n, end=\" \")",
+      "    n -= 1",
+      "else:",
+      "    print(\"done\")"
+    ],
+    "output": "3 2 1 done\n",
+    "rationale": "The counter is set first, then the while header with its body (print before decrement), and the else clause is aligned with while and comes after the body.",
+    "explanation": "n starts at 3. Each pass prints n and then decrements it, giving 3 2 1. When n is 0 the condition is false, the loop ends without break, and the else block prints done. Decrementing before printing would show 2 1 0."
+  },
+  {
+    "id": "5.2.2-12",
+    "kind": "insert",
+    "objectiveId": "5.2.2",
+    "subpoints": [
+      "5.2.2.2",
+      "5.2.2.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print only `9 has divisor 3`?",
+    "code": "n = 9\nfor d in range(2, n):\n    if n % d == 0:\n        print(n, \"has divisor\", d)\n        break\n# >>> INSERT <<<\n    print(n, \"is prime\")",
+    "options": [
+      {
+        "text": "if d:",
+        "correct": false,
+        "rationale": "d is 3 after the break, which is true, so the prime message would be printed too."
+      },
+      {
+        "text": "finally:",
+        "correct": false,
+        "rationale": "finally needs a try statement, so this is a SyntaxError."
+      },
+      {
+        "text": "else:",
+        "correct": true,
+        "rationale": "The else clause belongs to the for loop, so the prime message appears only if no divisor caused a break."
+      },
+      {
+        "text": "try:",
+        "correct": false,
+        "rationale": "A try block without except or finally is a SyntaxError."
+      }
+    ],
+    "output": "9 has divisor 3\n",
+    "explanation": "9 has the divisor 3, so the loop prints its message and breaks. An else aligned with for skips in that case, which gives exactly the wanted output. The other lines either print the prime message wrongly or are syntax errors."
+  }
+]

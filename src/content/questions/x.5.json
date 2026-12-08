@@ -1,0 +1,309 @@
+[
+  {
+    "id": "x.5-01",
+    "kind": "single",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.1",
+      "x.5.2"
+    ],
+    "stem": "What is the result of running the following code?",
+    "code": "def half(n):\n    assert n % 2 == 0, \"odd number\"\n    return n // 2\n\nprint(half(8))\nprint(half(7))",
+    "output": "4\n",
+    "raises": "AssertionError",
+    "options": [
+      {
+        "text": "It prints 4 and 3, because the assertion only prints a warning.",
+        "correct": false,
+        "rationale": "A failed assertion is an exception, not a warning, and it stops the program."
+      },
+      {
+        "text": "It prints 4 and then raises an AssertionError with the message \"odd number\".",
+        "correct": true,
+        "rationale": "The first call passes the check; the second fails it, so AssertionError is raised with the message."
+      },
+      {
+        "text": "It prints 4 and then raises a ValueError with the message \"odd number\", because assert converts the failure.",
+        "correct": false,
+        "rationale": "assert raises AssertionError, never ValueError."
+      },
+      {
+        "text": "It raises an AssertionError before anything is printed.",
+        "correct": false,
+        "rationale": "half(8) satisfies the condition, so its result is printed before the failing call."
+      }
+    ],
+    "explanation": "half(8): 8 % 2 is 0, the condition is true, and 4 is printed. half(7): 7 % 2 is 1, the condition is false, so assert raises AssertionError and the message after the comma becomes the error text. The program stops at that point."
+  },
+  {
+    "id": "x.5-02",
+    "kind": "single",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "x = 5\nassert (x < 0, \"x must be negative\")\nprint(\"done\")",
+    "output": "done\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "It prints nothing and raises AssertionError: x must be negative.",
+        "correct": false,
+        "rationale": "This is what assert x < 0, \"x must be negative\" would do. With the parentheses it is one tuple, and a non-empty tuple is truthy."
+      },
+      {
+        "text": "It prints done and then raises AssertionError.",
+        "correct": false,
+        "rationale": "Nothing fails; the tuple is truthy and the program ends normally."
+      },
+      {
+        "text": "It raises a SyntaxError because assert needs no parentheses.",
+        "correct": false,
+        "rationale": "Parentheses are legal; they just change the meaning, so this is valid code."
+      },
+      {
+        "text": "done",
+        "correct": true,
+        "rationale": "The parentheses create a non-empty tuple, which is always true, so the assertion never fails."
+      }
+    ],
+    "explanation": "assert is a statement, not a function. Writing assert (condition, message) tests the single tuple (condition, message), which is not empty and therefore always true, so the check never fires (Python even warns about it). The program prints done."
+  },
+  {
+    "id": "x.5-03",
+    "kind": "single",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.3",
+      "x.5.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    assert 2 + 2 == 5, \"math is broken\"\nexcept AssertionError as err:\n    print(\"caught:\", err)",
+    "output": "caught: math is broken\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "caught: math is broken",
+        "correct": true,
+        "rationale": "The message given after the comma is the argument of the AssertionError."
+      },
+      {
+        "text": "caught: ",
+        "correct": false,
+        "rationale": "The message is stored in the exception, so it is printed after the colon."
+      },
+      {
+        "text": "caught: AssertionError",
+        "correct": false,
+        "rationale": "The variable err holds the exception object; printing it shows its message, not the class name."
+      },
+      {
+        "text": "caught: 2 + 2 == 5",
+        "correct": false,
+        "rationale": "The condition text is not part of the exception; only the message is."
+      }
+    ],
+    "explanation": "2 + 2 == 5 is false, so assert raises AssertionError(\"math is broken\"). The except clause catches it, binds it to err, and print() shows the message."
+  },
+  {
+    "id": "x.5-04",
+    "kind": "single",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def note():\n    print(\"note called\")\n    return \"bad\"\n\nassert True, note()\nprint(\"after\")",
+    "output": "after\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "note called\nafter",
+        "correct": false,
+        "rationale": "This assumes the message is always evaluated; Python evaluates it only after a failed check."
+      },
+      {
+        "text": "note called",
+        "correct": false,
+        "rationale": "The program continues after the assertion and prints after."
+      },
+      {
+        "text": "after",
+        "correct": true,
+        "rationale": "The message expression is evaluated only when the assertion fails, so note() is never called."
+      },
+      {
+        "text": "bad\nafter",
+        "correct": false,
+        "rationale": "Nothing prints \"bad\"; the returned message is not shown unless an AssertionError is displayed."
+      }
+    ],
+    "explanation": "The condition True holds, so the assertion passes and the expression after the comma is never evaluated. Only the final print() produces output."
+  },
+  {
+    "id": "x.5-05",
+    "kind": "single",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.3"
+    ],
+    "stem": "Which use of assert is appropriate?",
+    "options": [
+      {
+        "text": "Checking that the age typed by a user is not negative.",
+        "correct": false,
+        "rationale": "User input can be wrong in normal operation and must be validated with ordinary code, because assertions may be switched off."
+      },
+      {
+        "text": "Checking that a file exists before the program opens it.",
+        "correct": false,
+        "rationale": "Whether a file exists depends on the environment, so use exception handling or a normal check instead."
+      },
+      {
+        "text": "Replacing a try/except block around a network call.",
+        "correct": false,
+        "rationale": "Network failures are expected runtime conditions, not programmer errors."
+      },
+      {
+        "text": "Checking, after your own function has built a list, that the list is not empty, because the function should always guarantee that.",
+        "correct": true,
+        "rationale": "Assertions document internal assumptions, conditions that can only fail because of a bug."
+      }
+    ],
+    "explanation": "Assertions are for programmer errors: conditions that should be impossible if the code is right. They can be disabled (for example with python -O), so they must not be the only protection against bad user input or unreliable environments such as files and networks."
+  },
+  {
+    "id": "x.5-06",
+    "kind": "multi",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.1",
+      "x.5.2"
+    ],
+    "stem": "Which of the following statements fail, that is, raise AssertionError? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "assert []",
+        "correct": true,
+        "rationale": "An empty list is falsy."
+      },
+      {
+        "text": "assert 5 - 5",
+        "correct": true,
+        "rationale": "The result is 0, which is falsy."
+      },
+      {
+        "text": "assert \"False\"",
+        "correct": false,
+        "rationale": "A non-empty string is truthy, whatever its text says."
+      },
+      {
+        "text": "assert [0]",
+        "correct": false,
+        "rationale": "A non-empty list is truthy, even if it contains 0."
+      },
+      {
+        "text": "assert not None",
+        "correct": false,
+        "rationale": "not None is True."
+      }
+    ],
+    "explanation": "assert uses the truth value of the condition. Empty containers and zero are falsy and fail. Non-empty strings and lists are truthy, however their contents look, and not None is True."
+  },
+  {
+    "id": "x.5-07",
+    "kind": "gap",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.1",
+      "x.5.2",
+      "x.5.3"
+    ],
+    "stem": "Complete the code so that it prints out of range.",
+    "code": "def percent(value):\n    __BLANK1__ 0 <= value <= 100, \"out of range\"\n    return f\"{value}%\"\n\ntry:\n    print(percent(150))\nexcept __BLANK2__ as err:\n    print(err)",
+    "output": "out of range\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "text",
+        "accept": [
+          "assert"
+        ],
+        "rationale": "The check is written with the assert statement."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "AssertionError",
+          "ValueError",
+          "TypeError"
+        ],
+        "answer": "AssertionError",
+        "rationale": "A failed assert raises AssertionError; the other classes would not catch it."
+      }
+    ],
+    "explanation": "percent(150) fails the condition 0 <= value <= 100, so assert raises AssertionError(\"out of range\"). The except clause must name that class; ValueError or TypeError would not match and the error would escape."
+  },
+  {
+    "id": "x.5-08",
+    "kind": "order",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.1",
+      "x.5.2",
+      "x.5.3"
+    ],
+    "stem": "Put the lines in order so that the program prints b must not be zero.",
+    "mode": "code",
+    "lines": [
+      "def divide(a, b):",
+      "    assert b != 0, \"b must not be zero\"",
+      "    return a / b",
+      "try:",
+      "    print(divide(9, 0))",
+      "except AssertionError as err:",
+      "    print(err)"
+    ],
+    "output": "b must not be zero\n",
+    "rationale": "The function is defined first with the assertion before the division. The try block calls it and the except clause handles the AssertionError.",
+    "explanation": "The assertion sits before the division, so divide(9, 0) fails the check and raises AssertionError with the message, which the except clause prints. If the return line came first, the division would raise ZeroDivisionError instead."
+  },
+  {
+    "id": "x.5-09",
+    "kind": "insert",
+    "objectiveId": "x.5",
+    "subpoints": [
+      "x.5.2",
+      "x.5.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print not enough stock?",
+    "code": "stock = 3\ntry:\n    # >>> INSERT <<<\nexcept AssertionError:\n    print(\"not enough stock\")",
+    "output": "not enough stock\n",
+    "options": [
+      {
+        "text": "assert stock >= 5",
+        "correct": true,
+        "rationale": "The condition is false for 3, so AssertionError is raised and handled."
+      },
+      {
+        "text": "assert stock <= 5",
+        "correct": false,
+        "rationale": "The condition is true, so nothing happens and nothing is printed."
+      },
+      {
+        "text": "assert stock",
+        "correct": false,
+        "rationale": "Any non-zero number is truthy, so the check passes."
+      },
+      {
+        "text": "if stock < 5: raise ValueError",
+        "correct": false,
+        "rationale": "ValueError is not caught by except AssertionError, so the program ends with an error."
+      }
+    ],
+    "explanation": "Only a failing assert raises AssertionError, which the except clause turns into the message. assert with a true condition is silent, and a ValueError is a different exception class that the handler does not catch."
+  }
+]

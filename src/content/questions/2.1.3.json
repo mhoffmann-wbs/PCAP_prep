@@ -1,0 +1,405 @@
+[
+  {
+    "id": "2.1.3-01",
+    "kind": "single",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.1",
+      "2.1.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(issubclass(KeyError, LookupError), issubclass(LookupError, KeyError), issubclass(KeyError, Exception))",
+    "output": "True False True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True False False",
+        "correct": false,
+        "rationale": "Every ordinary exception, including KeyError, inherits from Exception."
+      },
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "issubclass() is not symmetric: the parent class is not a subclass of its child."
+      },
+      {
+        "text": "False True True",
+        "correct": false,
+        "rationale": "The direction is reversed: KeyError is the subclass, LookupError the superclass."
+      },
+      {
+        "text": "True False True",
+        "correct": true,
+        "rationale": "KeyError inherits from LookupError, which inherits from Exception; the reverse relation does not hold."
+      }
+    ],
+    "explanation": "KeyError is a subclass of LookupError, so the first result is True. LookupError is the more general class, so it is not a subclass of KeyError. Both inherit from Exception, so the last result is True."
+  },
+  {
+    "id": "2.1.3-02",
+    "kind": "single",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    try:\n        raise KeyboardInterrupt\n    except Exception:\n        print(\"caught\")\n    finally:\n        print(\"cleanup\")\nexcept BaseException as e:\n    print(type(e).__name__)",
+    "output": "cleanup\nKeyboardInterrupt\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "caught\ncleanup",
+        "correct": false,
+        "rationale": "KeyboardInterrupt is not a subclass of Exception, so the inner branch does not match."
+      },
+      {
+        "text": "cleanup\nKeyboardInterrupt",
+        "correct": true,
+        "rationale": "The inner finally runs while the exception passes through, and the outer BaseException branch catches it."
+      },
+      {
+        "text": "caught\ncleanup\nKeyboardInterrupt",
+        "correct": false,
+        "rationale": "The inner handler does not run, so caught is never printed."
+      },
+      {
+        "text": "KeyboardInterrupt",
+        "correct": false,
+        "rationale": "The inner finally block runs before the exception leaves the inner statement, so cleanup is printed first."
+      }
+    ],
+    "explanation": "KeyboardInterrupt inherits directly from BaseException, not from Exception. The inner `except Exception` therefore does not match. The inner finally prints cleanup as the exception passes, and the outer `except BaseException` catches it and prints its class name."
+  },
+  {
+    "id": "2.1.3-03",
+    "kind": "single",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "e1 = ValueError(\"low\", 3)\ne2 = ValueError(\"low\")\ne3 = ValueError()\nprint(e1.args, e2.args, e3.args)",
+    "output": "('low', 3) ('low',) ()\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "('low', 3) ('low',) None",
+        "correct": false,
+        "rationale": "With no arguments, args is the empty tuple, not None."
+      },
+      {
+        "text": "('low', 3) low ()",
+        "correct": false,
+        "rationale": "Even a single message is stored in a tuple: ('low',)."
+      },
+      {
+        "text": "low 3 ('low',) None",
+        "correct": false,
+        "rationale": "args never holds loose values and never is None."
+      },
+      {
+        "text": "('low', 3) ('low',) ()",
+        "correct": true,
+        "rationale": "args is always a tuple: it holds every argument, a single message is a one-item tuple, and no arguments gives an empty tuple."
+      }
+    ],
+    "explanation": "args collects the arguments passed to the constructor as a tuple. Two arguments give ('low', 3), one gives ('low',), and none gives an empty tuple."
+  },
+  {
+    "id": "2.1.3-04",
+    "kind": "single",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def risky(k):\n    data = {\"a\": 1}\n    items = [10, 20]\n    try:\n        return items[k] if k < 5 else data[k]\n    except LookupError:\n        return \"lookup\"\n    except Exception:\n        return \"other\"\n\nprint(risky(1), risky(7), risky(0))",
+    "output": "20 lookup 10\n",
+    "options": [
+      {
+        "text": "20 other 10",
+        "correct": false,
+        "rationale": "KeyError is a LookupError, so the first handler matches before the general one."
+      },
+      {
+        "text": "20 lookup 10",
+        "correct": true,
+        "rationale": "k = 7 takes the dictionary branch and raises KeyError, which is a LookupError."
+      },
+      {
+        "text": "20 lookup lookup",
+        "correct": false,
+        "rationale": "k = 0 is a valid index and returns 10."
+      },
+      {
+        "text": "20 and then a KeyError traceback",
+        "correct": false,
+        "rationale": "KeyError is a subclass of LookupError, so the handler catches it."
+      }
+    ],
+    "explanation": "risky(1) returns 20. risky(7) evaluates data[7] and raises KeyError. KeyError inherits from LookupError, so the first handler runs and returns \"lookup\". risky(0) returns 10. The Exception branch is never needed."
+  },
+  {
+    "id": "2.1.3-05",
+    "kind": "single",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.1",
+      "2.1.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def parse(text):\n    try:\n        return int(text)\n    except ArithmeticError:\n        return \"math\"\n\nprint(parse(\"12\"))\nprint(parse(\"one\"))\nprint(\"end\")",
+    "output": "12\n",
+    "raises": "ValueError",
+    "options": [
+      {
+        "text": "12",
+        "correct": true,
+        "rationale": "12 is printed, then int(\"one\") raises a ValueError that this handler does not catch; the traceback ends the program."
+      },
+      {
+        "text": "12\nend",
+        "correct": false,
+        "rationale": "The second call raises, so end is never printed."
+      },
+      {
+        "text": "12\nmath\nend",
+        "correct": false,
+        "rationale": "ValueError is not an ArithmeticError, so the handler does not match."
+      },
+      {
+        "text": "12\nNone\nend",
+        "correct": false,
+        "rationale": "A function that raises does not return None; and nothing handles the exception here."
+      }
+    ],
+    "explanation": "parse(\"12\") returns 12. int(\"one\") raises ValueError, a direct subclass of Exception that has no relation to ArithmeticError, so the handler does not match and the exception ends the program. Only 12 is printed."
+  },
+  {
+    "id": "2.1.3-06",
+    "kind": "single",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print([c.__name__ for c in ZeroDivisionError.__mro__])",
+    "output": "['ZeroDivisionError', 'ArithmeticError', 'Exception', 'BaseException', 'object']\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "['ZeroDivisionError', 'ArithmeticError', 'LookupError', 'Exception', 'object']",
+        "correct": false,
+        "rationale": "LookupError is a sibling of ArithmeticError, not an ancestor, and BaseException is missing."
+      },
+      {
+        "text": "['ZeroDivisionError', 'Exception', 'BaseException', 'object']",
+        "correct": false,
+        "rationale": "ArithmeticError sits between ZeroDivisionError and Exception."
+      },
+      {
+        "text": "['ZeroDivisionError', 'ArithmeticError', 'Exception', 'BaseException', 'object']",
+        "correct": true,
+        "rationale": "The method resolution order lists the class, then its ancestors up to object."
+      },
+      {
+        "text": "['object', 'BaseException', 'Exception', 'ArithmeticError', 'ZeroDivisionError']",
+        "correct": false,
+        "rationale": "The list starts with the class itself and ends with object."
+      }
+    ],
+    "explanation": "__mro__ lists a class followed by its ancestors, from the most specific to object. ZeroDivisionError inherits from ArithmeticError, which inherits from Exception, which inherits from BaseException."
+  },
+  {
+    "id": "2.1.3-07",
+    "kind": "single",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    open(\"missing_file.txt\")\nexcept OSError as err:\n    print(type(err).__name__, isinstance(err, Exception))",
+    "output": "FileNotFoundError True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "OSError True",
+        "correct": false,
+        "rationale": "The exception object is an instance of the more specific FileNotFoundError, not of plain OSError."
+      },
+      {
+        "text": "FileNotFoundError False",
+        "correct": false,
+        "rationale": "Every FileNotFoundError is an Exception, so isinstance gives True."
+      },
+      {
+        "text": "FileNotFoundError True",
+        "correct": true,
+        "rationale": "The handler for the superclass OSError catches the subclass FileNotFoundError, whose class name is printed."
+      },
+      {
+        "text": "OSError False",
+        "correct": false,
+        "rationale": "type(err) is the actual class, FileNotFoundError, and isinstance(err, Exception) is True."
+      }
+    ],
+    "explanation": "Opening a file that does not exist raises FileNotFoundError, a subclass of OSError. The `except OSError` branch catches it, but the object keeps its real class, so type(err).__name__ is FileNotFoundError. It is also an instance of Exception."
+  },
+  {
+    "id": "2.1.3-08",
+    "kind": "multi",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.1",
+      "2.1.3.2"
+    ],
+    "stem": "Which statements about Python's exception hierarchy are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`BaseException` is the root class of all exceptions.",
+        "correct": true,
+        "rationale": "Every exception class inherits from it directly or indirectly."
+      },
+      {
+        "text": "`ZeroDivisionError` is a subclass of `ArithmeticError`.",
+        "correct": true,
+        "rationale": "ArithmeticError groups ZeroDivisionError, OverflowError and FloatingPointError."
+      },
+      {
+        "text": "`IndexError` is a subclass of `KeyError`.",
+        "correct": false,
+        "rationale": "Both are subclasses of LookupError, but neither inherits from the other."
+      },
+      {
+        "text": "`Exception` is a subclass of `ValueError`.",
+        "correct": false,
+        "rationale": "The relation is the other way round: ValueError inherits from Exception."
+      },
+      {
+        "text": "`KeyboardInterrupt` is a subclass of `Exception`.",
+        "correct": false,
+        "rationale": "It inherits directly from BaseException, so `except Exception` does not catch it."
+      }
+    ],
+    "explanation": "BaseException is at the root. Exception and its ordinary subclasses sit below it, and ZeroDivisionError lies under ArithmeticError. IndexError and KeyError are siblings below LookupError, and KeyboardInterrupt is outside Exception."
+  },
+  {
+    "id": "2.1.3-09",
+    "kind": "multi",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.3"
+    ],
+    "stem": "A `try` block raises `ZeroDivisionError`. Which `except` clauses handle it? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`except ArithmeticError:`",
+        "correct": true,
+        "rationale": "ArithmeticError is the direct parent of ZeroDivisionError."
+      },
+      {
+        "text": "`except Exception:`",
+        "correct": true,
+        "rationale": "Exception is an ancestor of every ordinary exception."
+      },
+      {
+        "text": "`except LookupError:`",
+        "correct": false,
+        "rationale": "LookupError is the parent of IndexError and KeyError, not of ZeroDivisionError."
+      },
+      {
+        "text": "`except ValueError:`",
+        "correct": false,
+        "rationale": "ValueError is a sibling branch of the hierarchy."
+      },
+      {
+        "text": "`except OSError:`",
+        "correct": false,
+        "rationale": "OSError covers file and system errors, unrelated to arithmetic."
+      }
+    ],
+    "explanation": "A superclass handler matches subclass exceptions. ZeroDivisionError has ArithmeticError and Exception among its ancestors; LookupError, ValueError and OSError are in other branches."
+  },
+  {
+    "id": "2.1.3-10",
+    "kind": "gap",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.1",
+      "2.1.3.3"
+    ],
+    "stem": "Complete the code so that the single handler catches the `IndexError` and prints `caught IndexError`.",
+    "code": "values = [1, 2, 3]\ntry:\n    values[10]\nexcept __BLANK1__ as err:\n    print(\"caught\", type(err).__name__)",
+    "output": "caught IndexError\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "LookupError",
+          "KeyError",
+          "ArithmeticError"
+        ],
+        "answer": "LookupError",
+        "rationale": "IndexError is a subclass of LookupError, so the parent class handles it; KeyError and ArithmeticError are not ancestors of IndexError."
+      }
+    ],
+    "explanation": "values[10] raises IndexError. Its parent LookupError handles it, and type(err) still reports the real class IndexError. KeyError is a sibling and ArithmeticError belongs to another branch."
+  },
+  {
+    "id": "2.1.3-11",
+    "kind": "order",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.1",
+      "2.1.3.2"
+    ],
+    "stem": "Rank the exception classes from the most general to the most specific.",
+    "mode": "values",
+    "lines": [
+      "BaseException",
+      "Exception",
+      "ArithmeticError",
+      "ZeroDivisionError"
+    ],
+    "rationale": "BaseException is the root, Exception comes next, ArithmeticError is a direct subclass of Exception, and ZeroDivisionError is the most specific.",
+    "explanation": "Each class in the list inherits from the one before it. A handler for an earlier class catches the exceptions of all later ones."
+  },
+  {
+    "id": "2.1.3-12",
+    "kind": "insert",
+    "objectiveId": "2.1.3",
+    "subpoints": [
+      "2.1.3.3",
+      "2.1.3.4"
+    ],
+    "stem": "Which statement, inserted at the marked spot, makes the program print `('bad', 5)`?",
+    "code": "try:\n    raise ValueError(\"bad\", 5)\nexcept Exception as err:\n    # >>> INSERT <<<",
+    "output": "('bad', 5)\n",
+    "options": [
+      {
+        "text": "print(err.args)",
+        "correct": true,
+        "rationale": "args is the tuple of the constructor's arguments."
+      },
+      {
+        "text": "print(err.args[0])",
+        "correct": false,
+        "rationale": "This prints only the first argument, bad."
+      },
+      {
+        "text": "print(err.message)",
+        "correct": false,
+        "rationale": "Exceptions have no message attribute; this raises AttributeError."
+      },
+      {
+        "text": "print(list(err))",
+        "correct": false,
+        "rationale": "Exception objects are not iterable; this raises a TypeError."
+      }
+    ],
+    "explanation": "ValueError(\"bad\", 5) stores both arguments in args, so printing err.args shows the tuple ('bad', 5). Indexing prints only one element, and message and iteration do not exist for exceptions."
+  }
+]

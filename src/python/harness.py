@@ -136,18 +136,19 @@ def _exit(code=None):
     raise SystemExit(code)
 
 
-def _scope():
-    """Fresh globals for one run of main.py."""
-    return {"__name__": "__main__", "__builtins__": builtins, "exit": _exit, "quit": _exit}
+def _scope(**overrides):
+    """Fresh globals for one run of main.py. Replaced built-ins (exit, quit, and
+    input when checking exercises) go into a copy of the builtins namespace, so
+    they don't show up in the program's globals or dir()."""
+    names = {**builtins.__dict__, "exit": _exit, "quit": _exit, **overrides}
+    return {"__name__": "__main__", "__builtins__": names}
 
 
 def pcap_run(src, checks_json="[]", quiet_input=False):
     """Run src as main.py, then the exercise checks (if any) in its globals.
     Returns JSON: {"error": null or the error, "checks": [...]}."""
     linecache.cache[FILENAME] = (len(src), None, src.splitlines(True), FILENAME)
-    scope = _scope()
-    if quiet_input:
-        scope["input"] = _quiet_input
+    scope = _scope(input=_quiet_input) if quiet_input else _scope()
     error = None
     try:
         exec(compile(src, FILENAME, "exec"), scope)

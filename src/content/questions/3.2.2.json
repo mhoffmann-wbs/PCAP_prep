@@ -1,0 +1,449 @@
+[
+  {
+    "id": "3.2.2-01",
+    "kind": "single",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1",
+      "3.2.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"\".isalpha(), \"\".isspace(), \"\".isupper(), \"\".isascii())",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False False False True",
+        "correct": true,
+        "rationale": "The classification methods return False for an empty string, but isascii() is True because no character is outside ASCII."
+      },
+      {
+        "text": "False False False False",
+        "correct": false,
+        "rationale": "isascii() is the exception: an empty string has no non-ASCII character, so it returns True."
+      },
+      {
+        "text": "True True True True",
+        "correct": false,
+        "rationale": "These methods require at least one character, so most of them are False for \"\"."
+      },
+      {
+        "text": "True True False True",
+        "correct": false,
+        "rationale": "isalpha() and isspace() need at least one matching character; an empty string fails them."
+      }
+    ],
+    "output": "False False False True\n",
+    "explanation": "isalpha(), isspace(), isupper() and the other is...() checks require at least one character, so an empty string gives False. isascii() asks whether every character is ASCII, which is vacuously True for \"\"."
+  },
+  {
+    "id": "3.2.2-02",
+    "kind": "single",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1",
+      "3.2.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "text = \"hello world\"\nprint(text.isalpha(), text.isalnum(), text.islower())",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "The space breaks isalpha() and isalnum(); only islower() ignores uncased characters."
+      },
+      {
+        "text": "False False False",
+        "correct": false,
+        "rationale": "islower() only looks at cased characters; the space is ignored and every letter is lowercase."
+      },
+      {
+        "text": "False False True",
+        "correct": true,
+        "rationale": "The space is neither a letter nor a digit, so isalpha() and isalnum() fail, but all cased letters are lowercase."
+      },
+      {
+        "text": "True False True",
+        "correct": false,
+        "rationale": "isalpha() is False too, because the space is not a letter."
+      }
+    ],
+    "output": "False False True\n",
+    "explanation": "The string contains a space. isalpha() and isalnum() need every character to be a letter (or letter or digit), so both are False. islower() requires at least one cased character and no uppercase ones; spaces are ignored, so it is True."
+  },
+  {
+    "id": "3.2.2-03",
+    "kind": "single",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1",
+      "3.2.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"-5\".isdigit(), \"2.5\".isnumeric(), \"25\".isdecimal())",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "A sign or a decimal point makes the string fail these checks."
+      },
+      {
+        "text": "False False True",
+        "correct": true,
+        "rationale": "The minus sign and the decimal point are not digits, so only \"25\" passes."
+      },
+      {
+        "text": "True False True",
+        "correct": false,
+        "rationale": "isdigit() does not accept a leading minus sign."
+      },
+      {
+        "text": "False True True",
+        "correct": false,
+        "rationale": "isnumeric() does not accept the dot either; it only accepts numeric characters, not number syntax."
+      }
+    ],
+    "output": "False False True\n",
+    "explanation": "The is...() number checks classify characters, not number syntax. \"-\" and \".\" are not digit characters, so \"-5\".isdigit() and \"2.5\".isnumeric() are False. \"25\" consists only of decimal digits, so isdecimal() is True."
+  },
+  {
+    "id": "3.2.2-04",
+    "kind": "single",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "sign = \"²\"\nprint(sign.isdecimal(), sign.isdigit(), sign.isnumeric())",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "isdecimal() is the strictest check and rejects the superscript."
+      },
+      {
+        "text": "False False True",
+        "correct": false,
+        "rationale": "Superscript digits count as digits, so isdigit() is True."
+      },
+      {
+        "text": "True True False",
+        "correct": false,
+        "rationale": "isnumeric() is the most permissive of the three, so it cannot be False when isdigit() is True."
+      },
+      {
+        "text": "False True True",
+        "correct": true,
+        "rationale": "The superscript two is a digit and numeric, but not a decimal character that could build a base-10 number."
+      }
+    ],
+    "output": "False True True\n",
+    "explanation": "The three checks nest: decimal characters are a subset of digits, and digits are a subset of numeric characters. The superscript \"²\" is a digit and numeric but not a decimal, so the result is False True True."
+  },
+  {
+    "id": "3.2.2-05",
+    "kind": "single",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1",
+      "3.2.2.3"
+    ],
+    "stem": "Which string makes the function below return `True`?",
+    "code": "def mixed(s):\n    return s.isalnum() and not s.isalpha() and not s.isdigit()",
+    "options": [
+      {
+        "text": "\"robot\"",
+        "correct": false,
+        "rationale": "isalnum() is True, but isalpha() is also True, so the \"not\" fails."
+      },
+      {
+        "text": "\"R2D2\"",
+        "correct": true,
+        "rationale": "It has only letters and digits, but it is neither all letters nor all digits."
+      },
+      {
+        "text": "\"2024\"",
+        "correct": false,
+        "rationale": "isalnum() is True, but isdigit() is also True, so the second \"not\" fails."
+      },
+      {
+        "text": "\"R2 D2\"",
+        "correct": false,
+        "rationale": "The space makes isalnum() False."
+      }
+    ],
+    "output": "",
+    "explanation": "The function accepts strings that consist only of letters and digits (isalnum) but are neither all letters nor all digits. \"R2D2\" is the only candidate; \"robot\" and \"2024\" are pure, and \"R2 D2\" contains a space."
+  },
+  {
+    "id": "3.2.2-06",
+    "kind": "single",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1",
+      "3.2.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(\"  \\t\".isspace(), \" a \".isspace(), \"ABC1\".isupper(), \"abc def\".islower())",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "True True True True",
+        "correct": false,
+        "rationale": "A single letter between spaces makes isspace() False."
+      },
+      {
+        "text": "True False False True",
+        "correct": false,
+        "rationale": "isupper() ignores the digit and only needs all cased characters uppercase, so \"ABC1\" is True."
+      },
+      {
+        "text": "True False True True",
+        "correct": true,
+        "rationale": "Spaces and tabs count as whitespace; \"a\" is not whitespace; digits are ignored by isupper(); the space is ignored by islower()."
+      },
+      {
+        "text": "True False True False",
+        "correct": false,
+        "rationale": "islower() ignores spaces; the only cased characters are lowercase letters, so it is True."
+      }
+    ],
+    "output": "True False True True\n",
+    "explanation": "\"  \\t\" contains only whitespace, so isspace() is True; the letter in \" a \" makes it False. isupper() and islower() ignore uncased characters such as digits and spaces, so \"ABC1\" and \"abc def\" both pass."
+  },
+  {
+    "id": "3.2.2-07",
+    "kind": "single",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.2",
+      "3.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "words = [\"42\", \"x7\", \"\", \"  \", \"ok\"]\nprint(sum(w.isalnum() for w in words), sum(w.isalpha() for w in words))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "3 1",
+        "correct": true,
+        "rationale": "isalnum() is True for \"42\", \"x7\" and \"ok\"; isalpha() is True only for \"ok\". The empty string and the spaces fail both."
+      },
+      {
+        "text": "3 3",
+        "correct": false,
+        "rationale": "isalpha() fails for \"42\" and \"x7\" because digits are not letters."
+      },
+      {
+        "text": "2 1",
+        "correct": false,
+        "rationale": "\"x7\" mixes a letter and a digit, which isalnum() accepts."
+      },
+      {
+        "text": "4 1",
+        "correct": false,
+        "rationale": "The string of spaces is not alphanumeric, so it is not counted."
+      }
+    ],
+    "output": "3 1\n",
+    "explanation": "sum() adds up the Boolean results. isalnum() accepts \"42\", \"x7\" and \"ok\" (3), while \"\" and \"  \" fail. isalpha() accepts only \"ok\" (1)."
+  },
+  {
+    "id": "3.2.2-08",
+    "kind": "multi",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1",
+      "3.2.2.2",
+      "3.2.2.3"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "text = \"Tulip2024\"\nprint(text.isalnum(), text.isalpha(), text.isdigit(), text[0].isupper(), text[1:5].islower(), text[5:].isdigit())",
+    "select": 2,
+    "options": [
+      {
+        "text": "`text.isalnum()` is True, because every character is a letter or a digit.",
+        "correct": true,
+        "rationale": "The string has only letters and digits."
+      },
+      {
+        "text": "`text[5:].isdigit()` is True, because the slice is \"2024\".",
+        "correct": true,
+        "rationale": "The slice holds only decimal digits."
+      },
+      {
+        "text": "`text.isalpha()` is True, because the string starts with letters.",
+        "correct": false,
+        "rationale": "isalpha() requires every character to be a letter; the digits make it False."
+      },
+      {
+        "text": "`text.isdigit()` is True, because the string contains digits.",
+        "correct": false,
+        "rationale": "isdigit() requires every character to be a digit."
+      },
+      {
+        "text": "`text[1:5].isupper()` is True, because the whole string begins with a capital.",
+        "correct": false,
+        "rationale": "The slice is \"ulip\", which is lowercase; the capital letter is outside it."
+      }
+    ],
+    "output": "True False False True True True\n",
+    "explanation": "All is...() methods test every character of the string they are called on. The whole text is alphanumeric, but it is neither all letters nor all digits. The slice text[5:] is \"2024\", which is all digits."
+  },
+  {
+    "id": "3.2.2-09",
+    "kind": "multi",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.1"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "for s in [\"½\", \"7\", \"x\"]:\n    print(s.isdecimal(), s.isdigit(), s.isnumeric())",
+    "select": 2,
+    "options": [
+      {
+        "text": "`\"½\"` is numeric, but not a digit and not a decimal.",
+        "correct": true,
+        "rationale": "The vulgar fraction is a numeric character only."
+      },
+      {
+        "text": "For every string where `isdecimal()` is True, `isdigit()` and `isnumeric()` are True too.",
+        "correct": true,
+        "rationale": "Decimal characters are a subset of digits, which are a subset of numeric characters."
+      },
+      {
+        "text": "`isnumeric()` being True always means that `isdigit()` is True.",
+        "correct": false,
+        "rationale": "\"½\" is numeric but not a digit."
+      },
+      {
+        "text": "`\"x\".isnumeric()` is True, because x can stand for a number.",
+        "correct": false,
+        "rationale": "A letter is not a numeric character."
+      },
+      {
+        "text": "`\"½\".isdecimal()` is True, because it represents a value.",
+        "correct": false,
+        "rationale": "It cannot be part of a base-10 digit sequence, so isdecimal() is False."
+      }
+    ],
+    "output": "False False True\nTrue True True\nFalse False False\n",
+    "explanation": "The three checks are nested: isdecimal() is the strictest, isnumeric() the broadest. \"7\" passes all three, \"½\" only isnumeric(), and \"x\" none of them. The output is False False True, True True True and False False False."
+  },
+  {
+    "id": "3.2.2-10",
+    "kind": "gap",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.2",
+      "3.2.2.3"
+    ],
+    "stem": "Complete the condition so that the program prints `mixed` for a code that is made only of letters and digits but is neither all letters nor all digits.",
+    "code": "code = \"R2D2\"\nif code.__BLANK1__() and not code.__BLANK2__() and not code.__BLANK3__():\n    print(\"mixed\")",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "isalnum",
+          "isalpha",
+          "isdigit"
+        ],
+        "answer": "isalnum",
+        "rationale": "The code must contain only letters and digits, which isalnum() checks."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "isalpha",
+          "isalnum",
+          "isupper"
+        ],
+        "answer": "isalpha",
+        "rationale": "isalpha() must be False: the string contains digits."
+      },
+      {
+        "n": 3,
+        "kind": "choice",
+        "choices": [
+          "isdigit",
+          "isalnum",
+          "isupper"
+        ],
+        "answer": "isdigit",
+        "rationale": "isdigit() must be False: the string contains letters."
+      }
+    ],
+    "output": "mixed\n",
+    "explanation": "isalnum() is True for \"R2D2\". isalpha() and isdigit() are both False because the code has digits and letters, so \"not\" turns them into True. Any other choice would make the condition False."
+  },
+  {
+    "id": "3.2.2-11",
+    "kind": "order",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.2",
+      "3.2.2.3"
+    ],
+    "stem": "Put the lines in order so the program counts the letters in `Room 101` and prints `4`.",
+    "mode": "code",
+    "lines": [
+      "text = \"Room 101\"",
+      "letters = 0",
+      "for ch in text:",
+      "    if ch.isalpha():",
+      "        letters += 1",
+      "print(letters)"
+    ],
+    "altOrders": [
+      [
+        1,
+        0,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "rationale": "Both variables must exist before the loop, the test sits inside the loop and the increment inside the test, and the result is printed after the loop. The first two lines can come in either order.",
+    "output": "4\n",
+    "explanation": "The loop visits each character; isalpha() is True for R, o, o and m, and False for the space and the digits. The counter ends at 4."
+  },
+  {
+    "id": "3.2.2-12",
+    "kind": "insert",
+    "objectiveId": "3.2.2",
+    "subpoints": [
+      "3.2.2.2",
+      "3.2.2.3"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `2428`?",
+    "code": "entries = [\"404\", \"ok\", \"7x\", \"2024\"]\ntotal = 0\nfor e in entries:\n    # >>> INSERT <<<\n        total += int(e)\nprint(total)",
+    "options": [
+      {
+        "text": "if e.isalnum():",
+        "correct": false,
+        "rationale": "isalnum() also accepts \"ok\" and \"7x\", and int() raises a ValueError for them."
+      },
+      {
+        "text": "if not e.isalpha():",
+        "correct": false,
+        "rationale": "\"7x\" is not all letters, so it passes the test and int(\"7x\") raises a ValueError."
+      },
+      {
+        "text": "if e.isdigit():",
+        "correct": true,
+        "rationale": "Only \"404\" and \"2024\" consist of digits, so only they are converted: 404 + 2024 = 2428."
+      },
+      {
+        "text": "if e.isspace():",
+        "correct": false,
+        "rationale": "No entry is whitespace, so the total stays 0."
+      }
+    ],
+    "output": "2428\n",
+    "explanation": "Only isdigit() selects exactly the entries that int() can convert. The alphanumeric and \"not alphabetic\" tests let \"7x\" through, which makes int() fail."
+  }
+]

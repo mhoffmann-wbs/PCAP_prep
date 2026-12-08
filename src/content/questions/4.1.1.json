@@ -1,0 +1,418 @@
+[
+  {
+    "id": "4.1.1-01",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.2",
+      "4.1.1.1"
+    ],
+    "stem": "A payment library offers one method, `charge(amount)`. Inside, the class generates a token, retries failed network calls and writes log entries, but callers never see any of it. Which OOP principle does this design mainly demonstrate?",
+    "options": [
+      {
+        "text": "Polymorphism",
+        "correct": false,
+        "rationale": "Polymorphism is about different classes answering the same call differently; nothing here involves several classes."
+      },
+      {
+        "text": "Inheritance",
+        "correct": false,
+        "rationale": "No class is derived from another here, so nothing is being specialized or reused through a superclass."
+      },
+      {
+        "text": "Encapsulation only, and not abstraction",
+        "correct": false,
+        "rationale": "Encapsulation groups and protects data, but the key point is hiding unnecessary details behind a simple interface, which is abstraction."
+      },
+      {
+        "text": "Abstraction",
+        "correct": true,
+        "rationale": "The caller sees only a simple interface; the token, retry and logging details are hidden behind it."
+      }
+    ],
+    "explanation": "Hiding unnecessary implementation details behind a small, clear interface is abstraction. The caller needs only `charge(amount)`, and the internals may change without touching the callers. Encapsulation is related (it keeps data and behavior together and protected), but the description emphasizes what is hidden from the user of the class, and no subclasses or multiple implementations are involved."
+  },
+  {
+    "id": "4.1.1-02",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.3"
+    ],
+    "stem": "A `BankAccount` class keeps its balance in an attribute and lets other code change it only through `deposit()` and `withdraw()`. Both methods reject invalid amounts. Which principle does this design mainly demonstrate?",
+    "options": [
+      {
+        "text": "Inheritance, because the methods reuse code from a superclass",
+        "correct": false,
+        "rationale": "Nothing here is inherited; the methods are defined directly in the class."
+      },
+      {
+        "text": "Polymorphism, because there are two methods with similar jobs",
+        "correct": false,
+        "rationale": "Polymorphism means one call name with different implementations in different classes, not two similar methods in one class."
+      },
+      {
+        "text": "Abstraction, because the class has no `__init__`",
+        "correct": false,
+        "rationale": "Having or lacking `__init__` has nothing to do with abstraction, and the stem does not say it is missing."
+      },
+      {
+        "text": "Encapsulation",
+        "correct": true,
+        "rationale": "Data and the behavior that works on it live together, and the class controls how the data may change."
+      }
+    ],
+    "explanation": "Encapsulation keeps related data and behavior together and protects the data from careless changes. Here the balance can change only through methods that enforce rules, so invalid states are prevented. Inheritance and polymorphism need more than one class to show up."
+  },
+  {
+    "id": "4.1.1-03",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.5",
+      "4.1.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Cat:\n    def speak(self):\n        return \"meow\"\n\nclass Robot:\n    def speak(self):\n        return \"beep\"\n\ndef talk(thing):\n    return thing.speak().upper()\n\nprint(talk(Robot()), talk(Cat()))",
+    "output": "BEEP MEOW\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "MEOW BEEP",
+        "correct": false,
+        "rationale": "The arguments are evaluated left to right, so Robot's answer comes first."
+      },
+      {
+        "text": "beep meow",
+        "correct": false,
+        "rationale": "The strings are converted with upper() inside talk(), so they print in capitals."
+      },
+      {
+        "text": "BEEP MEOW",
+        "correct": true,
+        "rationale": "Each object answers speak() in its own way, and talk() upper-cases the result; Robot is passed first."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "Cat and Robot are unrelated, but both define speak(), so the call works for both without any inheritance."
+      }
+    ],
+    "explanation": "talk() works for any object that has a speak() method. Robot().speak() returns \"beep\", which upper() turns into \"BEEP\"; Cat().speak() gives \"MEOW\". The arguments are evaluated from left to right, so the output is \"BEEP MEOW\". This is polymorphism without inheritance."
+  },
+  {
+    "id": "4.1.1-04",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.4",
+      "4.1.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Vehicle:\n    def wheels(self):\n        return 4\n\nclass Bike(Vehicle):\n    def wheels(self):\n        return 2\n\nclass Van(Vehicle):\n    pass\n\nprint(Bike().wheels(), Van().wheels())",
+    "output": "2 4\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "4 4",
+        "correct": false,
+        "rationale": "Bike defines its own wheels(), which replaces the inherited one for Bike objects."
+      },
+      {
+        "text": "2 2",
+        "correct": false,
+        "rationale": "Van does not override wheels(), so it uses the version it inherits from Vehicle."
+      },
+      {
+        "text": "2 4",
+        "correct": true,
+        "rationale": "Bike overrides wheels() and returns 2; Van inherits the Vehicle version, which returns 4."
+      },
+      {
+        "text": "TypeError",
+        "correct": false,
+        "rationale": "Subclasses may define a method with the same name as the superclass; that is overriding and is allowed."
+      }
+    ],
+    "explanation": "Bike overrides `wheels()`, so a Bike object answers 2. Van defines nothing, so it inherits `wheels()` from Vehicle and answers 4. The same call gives different results depending on the object: polymorphism built on inheritance."
+  },
+  {
+    "id": "4.1.1-05",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.1"
+    ],
+    "stem": "Which list names the four pillars of object-oriented programming?",
+    "options": [
+      {
+        "text": "Abstraction, encapsulation, inheritance, polymorphism",
+        "correct": true,
+        "rationale": "These are the four pillars: hide details, group and protect data, specialize and reuse, vary behavior behind one call."
+      },
+      {
+        "text": "Abstraction, compilation, inheritance, polymorphism",
+        "correct": false,
+        "rationale": "Compilation is a way of translating code, not a pillar of OOP."
+      },
+      {
+        "text": "Encapsulation, recursion, inheritance, polymorphism",
+        "correct": false,
+        "rationale": "Recursion is a technique where a function calls itself; it is not an OOP pillar."
+      },
+      {
+        "text": "Abstraction, encapsulation, iteration",
+        "correct": false,
+        "rationale": "Iteration is not a pillar, and the list has only three entries; there are four pillars."
+      }
+    ],
+    "explanation": "The four pillars are abstraction, encapsulation, inheritance and polymorphism. Compilation, recursion and iteration are programming concepts but not pillars of OOP."
+  },
+  {
+    "id": "4.1.1-06",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.4",
+      "4.1.1.6"
+    ],
+    "stem": "A team has a working `Report` class. They now need a `ShortReport` that behaves exactly like `Report` except that its `title()` method returns a shorter text. Which design best uses the benefits of OOP?",
+    "options": [
+      {
+        "text": "Copy the whole `Report` class, rename it `ShortReport` and edit `title()`",
+        "correct": false,
+        "rationale": "Copying duplicates all the code, so every later fix has to be made twice; that hurts maintainability."
+      },
+      {
+        "text": "Write `class ShortReport(Report)` and override only `title()`",
+        "correct": true,
+        "rationale": "The subclass reuses everything from Report and specializes only what differs, so no code is duplicated."
+      },
+      {
+        "text": "Write `class Report(ShortReport)` and override `title()` in `Report`",
+        "correct": false,
+        "rationale": "The direction is reversed: the existing, general class would depend on the new, specialized one."
+      },
+      {
+        "text": "Make `title()` a global function and drop the class",
+        "correct": false,
+        "rationale": "That gives up the grouping of data and behavior and the reuse that classes offer."
+      }
+    ],
+    "explanation": "Inheritance supports specialization and code reuse: ShortReport inherits what Report already does and overrides just `title()`. A bug fixed in Report is then fixed for ShortReport as well, which makes the code easier to maintain. A superclass is the general class, a subclass the specialized one, never the other way round."
+  },
+  {
+    "id": "4.1.1-07",
+    "kind": "single",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.5"
+    ],
+    "stem": "Which statement about polymorphism in Python is true?",
+    "options": [
+      {
+        "text": "It works only between a superclass and its subclasses.",
+        "correct": false,
+        "rationale": "Overriding is one form of polymorphism, but unrelated classes with matching method names work too."
+      },
+      {
+        "text": "Objects of two unrelated classes can be used interchangeably if both offer a method with the same name.",
+        "correct": true,
+        "rationale": "Python calls the method the object really has, so no common superclass is required."
+      },
+      {
+        "text": "It means that one class can have only one method of each name.",
+        "correct": false,
+        "rationale": "That is just how a class namespace works; it is not the definition of polymorphism."
+      },
+      {
+        "text": "It makes method calls run faster because the interpreter caches the class.",
+        "correct": false,
+        "rationale": "OOP principles are about design, not execution speed."
+      }
+    ],
+    "explanation": "Polymorphism means the same call (such as `thing.speak()`) can produce different behavior depending on the object. In Python this needs no inheritance: any object with a suitable method works. Inheritance is one way to get there, not a requirement."
+  },
+  {
+    "id": "4.1.1-08",
+    "kind": "multi",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.6",
+      "4.1.1.2",
+      "4.1.1.3"
+    ],
+    "stem": "Which statements describe real benefits of a well-designed object-oriented program? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A class can be reused in several programs without being rewritten.",
+        "correct": true,
+        "rationale": "Reuse is one of the main benefits: write the class once, use it wherever it is needed."
+      },
+      {
+        "text": "A change inside one class is less likely to break unrelated code.",
+        "correct": true,
+        "rationale": "Encapsulation and abstraction keep details local, which improves maintainability."
+      },
+      {
+        "text": "The program always runs faster than a procedural one.",
+        "correct": false,
+        "rationale": "OOP is a way of organizing code; it gives no general speed advantage."
+      },
+      {
+        "text": "Testing is no longer necessary because the data is protected.",
+        "correct": false,
+        "rationale": "Protecting data reduces some errors but never replaces testing."
+      },
+      {
+        "text": "Functions can no longer be used once classes are introduced.",
+        "correct": false,
+        "rationale": "Methods are functions inside classes, and ordinary functions remain available."
+      }
+    ],
+    "explanation": "The benefits named by the objective are reuse, specialization and maintainability. Reusable classes and changes confined to one class are exactly those. Speed is not a benefit of OOP itself, protected data does not make tests unnecessary, and functions remain part of Python."
+  },
+  {
+    "id": "4.1.1-09",
+    "kind": "multi",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.4"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "class Pet:\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        return self.name + \" is a pet\"\n\nclass Dog(Pet):\n    def fetch(self):\n        return self.name + \" fetches\"\n\nrex = Dog(\"Rex\")",
+    "select": 2,
+    "options": [
+      {
+        "text": "`rex.describe()` works although `Dog` does not define `describe()`.",
+        "correct": true,
+        "rationale": "Dog inherits describe() from Pet, which is code reuse."
+      },
+      {
+        "text": "`Dog` is a specialization of `Pet`: it adds `fetch()` on top of what `Pet` offers.",
+        "correct": true,
+        "rationale": "A subclass specializes its superclass by adding or changing behavior."
+      },
+      {
+        "text": "`Pet(\"Tom\").fetch()` works, because `Pet` is the superclass.",
+        "correct": false,
+        "rationale": "Inheritance goes from the superclass to the subclass; Pet does not get Dog's methods."
+      },
+      {
+        "text": "`Dog` must define its own `__init__()`, or `Dog(\"Rex\")` fails.",
+        "correct": false,
+        "rationale": "Dog inherits Pet's __init__(), which accepts the name."
+      },
+      {
+        "text": "`Pet` is a subclass of `Dog`.",
+        "correct": false,
+        "rationale": "The class named in parentheses is the superclass, so Dog is the subclass."
+      }
+    ],
+    "explanation": "`class Dog(Pet)` makes Dog a subclass of Pet. Dog inherits `__init__()` and `describe()` and adds `fetch()`. The relationship does not run backwards: Pet objects have no `fetch()`."
+  },
+  {
+    "id": "4.1.1-10",
+    "kind": "gap",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.4",
+      "4.1.1.5"
+    ],
+    "stem": "Complete the code so that it prints `78.5`, then `12`. `Circle` and `Square` both specialize `Shape` and answer the same call in their own way.",
+    "code": "class Shape:\n    pass\n\nclass Circle(__BLANK1__):\n    def area(self):\n        return 3.14 * 5 * 5\n\nclass Square(Shape):\n    def __BLANK2__(self):\n        return 12\n\nfor shape in [Circle(), Square()]:\n    print(shape.area())",
+    "output": "78.5\n12\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "Shape",
+          "Circle",
+          "object()"
+        ],
+        "answer": "Shape",
+        "rationale": "Putting Shape in parentheses makes Circle a subclass of Shape."
+      },
+      {
+        "n": 2,
+        "kind": "text",
+        "accept": [
+          "area"
+        ],
+        "rationale": "The loop calls area() on both objects, so Square must define a method with that name; this is polymorphism."
+      }
+    ],
+    "explanation": "Circle is declared as a subclass of Shape by naming Shape in parentheses. The loop calls `area()` on each object; for that to work, Square has to offer a method called `area` too. Each class gives its own answer (78.5 and 12), which is polymorphism."
+  },
+  {
+    "id": "4.1.1-11",
+    "kind": "order",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.3"
+    ],
+    "stem": "Put the lines in order so the program defines a class that protects its counter and prints `1 2`.",
+    "mode": "code",
+    "lines": [
+      "class Jar:",
+      "    def __init__(self):",
+      "        self.__coins = 0",
+      "    def add(self):",
+      "        self.__coins += 1",
+      "        return self.__coins",
+      "jar = Jar()",
+      "print(jar.add(), jar.add())"
+    ],
+    "output": "1 2\n",
+    "altOrders": [
+      [
+        0,
+        3,
+        4,
+        5,
+        1,
+        2,
+        6,
+        7
+      ]
+    ],
+    "rationale": "The class must be defined before it is used. Inside the class, the body lines follow their method header, and the object is created before add() is called.",
+    "explanation": "The class body holds the data (`__coins`, set in `__init__`) and the behavior that changes it (`add`), which is encapsulation. The two methods may be written in either order, but each body has to follow its own header and the class header comes first. The instance is created and used after the class is complete."
+  },
+  {
+    "id": "4.1.1-12",
+    "kind": "insert",
+    "objectiveId": "4.1.1",
+    "subpoints": [
+      "4.1.1.5"
+    ],
+    "stem": "Which code, inserted at the marked spot, makes the loop print `9` and then `10`?",
+    "code": "class Square:\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side * self.side\n\nclass Rect:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    # >>> INSERT <<<\n\nfor shape in [Square(3), Rect(2, 5)]:\n    print(shape.area())",
+    "output": "9\n10\n",
+    "options": [
+      {
+        "text": "def area(self):\n    return self.w + self.h",
+        "correct": false,
+        "rationale": "Adding the sides would print 7 for the rectangle, not 10."
+      },
+      {
+        "text": "def size(self):\n    return self.w * self.h",
+        "correct": false,
+        "rationale": "The method has the wrong name; the loop calls area(), which Rect would not have."
+      },
+      {
+        "text": "def area():\n    return self.w * self.h",
+        "correct": false,
+        "rationale": "Without self the instance cannot be passed in, and self is not defined inside either."
+      },
+      {
+        "text": "def area(self):\n    return self.w * self.h",
+        "correct": true,
+        "rationale": "Rect answers the same area() call as Square, each in its own way, so one loop handles both."
+      }
+    ],
+    "explanation": "The loop calls `area()` on every object, so Rect needs a method with exactly that name and a `self` parameter. Multiplying width and height gives 10. This is polymorphism: Square and Rect are unrelated but answer the same call differently."
+  }
+]

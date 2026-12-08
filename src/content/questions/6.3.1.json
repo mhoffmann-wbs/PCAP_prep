@@ -1,0 +1,403 @@
+[
+  {
+    "id": "6.3.1-01",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.1"
+    ],
+    "stem": "Which prompt is most likely to produce a usable function from an AI assistant?",
+    "explanation": "A good prompt names the requirement (function name, inputs, outputs), gives context (what the surrounding script looks like), supplies an example that doubles as a test, and states constraints such as error handling and allowed libraries. A short or vague prompt leaves the tool to guess, and asking for \"perfect\" code adds no information.",
+    "options": [
+      {
+        "text": "\"Write a function for prices.\"",
+        "correct": false,
+        "rationale": "Too vague: the assistant has to guess the name, inputs, outputs and rules."
+      },
+      {
+        "text": "\"Write perfect code for my shop, with no bugs, and make sure that it handles every case you can think of in the best possible way, for every kind of project and every kind of computer.\" Skip the examples; the tool will work them out itself.",
+        "correct": false,
+        "rationale": "It states a wish, not requirements; the tool still has no idea what the code should do."
+      },
+      {
+        "text": "\"Write `apply_discount(price, percent)` for a shop script with float prices in euros. Example: `apply_discount(80.0, 25)` returns `60.0`. Raise ValueError if percent is outside 0 to 100; use only the standard library.\"",
+        "correct": true,
+        "rationale": "It gives the requirement, the context, an example and constraints."
+      },
+      {
+        "text": "\"discount\"",
+        "correct": false,
+        "rationale": "A single word contains no task, context or example."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-02",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.3"
+    ],
+    "stem": "An assistant generated the following function. The prompt required a ValueError when `percent` is outside 0 to 100. What is the output of the code, and what does it show?",
+    "code": "def apply_discount(price, percent):\n    return price - price * percent / 100\n\nprint(apply_discount(80.0, 25), apply_discount(80.0, 150))",
+    "output": "60.0 -40.0\n",
+    "explanation": "The call with 25 percent matches the example in the prompt, so the suggestion looks right. But with 150 the formula gives 80.0 - 120.0 = -40.0 and no ValueError is raised: the generated code does not meet the stated constraint. An evaluation must compare the code with every requirement, not just the example.",
+    "options": [
+      {
+        "text": "`60.0 -40.0`: the example works, but the generated code ignores the stated constraint.",
+        "correct": true,
+        "rationale": "Percent 150 should have raised ValueError; instead the function returned a negative price."
+      },
+      {
+        "text": "`60.0` and then a ValueError for 150: the constraint is implemented, because the function raises when the percentage is too large.",
+        "correct": false,
+        "rationale": "The function contains no check, so no exception is raised."
+      },
+      {
+        "text": "`60.0 40.0`: the code is correct for both calls.",
+        "correct": false,
+        "rationale": "With 150 percent the function subtracts 120 from 80.0, giving -40.0, not 40.0."
+      },
+      {
+        "text": "`60.0 0.0`: the function limits percent to 100.",
+        "correct": false,
+        "rationale": "Nothing limits the percent value; the formula is applied as is."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-03",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.4",
+      "6.3.1.3"
+    ],
+    "stem": "The generated code passes your example but misses a stated requirement. What should you do next?",
+    "explanation": "Generated code is a draft. When it misses a requirement, say so: add the missing requirement (and, if useful, an example that shows it) to the prompt, or correct the code yourself. Either way, turn the requirement into a test, so that the next version is checked and the check stays.",
+    "options": [
+      {
+        "text": "Accept it, because the example works.",
+        "correct": false,
+        "rationale": "Passing one example does not show that all requirements are met."
+      },
+      {
+        "text": "Stop using AI tools, because the answer was wrong once.",
+        "correct": false,
+        "rationale": "Tools that are sometimes wrong are still useful for drafts when their output is evaluated."
+      },
+      {
+        "text": "Ask the same question again in the same words, over and over, until the answer happens to change, and then accept whichever answer looks best.",
+        "correct": false,
+        "rationale": "Repeating the unchanged prompt gives the tool no new information."
+      },
+      {
+        "text": "Compare the code with every requirement, then refine the prompt by quoting the missing requirement, or fix the code yourself, and add a test for it.",
+        "correct": true,
+        "rationale": "Refining with the exact missing requirement, plus a test, closes the gap and keeps it closed."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-04",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.2"
+    ],
+    "stem": "You inherit a function with an unfamiliar one-liner. What is a sensible way to use an AI assistant?",
+    "explanation": "AI-assisted tools can draft, explain, complete, refactor, document and test code. Each result is a suggestion. For an explanation, confirm it by running the line with small inputs; for a rewrite, read it and test it.",
+    "options": [
+      {
+        "text": "Ask for an explanation and accept it without trying anything.",
+        "correct": false,
+        "rationale": "The tool can be confidently wrong; unchecked explanations may mislead you."
+      },
+      {
+        "text": "Ask it to explain the line step by step, then check the explanation with a few small examples in the interpreter.",
+        "correct": true,
+        "rationale": "An explanation is a suggestion; trying it confirms that it is right."
+      },
+      {
+        "text": "Ask it to rewrite the function and commit the result without reading it, because the assistant has seen many similar functions.",
+        "correct": false,
+        "rationale": "Unreviewed code could change behaviour."
+      },
+      {
+        "text": "Do not use it, because assistants cannot explain code.",
+        "correct": false,
+        "rationale": "Explaining code is one of the things assistants do well, if the answers are verified."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-05",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.5",
+      "6.3.1.3"
+    ],
+    "stem": "An assistant offers three working implementations of the same function. Who should decide which one goes into the project, and on what basis?",
+    "explanation": "Asking for alternatives is a good use of an assistant, but the choice stays with the developer. Compare the versions against the requirements and the team's readability and maintainability standards, and test the chosen one.",
+    "options": [
+      {
+        "text": "The assistant, because it lists the best one first.",
+        "correct": false,
+        "rationale": "The order of the answers is no quality judgement."
+      },
+      {
+        "text": "The shortest one always wins, because short code is always easy to maintain.",
+        "correct": false,
+        "rationale": "Short code can be cryptic; clarity matters more than line count."
+      },
+      {
+        "text": "The one that looks most complicated, because it must be the most professional.",
+        "correct": false,
+        "rationale": "Complexity is a cost, not a sign of quality."
+      },
+      {
+        "text": "The developer, based on readability, maintainability and the requirements.",
+        "correct": true,
+        "rationale": "Choosing is the developer's job, with the project's needs as the criteria."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-06",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.2",
+      "6.3.1.3",
+      "6.3.1.5"
+    ],
+    "stem": "An assistant refactored `original` into `refactored`, claiming that the behaviour is the same. What is the output of the following code?",
+    "code": "def original(n):\n    if n % 3 == 0 and n % 5 == 0:\n        return \"both\"\n    if n % 3 == 0:\n        return \"three\"\n    if n % 5 == 0:\n        return \"five\"\n    return str(n)\n\ndef refactored(n):\n    if n % 3 == 0:\n        return \"three\"\n    if n % 5 == 0:\n        return \"five\"\n    if n % 15 == 0:\n        return \"both\"\n    return str(n)\n\nfor n in (3, 10, 15):\n    print(original(n) == refactored(n))",
+    "output": "True\nTrue\nFalse\n",
+    "explanation": "A refactoring must keep behaviour. The new version tests `n % 3` before the combined case, so 15 matches the first branch and returns \"three\" instead of \"both\". Running the same checks on both versions, including the edge case 15, exposes the difference. Run the same tests before and after a refactoring.",
+    "options": [
+      {
+        "text": "True\nTrue\nTrue",
+        "correct": false,
+        "rationale": "The refactoring looks equivalent, but the order of the checks changed the result for 15."
+      },
+      {
+        "text": "True\nTrue\nFalse",
+        "correct": true,
+        "rationale": "For 15 the refactored function returns \"three\" before it can reach the `n % 15` check, so the behaviour differs for numbers divisible by both."
+      },
+      {
+        "text": "False\nTrue\nTrue",
+        "correct": false,
+        "rationale": "3 and 10 give identical results in both versions; only the multiples of 15 differ."
+      },
+      {
+        "text": "True\nFalse\nFalse",
+        "correct": false,
+        "rationale": "10 is divisible only by 5, so both versions return \"five\"."
+      }
+    ],
+    "outputKey": true
+  },
+  {
+    "id": "6.3.1-07",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.2",
+      "6.3.1.3"
+    ],
+    "stem": "An assistant wrote tests for `is_leap(year)`, and they all pass. What should you still check?",
+    "explanation": "Assistants can draft test cases, including edge cases you forgot, but the developer decides whether they express the requirement. If tests and code come from the same misunderstanding, both can be wrong and still agree. Check the expected values against the specification.",
+    "options": [
+      {
+        "text": "That the expected results in the tests are correct, for example that 1900 is not and 2000 is a leap year, because tests can contain the same misunderstanding as the code.",
+        "correct": true,
+        "rationale": "Tests written by the tool are drafts; a wrong expectation makes a wrong function pass."
+      },
+      {
+        "text": "Nothing: passing tests that were written by an expert tool are proof of correctness, and checking the expected values again would only waste time.",
+        "correct": false,
+        "rationale": "The tool can share a mistake between code and tests, so passing proves little."
+      },
+      {
+        "text": "Only that the tests run quickly.",
+        "correct": false,
+        "rationale": "Speed says nothing about whether the tests check the right behaviour."
+      },
+      {
+        "text": "That the file contains more tests than functions.",
+        "correct": false,
+        "rationale": "The number of tests does not show that they test the right behaviour."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-08",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.3",
+      "6.3.1.4"
+    ],
+    "stem": "The generated code needs to use only the standard library, as stated in the prompt, but it imports a third-party package. What is the best next step?",
+    "explanation": "When output is unsuitable, refine the prompt: quote the constraint that was ignored and ask again. Then evaluate the new answer against all requirements. The constraints belong to the project, so the code is changed to fit them, not the other way round.",
+    "options": [
+      {
+        "text": "Install the package and keep the code, because it works and the standard-library constraint was only a recommendation that does not matter for this task.",
+        "correct": false,
+        "rationale": "That breaks the stated constraint and adds a dependency nobody wanted."
+      },
+      {
+        "text": "Delete the constraint from the requirements.",
+        "correct": false,
+        "rationale": "The requirement is the project's, not the tool's; the code must fit it."
+      },
+      {
+        "text": "Reply with the violated constraint, ask for a version that uses only the standard library, and evaluate the new answer again.",
+        "correct": true,
+        "rationale": "Naming the missed constraint gives the tool the context it needs, and the new answer must be checked again."
+      },
+      {
+        "text": "Hope that the next release of the tool fixes it.",
+        "correct": false,
+        "rationale": "The prompt, not a future release, is what you control."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-09",
+    "kind": "single",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.3",
+      "6.3.1.4"
+    ],
+    "stem": "The requirements say that `average([])` must return `0.0`. An assistant produced the following function. What happens when the code runs, and what is the best follow-up?",
+    "code": "def average(values):\n    return sum(values) / len(values)\n\nprint(average([]))",
+    "output": "",
+    "raises": "ZeroDivisionError",
+    "explanation": "`sum([])` is 0 and `len([])` is 0, so `0 / 0` raises ZeroDivisionError. The sample inputs in the prompt probably looked fine, but the stated edge case is not handled. Evaluating generated code means checking each requirement, including edge cases; the follow-up is to refine the prompt with the missing requirement (or fix the code) and keep a test for the empty list.",
+    "options": [
+      {
+        "text": "It prints 0.0, so the function already meets the requirements and nothing needs to change before it is merged.",
+        "correct": false,
+        "rationale": "Nothing handles the empty list; the division by zero raises an exception."
+      },
+      {
+        "text": "It raises a ZeroDivisionError; add the empty-list requirement to the prompt, or fix the code, and add a test for it.",
+        "correct": true,
+        "rationale": "`len([])` is 0, so the division fails; the edge case was in the requirements but not implemented."
+      },
+      {
+        "text": "It prints 0, because the sum of an empty list is 0.",
+        "correct": false,
+        "rationale": "The sum is 0, but dividing by `len(values)`, also 0, raises ZeroDivisionError."
+      },
+      {
+        "text": "It raises a ValueError, which proves the tool refuses invalid input.",
+        "correct": false,
+        "rationale": "The exception is ZeroDivisionError, and it is a defect, not a design decision."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-10",
+    "kind": "multi",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.1"
+    ],
+    "stem": "Which items belong in a good prompt for generating a function? (Select THREE)",
+    "explanation": "Requirements, context, examples and constraints are what make an answer match the task. Vague wishes and missing detail force the assistant to guess, which leads to code that looks right but does not fit.",
+    "select": 3,
+    "options": [
+      {
+        "text": "As little detail as possible, so the tool is free to guess.",
+        "correct": false,
+        "rationale": "Guessing is how requirements get missed."
+      },
+      {
+        "text": "Constraints, such as allowed libraries and how to handle invalid input.",
+        "correct": true,
+        "rationale": "Constraints say what is not acceptable, so the answer fits the project."
+      },
+      {
+        "text": "The request \"make it perfect\", in place of specific requirements.",
+        "correct": false,
+        "rationale": "It adds no information the tool can act on."
+      },
+      {
+        "text": "The requirement: the function name, its inputs and what it must return.",
+        "correct": true,
+        "rationale": "This tells the tool what to build."
+      },
+      {
+        "text": "An example call with the expected result.",
+        "correct": true,
+        "rationale": "Examples remove ambiguity and double as a first test."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-11",
+    "kind": "multi",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.2",
+      "6.3.1.5"
+    ],
+    "stem": "Which statements about using an assistant to refactor code are true? (Select TWO)",
+    "explanation": "Refactoring improves readability and maintainability without changing behaviour. Because an assistant can introduce subtle changes while tidying up, the developer runs the same tests on the old and the new version.",
+    "select": 2,
+    "options": [
+      {
+        "text": "If the result looks cleaner, no tests are needed.",
+        "correct": false,
+        "rationale": "Clean-looking code can still behave differently."
+      },
+      {
+        "text": "The assistant's statement that the behaviour is unchanged is enough evidence.",
+        "correct": false,
+        "rationale": "The claim is generated text, not a test result; only running the code shows it."
+      },
+      {
+        "text": "The same tests should be run before and after to check that the behaviour did not change.",
+        "correct": true,
+        "rationale": "Matching results on the same tests are the evidence that the refactoring is safe."
+      },
+      {
+        "text": "A refactoring may add new features, as long as the code looks cleaner.",
+        "correct": false,
+        "rationale": "New features are a different task; a refactoring should not change behaviour."
+      },
+      {
+        "text": "The goal is the same behaviour with clearer or simpler code.",
+        "correct": true,
+        "rationale": "Refactoring changes structure, not what the code does."
+      }
+    ]
+  },
+  {
+    "id": "6.3.1-12",
+    "kind": "order",
+    "objectiveId": "6.3.1",
+    "subpoints": [
+      "6.3.1.1",
+      "6.3.1.3",
+      "6.3.1.4"
+    ],
+    "stem": "Put the steps of working with an AI assistant in order.",
+    "explanation": "The loop has three phases: ask with a clear prompt, evaluate the answer by reading and running it against the requirements, and refine the prompt based on what the evaluation showed. After refining, the result must be tested again, and only a passing result is accepted.",
+    "mode": "values",
+    "lines": [
+      "Write a prompt with requirement, context, an example and constraints",
+      "Read the generated code and compare it with the requirements",
+      "Run it on your examples and edge cases",
+      "Refine the prompt with whatever is missing or wrong",
+      "Run the tests again and accept the result only when everything passes"
+    ],
+    "rationale": "Ask, evaluate (read, then run), refine and evaluate again; the code is accepted at the end of the loop."
+  }
+]

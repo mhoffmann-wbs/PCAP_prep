@@ -1,0 +1,408 @@
+[
+  {
+    "id": "1.3.1-01",
+    "kind": "single",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.1"
+    ],
+    "stem": "What is PyPI?",
+    "options": [
+      {
+        "text": "The Python Package Index, a public online repository from which pip downloads packages.",
+        "correct": true,
+        "rationale": "PyPI hosts packages uploaded by developers; pip is the tool that fetches them."
+      },
+      {
+        "text": "The tool that installs Python packages from the command line.",
+        "correct": false,
+        "rationale": "That is pip; PyPI is the index it downloads from."
+      },
+      {
+        "text": "The folder where installed packages are stored on your computer.",
+        "correct": false,
+        "rationale": "That folder is site-packages; PyPI is an online service."
+      },
+      {
+        "text": "A module in the standard library that lists installed packages.",
+        "correct": false,
+        "rationale": "PyPI is not a module and is not part of the standard library."
+      }
+    ],
+    "explanation": "PyPI (the Python Package Index) is the public website and repository of third-party packages. pip is the installer that downloads from it, and site-packages is the local folder where the packages end up."
+  },
+  {
+    "id": "1.3.1-02",
+    "kind": "single",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import sys\n\nprint(\"requests\" in sys.stdlib_module_names, \"json\" in sys.stdlib_module_names)",
+    "output": "False True\n",
+    "options": [
+      {
+        "text": "True True",
+        "correct": false,
+        "rationale": "requests must be installed from PyPI; it is not part of the standard library."
+      },
+      {
+        "text": "True False",
+        "correct": false,
+        "rationale": "The values are swapped: json ships with Python, requests does not."
+      },
+      {
+        "text": "False False",
+        "correct": false,
+        "rationale": "json is part of the standard library, so the second value is True."
+      },
+      {
+        "text": "False True",
+        "correct": true,
+        "rationale": "requests is an external package (not part of Python), json is in the standard library."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "sys.stdlib_module_names holds the names of all standard-library modules. json is one of them and needs no installation; requests is an external package that has to be installed with pip first, so it is not in the set."
+  },
+  {
+    "id": "1.3.1-03",
+    "kind": "single",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.2"
+    ],
+    "stem": "A computer has several Python versions installed. Why is python -m pip install requests safer than pip install requests?",
+    "options": [
+      {
+        "text": "It downloads the package from PyPI, while plain pip uses a different repository.",
+        "correct": false,
+        "rationale": "Both forms download from PyPI by default."
+      },
+      {
+        "text": "It runs the pip that belongs to exactly the python interpreter used for the command, so the package lands in that interpreter's environment.",
+        "correct": true,
+        "rationale": "The -m option runs the pip module of the chosen interpreter."
+      },
+      {
+        "text": "It installs the package for all Python versions at once.",
+        "correct": false,
+        "rationale": "Each interpreter has its own installed packages; the command affects only one."
+      },
+      {
+        "text": "It also records the package in requirements.txt automatically.",
+        "correct": false,
+        "rationale": "Neither form writes requirements.txt."
+      }
+    ],
+    "explanation": "The command pip may belong to a different Python than the python you run your program with. python -m pip starts the pip module of that very interpreter, so the package is installed where the program will look for it. The source (PyPI) is the same in both cases."
+  },
+  {
+    "id": "1.3.1-04",
+    "kind": "single",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.2"
+    ],
+    "stem": "Which command removes the installed package requests?",
+    "options": [
+      {
+        "text": "python -m pip remove requests",
+        "correct": false,
+        "rationale": "pip has no remove sub-command."
+      },
+      {
+        "text": "python -m pip delete requests",
+        "correct": false,
+        "rationale": "pip has no delete sub-command."
+      },
+      {
+        "text": "python -m pip uninstall requests",
+        "correct": true,
+        "rationale": "uninstall is the pip sub-command that removes packages."
+      },
+      {
+        "text": "python -m pip install --remove requests",
+        "correct": false,
+        "rationale": "install has no such option; removal has its own sub-command."
+      }
+    ],
+    "explanation": "pip install adds packages and pip uninstall removes them. The names remove and delete do not exist as sub-commands. Note that uninstall removes only the named package, not the packages that were installed as its dependencies."
+  },
+  {
+    "id": "1.3.1-05",
+    "kind": "single",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.3"
+    ],
+    "stem": "What does the line flask>=3.0 in a requirements file mean?",
+    "options": [
+      {
+        "text": "Exactly version 3.0 must be installed.",
+        "correct": false,
+        "rationale": "An exact version is requested with ==."
+      },
+      {
+        "text": "Any version below 3.0 may be installed.",
+        "correct": false,
+        "rationale": "The comparison points the other way: 3.0 or newer."
+      },
+      {
+        "text": "Version 3.0 or a later 3.x release, but not 4.",
+        "correct": false,
+        "rationale": "That is the meaning of ~=3.0 (compatible release), not of >=."
+      },
+      {
+        "text": "Any version of flask from 3.0 upwards may be installed.",
+        "correct": true,
+        "rationale": ">= sets a minimum version without an upper limit."
+      }
+    ],
+    "explanation": "In requirements files, == pins an exact version, >= sets a minimum, and ~= allows compatible releases. flask>=3.0 therefore accepts 3.0 and anything newer, including 4.x, if pip finds it."
+  },
+  {
+    "id": "1.3.1-06",
+    "kind": "single",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.4",
+      "1.3.1.3"
+    ],
+    "stem": "A colleague has cloned your project, which contains a requirements.txt. Which command installs everything the project needs?",
+    "options": [
+      {
+        "text": "python -m pip freeze requirements.txt",
+        "correct": false,
+        "rationale": "freeze lists the installed packages; it does not read a file."
+      },
+      {
+        "text": "python -m pip install -r requirements.txt",
+        "correct": true,
+        "rationale": "The -r option reads package names and versions from the file and installs them all."
+      },
+      {
+        "text": "python -m pip list requirements.txt",
+        "correct": false,
+        "rationale": "list shows installed packages and takes no file argument."
+      },
+      {
+        "text": "python -m pip install requirements.txt",
+        "correct": false,
+        "rationale": "Without -r, pip treats the text as a package name and fails to find it."
+      }
+    ],
+    "explanation": "pip install -r reads a requirements file and installs every requirement in it, which lets everyone rebuild the same environment. pip freeze goes the other way: it prints the installed packages in name==version form, which you can save into a requirements file."
+  },
+  {
+    "id": "1.3.1-07",
+    "kind": "single",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.1",
+      "1.3.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    import rich_table_pro\nexcept ModuleNotFoundError as e:\n    print(e.name)",
+    "output": "rich_table_pro\n",
+    "options": [
+      {
+        "text": "rich_table_pro",
+        "correct": true,
+        "rationale": "e.name holds the name of the module that could not be found."
+      },
+      {
+        "text": "ModuleNotFoundError",
+        "correct": false,
+        "rationale": "That is the class of the exception, not the value of its name attribute."
+      },
+      {
+        "text": "No module named 'rich_table_pro'",
+        "correct": false,
+        "rationale": "That is the message (str(e)), not the name attribute."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "For a missing module, name is set to the module name."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "A package that is not installed raises ModuleNotFoundError on import, exactly like a typo would. The exception stores the missing module name in its name attribute, so the program prints rich_table_pro. The cure is to install the package with pip, not to change the code."
+  },
+  {
+    "id": "1.3.1-08",
+    "kind": "multi",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.1"
+    ],
+    "stem": "Which statements about standard-library, local and external modules are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "json is part of the standard library and needs no installation.",
+        "correct": true,
+        "rationale": "Standard modules ship with Python."
+      },
+      {
+        "text": "Packages that pip installs are downloaded from PyPI.",
+        "correct": true,
+        "rationale": "PyPI is pip's default package index."
+      },
+      {
+        "text": "PyPI is the command-line tool that installs packages.",
+        "correct": false,
+        "rationale": "The tool is pip; PyPI is the index it uses."
+      },
+      {
+        "text": "A local file helpers.py in your project must be installed with pip before it can be imported.",
+        "correct": false,
+        "rationale": "Local modules are found through the search path; no installation is involved."
+      },
+      {
+        "text": "random must be installed from PyPI before it can be imported.",
+        "correct": false,
+        "rationale": "random is a standard-library module."
+      }
+    ],
+    "explanation": "There are three sources of imported code: the standard library (comes with Python), local modules and packages (your own files) and external packages (downloaded from PyPI with pip). Only the last group requires an installation step."
+  },
+  {
+    "id": "1.3.1-09",
+    "kind": "multi",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.2",
+      "1.3.1.4"
+    ],
+    "stem": "Which statements about pip are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "python -m pip list shows the installed packages and their versions.",
+        "correct": true,
+        "rationale": "list prints the packages of the environment."
+      },
+      {
+        "text": "pip uninstall removes the named package but not the dependencies that were installed with it.",
+        "correct": true,
+        "rationale": "Dependencies stay behind unless they are removed individually."
+      },
+      {
+        "text": "pip freeze installs the packages named in requirements.txt.",
+        "correct": false,
+        "rationale": "freeze only prints the installed packages; install -r does the installing."
+      },
+      {
+        "text": "pip install -r requirements.txt can only be used with a virtual environment.",
+        "correct": false,
+        "rationale": "It works anywhere; a virtual environment is advisable but not required."
+      },
+      {
+        "text": "pip uninstall removes the package together with every package it depends on.",
+        "correct": false,
+        "rationale": "Dependencies are kept."
+      }
+    ],
+    "explanation": "list reports what is installed, and uninstall removes exactly the named package, so packages that were installed only as its dependencies remain. freeze writes a listing and never installs, and install -r works in any environment."
+  },
+  {
+    "id": "1.3.1-10",
+    "kind": "gap",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.3"
+    ],
+    "stem": "Complete the code so that it prints the package names from requirements.txt, skipping comments and blank lines.",
+    "code": "with open(\"requirements.txt\") as f:\n    for line in f:\n        line = line.strip()\n        if not line or line.__BLANK1__(\"#\"):\n            continue\n        print(line.split(__BLANK2__)[0])",
+    "output": "requests\nrich\n",
+    "files": {
+      "requirements.txt": "# libs\nrequests==2.32.3\n\nrich==13.7.1\n"
+    },
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "startswith",
+          "endswith",
+          "find"
+        ],
+        "answer": "startswith",
+        "rationale": "A comment line starts with #, so startswith tests for it."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "\"==\"",
+          "\" \"",
+          "\"#\""
+        ],
+        "answer": "\"==\"",
+        "rationale": "Splitting at == separates the name from the pinned version."
+      }
+    ],
+    "explanation": "Blank lines are empty after strip(), and comments start with #, so startswith(\"#\") skips them. Each remaining line looks like name==version, and splitting at \"==\" gives the name as the first part: requests and rich."
+  },
+  {
+    "id": "1.3.1-11",
+    "kind": "order",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.3"
+    ],
+    "stem": "Put the lines in order so the program prints {'flask': '3.0.2', 'rich': '13.7.1'}.",
+    "mode": "code",
+    "lines": [
+      "packages = {}",
+      "for line in [\"flask==3.0.2\", \"rich==13.7.1\"]:",
+      "    name, version = line.split(\"==\")",
+      "    packages[name] = version",
+      "print(packages)"
+    ],
+    "output": "{'flask': '3.0.2', 'rich': '13.7.1'}\n",
+    "rationale": "The dictionary must exist before the loop, the split comes before its results are stored, both loop lines are indented under the for, and the print comes last.",
+    "explanation": "Each requirement is split at == into name and version, and the pair is stored in the dictionary. After the loop has processed both lines, the finished dictionary is printed."
+  },
+  {
+    "id": "1.3.1-12",
+    "kind": "insert",
+    "objectiveId": "1.3.1",
+    "subpoints": [
+      "1.3.1.3",
+      "1.3.1.4"
+    ],
+    "stem": "Which block, inserted at the marked spot, makes the program print ['requests', 'rich']?",
+    "code": "pinned = []\nwith open(\"requirements.txt\") as f:\n    for line in f:\n        line = line.strip()\n        # >>> INSERT <<<\n        pinned.append(line.split(\"==\")[0])\nprint(pinned)",
+    "output": "['requests', 'rich']\n",
+    "files": {
+      "requirements.txt": "# libs\nrequests==2.32.3\n\nrich==13.7.1\n"
+    },
+    "options": [
+      {
+        "text": "if line.startswith(\"#\"):\n    continue",
+        "correct": false,
+        "rationale": "The blank line is not skipped, so an empty string ends up in the list."
+      },
+      {
+        "text": "if not line:\n    continue",
+        "correct": false,
+        "rationale": "The comment line is not skipped, so \"# libs\" ends up in the list."
+      },
+      {
+        "text": "if not line or line.startswith(\"#\"):\n    continue",
+        "correct": true,
+        "rationale": "Skips both blank lines and comment lines, leaving only real requirements."
+      },
+      {
+        "text": "if line.startswith(\"#\"):\n    break",
+        "correct": false,
+        "rationale": "break stops reading at the first comment, so the list stays empty."
+      }
+    ],
+    "explanation": "The file starts with a comment and contains a blank line, and neither is a requirement. The check has to skip both: not line catches the empty string and startswith(\"#\") the comment. Handling only one of them leaves an unwanted entry, and break ends the loop too early."
+  }
+]

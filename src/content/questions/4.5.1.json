@@ -1,0 +1,433 @@
+[
+  {
+    "id": "4.5.1-01",
+    "kind": "single",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.1",
+      "4.5.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Base:\n    label = \"base\"\n\n    def show(self):\n        return self.label\n\nclass Child(Base):\n    label = \"child\"\n\nprint(Base().show(), Child().show(), Base.label)",
+    "explanation": "`show` is defined once in `Base` and inherited. When called on a `Child`, `self.label` starts the search in `Child`, which has its own value `child`. A `Base` object still sees `base`, and the parent's class variable is untouched.",
+    "options": [
+      {
+        "text": "base base base",
+        "correct": false,
+        "rationale": "`self.label` is looked up from the real object, so `Child` finds its own `label` first."
+      },
+      {
+        "text": "base child base",
+        "correct": true,
+        "rationale": "The inherited `show` reads `self.label`, which is `child` for a `Child` object; `Base.label` is unchanged."
+      },
+      {
+        "text": "child child base",
+        "correct": false,
+        "rationale": "`Base().show()` is a `Base` object and uses the `base` value."
+      },
+      {
+        "text": "base child child",
+        "correct": false,
+        "rationale": "Giving `Child` its own `label` does not modify the parent's class variable."
+      }
+    ],
+    "output": "base child base\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.5.1-02",
+    "kind": "single",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.3",
+      "4.5.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Greeter:\n    def hello(self):\n        return \"Hello\"\n\n    def welcome(self):\n        return self.hello() + \"!\"\n\nclass Polite(Greeter):\n    def hello(self):\n        return \"Good day\"\n\nprint(Greeter().welcome(), Polite().welcome())",
+    "explanation": "`Polite` inherits `welcome` unchanged. Inside it, `self.hello()` is looked up from the real class of the object: `Greeter` for the first call and `Polite` for the second. So the parent's method ends up running the child's override.",
+    "options": [
+      {
+        "text": "Hello! Hello!",
+        "correct": false,
+        "rationale": "The override in `Polite` is used because `self` is a `Polite` object."
+      },
+      {
+        "text": "Hello! Good day",
+        "correct": false,
+        "rationale": "The inherited `welcome` adds the exclamation mark to whatever `hello` returns."
+      },
+      {
+        "text": "Hello Good day!",
+        "correct": false,
+        "rationale": "Each object's `welcome` adds `!` to its own result, so the first one has it too."
+      },
+      {
+        "text": "Hello! Good day!",
+        "correct": true,
+        "rationale": "`welcome` is inherited, but `self.hello()` finds the override for a `Polite` object."
+      }
+    ],
+    "output": "Hello! Good day!\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.5.1-03",
+    "kind": "single",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.3",
+      "4.5.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Invoice:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def total(self):\n        return self.amount\n\nclass TaxedInvoice(Invoice):\n    def total(self):\n        return super().total() + 20\n\nprint(Invoice(100).total(), TaxedInvoice(100).total())",
+    "explanation": "`TaxedInvoice` inherits `__init__` and overrides `total`. In the override, `super().total()` runs the parent's version on the same object and returns 100, then 20 is added to give 120. The base class remains 100.",
+    "options": [
+      {
+        "text": "100 120",
+        "correct": true,
+        "rationale": "`super().total()` returns 100 from the parent and the override adds 20; the plain `Invoice` is unchanged."
+      },
+      {
+        "text": "100 20",
+        "correct": false,
+        "rationale": "The override adds to the parent's result instead of replacing it."
+      },
+      {
+        "text": "120 120",
+        "correct": false,
+        "rationale": "Only `TaxedInvoice` has the added 20; the parent class is not modified."
+      },
+      {
+        "text": "100 100",
+        "correct": false,
+        "rationale": "The override is used for `TaxedInvoice`, so its result differs."
+      }
+    ],
+    "output": "100 120\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.5.1-04",
+    "kind": "single",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Appliance:\n    def start(self):\n        print(\"A\")\n\nclass Oven(Appliance):\n    def start(self):\n        print(\"O1\")\n        super().start()\n        print(\"O2\")\n\nclass SmartOven(Oven):\n    def start(self):\n        print(\"S\")\n        super().start()\n\nSmartOven().start()",
+    "explanation": "Trace the calls: `SmartOven.start` prints S and calls `Oven.start`; that prints O1, calls `Appliance.start`, which prints A and returns; then `Oven.start` prints O2. The calls unwind in reverse order.",
+    "options": [
+      {
+        "text": "S, A, O1, O2",
+        "correct": false,
+        "rationale": "`Oven.start` prints `O1` before it calls the parent, so `A` cannot come first."
+      },
+      {
+        "text": "S, O1, O2, A",
+        "correct": false,
+        "rationale": "The call to `super().start()` sits between the two prints of `Oven.start`."
+      },
+      {
+        "text": "S, O1, A, O2",
+        "correct": true,
+        "rationale": "`S` prints, `super()` jumps to `Oven` (`O1`), then to `Appliance` (`A`), and control returns to print `O2`."
+      },
+      {
+        "text": "S, O1, A",
+        "correct": false,
+        "rationale": "`Oven.start` continues after the parent call returns and prints `O2`."
+      }
+    ],
+    "output": "S\nO1\nA\nO2\n"
+  },
+  {
+    "id": "4.5.1-05",
+    "kind": "single",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.1",
+      "4.5.1.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Vehicle:\n    pass\n\nclass Truck(Vehicle):\n    def load(self):\n        return \"loading\"\n\nprint(Vehicle().load())",
+    "explanation": "A subclass inherits from its parent, never the other way round. `load` exists on `Truck` only, so looking it up on a `Vehicle` object raises `AttributeError`.",
+    "options": [
+      {
+        "text": "It prints `loading`.",
+        "correct": false,
+        "rationale": "`load` is defined only in the subclass; a parent object does not get it."
+      },
+      {
+        "text": "It raises an `AttributeError`.",
+        "correct": true,
+        "rationale": "Inheritance goes from parent to child only, so `Vehicle` has no `load`."
+      },
+      {
+        "text": "It raises a `TypeError`.",
+        "correct": false,
+        "rationale": "The method simply does not exist on `Vehicle`, so the error is about the missing attribute."
+      },
+      {
+        "text": "It raises a `NameError`.",
+        "correct": false,
+        "rationale": "`Vehicle` is defined; the problem is a missing attribute, not a missing variable."
+      }
+    ],
+    "raises": "AttributeError"
+  },
+  {
+    "id": "4.5.1-06",
+    "kind": "single",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.4"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Invoice:\n    def total(self):\n        return 100\n\nclass TaxedInvoice(Invoice):\n    def total(self):\n        return super().total(self) * 1.25\n\nprint(TaxedInvoice().total())",
+    "explanation": "`super().total` is a bound method of the parent, so `self` is passed automatically. Writing `super().total(self)` supplies two arguments to a method that accepts one, which raises `TypeError`.",
+    "options": [
+      {
+        "text": "It raises a `TypeError`.",
+        "correct": true,
+        "rationale": "`super()` already supplies `self`, so passing it again gives `total` one argument too many."
+      },
+      {
+        "text": "It prints `125.0`.",
+        "correct": false,
+        "rationale": "This is what the code would print without the extra `self`."
+      },
+      {
+        "text": "It raises a `RecursionError`.",
+        "correct": false,
+        "rationale": "`super().total` runs the parent's method, so the child's override does not call itself."
+      },
+      {
+        "text": "It raises an `AttributeError`.",
+        "correct": false,
+        "rationale": "`Invoice` does have `total`; the call fails because of the argument count."
+      }
+    ],
+    "raises": "TypeError"
+  },
+  {
+    "id": "4.5.1-07",
+    "kind": "single",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.2",
+      "4.5.1.3",
+      "4.5.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Employee:\n    bonus = 100\n\n    def pay(self):\n        return 1000 + self.bonus\n\nclass Manager(Employee):\n    bonus = 500\n\n    def pay(self):\n        return super().pay() * 2\n\nprint(Employee().pay(), Manager().pay())",
+    "explanation": "`Manager.pay` calls `Employee.pay` on the same object. There `self.bonus` finds `Manager.bonus` (500), so the parent returns 1500; the override doubles it to 3000. A plain `Employee` gives 1000 + 100.",
+    "options": [
+      {
+        "text": "1100 2200",
+        "correct": false,
+        "rationale": "Inside the parent method `self.bonus` is still looked up from the `Manager` object, so it is 500."
+      },
+      {
+        "text": "1100 2500",
+        "correct": false,
+        "rationale": "The parent's `pay` returns 1500 first; only then is the result doubled."
+      },
+      {
+        "text": "1100 3000",
+        "correct": true,
+        "rationale": "The parent's `pay` runs on the `Manager` object, so `self.bonus` is 500 and the sum 1500 is doubled."
+      },
+      {
+        "text": "1100 1500",
+        "correct": false,
+        "rationale": "The override doubles what the parent method returns."
+      }
+    ],
+    "output": "1100 3000\n",
+    "outputKey": true
+  },
+  {
+    "id": "4.5.1-08",
+    "kind": "multi",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.1"
+    ],
+    "stem": "Consider the code below. Which statements are true? (Select TWO)",
+    "code": "class Vehicle:\n    pass\n\nclass Truck(Vehicle):\n    pass\n\nv = Vehicle()\nt = Truck()",
+    "explanation": "A subclass instance counts as an instance of its parent, and `issubclass(Truck, Vehicle)` is true. The reverse relations are false, and `type()` reports the exact class `Truck`, not `Vehicle`.",
+    "select": 2,
+    "options": [
+      {
+        "text": "`isinstance(t, Vehicle)` is `True`.",
+        "correct": true,
+        "rationale": "A `Truck` object is also an instance of its parent class."
+      },
+      {
+        "text": "`issubclass(Truck, Vehicle)` is `True`.",
+        "correct": true,
+        "rationale": "`Truck` is declared as a subclass of `Vehicle`."
+      },
+      {
+        "text": "`isinstance(v, Truck)` is `True`.",
+        "correct": false,
+        "rationale": "A parent object is not an instance of its subclass."
+      },
+      {
+        "text": "`issubclass(Vehicle, Truck)` is `True`.",
+        "correct": false,
+        "rationale": "The relationship goes only from child to parent."
+      },
+      {
+        "text": "`type(t) is Vehicle` is `True`.",
+        "correct": false,
+        "rationale": "`type()` returns the exact class, which is `Truck`."
+      }
+    ]
+  },
+  {
+    "id": "4.5.1-09",
+    "kind": "multi",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.3",
+      "4.5.1.4"
+    ],
+    "stem": "Which statements about `super()` in a method of a subclass are true? (Select TWO)",
+    "explanation": "`super()` gives access to the parent's behaviour for the current object. It needs a method context and does not take `self` for the call. An override that never calls `super()` replaces the parent's code entirely for that call.",
+    "select": 2,
+    "options": [
+      {
+        "text": "`super().method()` runs the parent's version of `method` on the same object.",
+        "correct": true,
+        "rationale": "`self` is passed automatically and the object stays the same."
+      },
+      {
+        "text": "If an override does not call `super()`, the parent's version of that method does not run.",
+        "correct": true,
+        "rationale": "Overriding replaces the inherited method for that call."
+      },
+      {
+        "text": "`super().method()` must be written as `super().method(self)`.",
+        "correct": false,
+        "rationale": "`self` is supplied automatically; passing it again raises `TypeError`."
+      },
+      {
+        "text": "`super()` creates a new instance of the parent class.",
+        "correct": false,
+        "rationale": "It returns a proxy to the parent's methods for the current object; it creates no new object."
+      },
+      {
+        "text": "`super()` can be used at module level, outside any method.",
+        "correct": false,
+        "rationale": "Without a class context it raises `RuntimeError`."
+      }
+    ]
+  },
+  {
+    "id": "4.5.1-10",
+    "kind": "gap",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.1",
+      "4.5.1.4"
+    ],
+    "stem": "Complete the code so that `Dog` inherits from `Pet` and its `speak` extends the parent's text.",
+    "code": "class Pet:\n    def speak(self):\n        return \"...\"\n\nclass Dog(__BLANK1__):\n    def speak(self):\n        return __BLANK2__.speak() + \" Woof\"\n\nprint(Dog().speak())",
+    "explanation": "Writing `class Dog(Pet)` makes `Pet` the parent. In `speak`, `super().speak()` returns the parent's `...`, and the override appends ` Woof`.",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "Pet",
+          "Dog",
+          "object"
+        ],
+        "answer": "Pet",
+        "rationale": "The parent class goes in the parentheses; `Dog` is not yet defined there and `object` would give `Dog` no `speak` to extend."
+      },
+      {
+        "n": 2,
+        "kind": "text",
+        "accept": [
+          "super()",
+          "super(Dog, self)"
+        ],
+        "rationale": "`super()` gives access to the parent's `speak` for the same object."
+      }
+    ],
+    "output": "... Woof\n"
+  },
+  {
+    "id": "4.5.1-11",
+    "kind": "order",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.1",
+      "4.5.1.3",
+      "4.5.1.4"
+    ],
+    "stem": "Put the lines in order so the program prints `...meow`.",
+    "explanation": "`Cat.sound` calls the parent's `sound` through `super()` and appends `meow`, which gives `...meow`. The class `Pet` has to exist before `class Cat(Pet)` runs.",
+    "mode": "code",
+    "lines": [
+      "class Pet:",
+      "    def sound(self):",
+      "        return \"...\"",
+      "class Cat(Pet):",
+      "    def sound(self):",
+      "        return super().sound() + \"meow\"",
+      "print(Cat().sound())"
+    ],
+    "altOrders": [
+      [
+        0,
+        4,
+        2,
+        3,
+        1,
+        5,
+        6
+      ]
+    ],
+    "output": "...meow\n",
+    "rationale": "The parent class must be defined before the subclass that names it, each `def` sits directly below its class line with its body indented, and the print comes last."
+  },
+  {
+    "id": "4.5.1-12",
+    "kind": "insert",
+    "objectiveId": "4.5.1",
+    "subpoints": [
+      "4.5.1.3",
+      "4.5.1.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `Report Summary`?",
+    "code": "class Report:\n    def render(self):\n        return \"Report\"\n\nclass Summary(Report):\n    def render(self):\n        # >>> INSERT <<<\n\nprint(Summary().render())",
+    "explanation": "`super().render()` calls the parent's `render` for the same object and returns `Report`. The other lines fail: a bare `render` is undefined, `Report.render()` is missing its argument, and `super.render` has no parentheses after `super`.",
+    "options": [
+      {
+        "text": "return render() + \" Summary\"",
+        "correct": false,
+        "rationale": "`render` is not a global name, so this raises `NameError`."
+      },
+      {
+        "text": "return Report.render() + \" Summary\"",
+        "correct": false,
+        "rationale": "Calling the method on the class without an object leaves out `self` and raises `TypeError`."
+      },
+      {
+        "text": "return super.render() + \" Summary\"",
+        "correct": false,
+        "rationale": "Without parentheses `super` is the built-in class itself, which has no `render`, so this raises `AttributeError`."
+      },
+      {
+        "text": "return super().render() + \" Summary\"",
+        "correct": true,
+        "rationale": "Runs the parent's `render` on the same object and appends the extra text."
+      }
+    ],
+    "output": "Report Summary\n"
+  }
+]

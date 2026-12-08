@@ -1,0 +1,441 @@
+[
+  {
+    "id": "2.1.2-01",
+    "kind": "single",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.1",
+      "2.1.2.2",
+      "2.1.2.3",
+      "2.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    print(\"T\", end=\" \")\n    x = int(\"5\")\nexcept ValueError:\n    print(\"E\", end=\" \")\nelse:\n    print(\"L\", end=\" \")\nfinally:\n    print(\"F\", end=\" \")\nprint(\"end\")",
+    "output": "T L F end\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "T L F end",
+        "correct": true,
+        "rationale": "No exception: else runs after the try block, then finally, then the code after the statement."
+      },
+      {
+        "text": "T E F end",
+        "correct": false,
+        "rationale": "The except branch runs only if the try block raised; int(\"5\") is fine."
+      },
+      {
+        "text": "T F end",
+        "correct": false,
+        "rationale": "else is not skipped when nothing was raised; it runs before finally."
+      },
+      {
+        "text": "T L E F end",
+        "correct": false,
+        "rationale": "The except and else blocks never both run: else is for the case without an exception."
+      }
+    ],
+    "explanation": "The try block prints T and int(\"5\") succeeds. Because no exception occurred, the except branch is skipped and else runs, printing L. finally always runs next, printing F, and then execution continues with the final print."
+  },
+  {
+    "id": "2.1.2-02",
+    "kind": "single",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.2",
+      "2.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def divide(a, b):\n    try:\n        print(\"start\")\n        r = a / b\n    except ZeroDivisionError:\n        print(\"zero\")\n    else:\n        print(\"ok\")\n    finally:\n        print(\"cleanup\")\n\ndivide(1, 0)",
+    "output": "start\nzero\ncleanup\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "start\nzero",
+        "correct": false,
+        "rationale": "finally also runs after a handled exception, so cleanup is printed too."
+      },
+      {
+        "text": "start\nzero\nok\ncleanup",
+        "correct": false,
+        "rationale": "else is skipped whenever an except branch ran."
+      },
+      {
+        "text": "zero\ncleanup",
+        "correct": false,
+        "rationale": "start is printed before the division, so it appears first."
+      },
+      {
+        "text": "start\nzero\ncleanup",
+        "correct": true,
+        "rationale": "start is printed, the division raises, the handler prints zero, and finally prints cleanup; else is skipped."
+      }
+    ],
+    "explanation": "The try block prints start and then fails on the division. The except branch handles ZeroDivisionError and prints zero. Since an exception occurred, else is skipped. finally runs last and prints cleanup."
+  },
+  {
+    "id": "2.1.2-03",
+    "kind": "single",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.3",
+      "2.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def load():\n    try:\n        print(\"open\")\n        return \"data\"\n    finally:\n        print(\"close\")\n\nprint(load())",
+    "output": "open\nclose\ndata\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "open\ndata\nclose",
+        "correct": false,
+        "rationale": "finally runs before the function actually returns, so close comes before the caller prints data."
+      },
+      {
+        "text": "open\nclose\ndata",
+        "correct": true,
+        "rationale": "The return value is held while finally runs; the caller prints it afterwards."
+      },
+      {
+        "text": "open\ndata",
+        "correct": false,
+        "rationale": "finally runs even when the try block returns."
+      },
+      {
+        "text": "data\nopen\nclose",
+        "correct": false,
+        "rationale": "The prints inside the function happen first, and the return value is printed last."
+      }
+    ],
+    "explanation": "load() prints open and reaches the return statement. Before the function really returns, the finally block runs and prints close. Only then does the caller receive \"data\" and print it, so the order is open, close, data."
+  },
+  {
+    "id": "2.1.2-04",
+    "kind": "single",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.3",
+      "2.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def pick():\n    try:\n        return \"try\"\n    finally:\n        return \"finally\"\n\nprint(pick())",
+    "output": "finally\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "try",
+        "correct": false,
+        "rationale": "A return in finally replaces the pending return value of the try block."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The function returns a string; neither return is skipped over to None."
+      },
+      {
+        "text": "try\nfinally",
+        "correct": false,
+        "rationale": "A function returns one value; it does not print both."
+      },
+      {
+        "text": "finally",
+        "correct": true,
+        "rationale": "finally runs last and its return statement wins."
+      }
+    ],
+    "explanation": "The try block executes return \"try\", but the finally block runs before the function leaves. Its own return statement overrides the pending one, so the function returns \"finally\"."
+  },
+  {
+    "id": "2.1.2-05",
+    "kind": "single",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def work():\n    try:\n        print(\"A\")\n        print(1 / 0)\n        print(\"B\")\n    except KeyError:\n        print(\"C\")\n    finally:\n        print(\"D\")\n\nwork()\nprint(\"E\")",
+    "output": "A\nD\n",
+    "raises": "ZeroDivisionError",
+    "options": [
+      {
+        "text": "A\nC\nD\nE",
+        "correct": false,
+        "rationale": "The branch is for KeyError; ZeroDivisionError does not match it."
+      },
+      {
+        "text": "A\nD",
+        "correct": true,
+        "rationale": "finally prints D, and then ZeroDivisionError propagates and ends the program; the traceback follows the printed lines."
+      },
+      {
+        "text": "A\nD\nE",
+        "correct": false,
+        "rationale": "The exception is not handled, so E is never reached."
+      },
+      {
+        "text": "A\nB\nD\nE",
+        "correct": false,
+        "rationale": "B is skipped because 1 / 0 raises before it."
+      }
+    ],
+    "explanation": "A is printed, then 1 / 0 raises ZeroDivisionError, so B is skipped. The only except branch is for KeyError, so the exception is unhandled in work(). finally still runs and prints D, and then the exception continues upward and terminates the program. print(\"E\") never runs."
+  },
+  {
+    "id": "2.1.2-06",
+    "kind": "single",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.4",
+      "2.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    try:\n        print(\"1\")\n    except ValueError:\n        print(\"2\")\n    else:\n        print(int(\"x\"))\n    finally:\n        print(\"3\")\nexcept ValueError:\n    print(\"4\")\nprint(\"5\")",
+    "output": "1\n3\n4\n5\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "1\n3\n4\n5",
+        "correct": true,
+        "rationale": "The inner else block runs after the inner try succeeded; its ValueError is not covered by the inner except, so finally runs and the outer handler catches it."
+      },
+      {
+        "text": "1\n2\n3\n5",
+        "correct": false,
+        "rationale": "The inner except branch only handles errors from the inner try block, not from its else block."
+      },
+      {
+        "text": "1\n3\n5",
+        "correct": false,
+        "rationale": "The ValueError from the else block is handled by the outer except, which prints 4."
+      },
+      {
+        "text": "1\n2\n3\n4\n5",
+        "correct": false,
+        "rationale": "2 is only printed when the inner try block raises; print(\"1\") raises nothing."
+      }
+    ],
+    "explanation": "The inner try prints 1 without raising, so else runs. int(\"x\") raises ValueError inside the else block. An except branch never protects its own try statement's else block, so the inner handler is skipped, but the inner finally still runs and prints 3. The outer handler then catches the ValueError and prints 4, and the program continues with 5."
+  },
+  {
+    "id": "2.1.2-07",
+    "kind": "single",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.4",
+      "2.1.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "for n in [1, 2, 3]:\n    try:\n        if n == 2:\n            continue\n        print(\"n =\", n)\n    finally:\n        print(\"f\", n)",
+    "output": "n = 1\nf 1\nf 2\nn = 3\nf 3\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "n = 1\nn = 3\nf 1\nf 2\nf 3",
+        "correct": false,
+        "rationale": "finally runs at the end of each iteration, not after the loop."
+      },
+      {
+        "text": "n = 1\nf 1\nn = 3\nf 3",
+        "correct": false,
+        "rationale": "finally also runs when the try block ends with continue."
+      },
+      {
+        "text": "n = 1\nf 1\nf 2\nn = 3\nf 3",
+        "correct": true,
+        "rationale": "continue skips the rest of the loop body, but the finally block still runs for n = 2."
+      },
+      {
+        "text": "n = 1\nf 1\nf 2\nf 3",
+        "correct": false,
+        "rationale": "n = 3 is printed: only n = 2 is skipped by continue."
+      }
+    ],
+    "explanation": "For n = 1 the try block prints n = 1 and finally prints f 1. For n = 2 the continue statement leaves the try block, but finally runs on the way out and prints f 2, so the loop body's print is skipped. For n = 3 both lines appear again."
+  },
+  {
+    "id": "2.1.2-08",
+    "kind": "multi",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.1",
+      "2.1.2.2",
+      "2.1.2.3"
+    ],
+    "stem": "Which statements about the `else` and `finally` clauses of a `try` statement are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "The `else` block runs only if the `try` block finished without raising an exception.",
+        "correct": true,
+        "rationale": "That is the purpose of else: code that depends on the success of the try block."
+      },
+      {
+        "text": "The `finally` block runs whether or not an exception occurred.",
+        "correct": true,
+        "rationale": "finally is the cleanup clause; it runs on success, after a handled exception and when an exception is not handled."
+      },
+      {
+        "text": "The `else` block runs after the `except` block that handled an exception.",
+        "correct": false,
+        "rationale": "else is skipped whenever an except branch ran."
+      },
+      {
+        "text": "The `finally` block is skipped when a `return` statement is executed in the `try` block.",
+        "correct": false,
+        "rationale": "finally still runs before the function returns."
+      },
+      {
+        "text": "An exception raised in the `else` block is handled by the `except` branches of the same statement.",
+        "correct": false,
+        "rationale": "Only the try block is covered by the branches; an exception from else propagates outward."
+      }
+    ],
+    "explanation": "else belongs to the successful path only, and its code is not protected by the except branches of the same statement. finally runs on every path, including a return from the try block."
+  },
+  {
+    "id": "2.1.2-09",
+    "kind": "multi",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.4",
+      "2.1.2.3"
+    ],
+    "stem": "Which of the following are valid `try` statements, ignoring what they do? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "try:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\nfinally:\n    pass",
+        "correct": true,
+        "rationale": "This follows the required order: try, except, else, finally."
+      },
+      {
+        "text": "try:\n    pass\nfinally:\n    pass",
+        "correct": true,
+        "rationale": "A try statement may have only a finally clause."
+      },
+      {
+        "text": "try:\n    pass\nelse:\n    pass",
+        "correct": false,
+        "rationale": "else needs at least one except branch; without it the statement is a SyntaxError."
+      },
+      {
+        "text": "try:\n    pass\nfinally:\n    pass\nexcept ValueError:\n    pass",
+        "correct": false,
+        "rationale": "except branches must come before finally."
+      },
+      {
+        "text": "try:\n    pass\nexcept ValueError:\n    pass\nfinally:\n    pass\nelse:\n    pass",
+        "correct": false,
+        "rationale": "else must come before finally."
+      }
+    ],
+    "explanation": "The order is fixed: try, one or more except branches, optionally else, optionally finally. A try with only finally is valid, but else is allowed only after an except branch."
+  },
+  {
+    "id": "2.1.2-10",
+    "kind": "gap",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.1",
+      "2.1.2.2",
+      "2.1.2.3"
+    ],
+    "stem": "Complete the code so that it prints `5`, then `done`, and finally `closed`.",
+    "code": "try:\n    value = int(\"5\")\n__BLANK1__ ValueError:\n    print(\"bad\")\n__BLANK2__:\n    print(value)\n    print(\"done\")\n__BLANK3__:\n    print(\"closed\")",
+    "output": "5\ndone\nclosed\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "except",
+          "else",
+          "finally"
+        ],
+        "answer": "except",
+        "rationale": "The handler for ValueError is an except branch."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "else",
+          "finally",
+          "except"
+        ],
+        "answer": "else",
+        "rationale": "else runs only when the try block raised nothing."
+      },
+      {
+        "n": 3,
+        "kind": "choice",
+        "choices": [
+          "finally",
+          "else",
+          "except"
+        ],
+        "answer": "finally",
+        "rationale": "finally closes the statement and always runs."
+      }
+    ],
+    "explanation": "The statement needs its parts in the order except, else, finally. int(\"5\") works, so else runs and prints 5 and done, and finally prints closed."
+  },
+  {
+    "id": "2.1.2-11",
+    "kind": "order",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.4",
+      "2.1.2.5"
+    ],
+    "stem": "Put the lines in order so the program prints `error: division by zero` and then `cleanup`.",
+    "mode": "code",
+    "lines": [
+      "try:",
+      "    result = 10 / 0",
+      "except ZeroDivisionError as err:",
+      "    print(\"error:\", err)",
+      "finally:",
+      "    print(\"cleanup\")"
+    ],
+    "output": "error: division by zero\ncleanup\n",
+    "rationale": "try comes first with the risky statement, then the handler with its body, and finally with its body last.",
+    "explanation": "10 / 0 raises ZeroDivisionError, which the handler reports, printing the exception text. The finally block runs afterwards and prints cleanup."
+  },
+  {
+    "id": "2.1.2-12",
+    "kind": "insert",
+    "objectiveId": "2.1.2",
+    "subpoints": [
+      "2.1.2.1",
+      "2.1.2.3",
+      "2.1.2.5"
+    ],
+    "stem": "Which block, inserted at the marked spot, makes the program print `ok` and then `end`, and print nothing else?",
+    "code": "try:\n    total = 3 + 4\nexcept TypeError:\n    print(\"bad\")\n# >>> INSERT <<<\n    print(\"ok\")\nfinally:\n    print(\"end\")",
+    "output": "ok\nend\n",
+    "options": [
+      {
+        "text": "except TypeError:",
+        "correct": false,
+        "rationale": "A second branch for the same class is legal but also never runs here."
+      },
+      {
+        "text": "except ValueError:",
+        "correct": false,
+        "rationale": "This branch only runs when a ValueError is raised, so ok is never printed."
+      },
+      {
+        "text": "else:",
+        "correct": true,
+        "rationale": "Correct: no exception occurred, so else runs, then finally."
+      },
+      {
+        "text": "finally:",
+        "correct": false,
+        "rationale": "A second finally clause is a SyntaxError."
+      }
+    ],
+    "explanation": "The addition succeeds, so the TypeError branch is skipped. An else clause runs when the try block raised nothing, so it prints ok, and finally prints end. The other options either never run or are not valid syntax."
+  }
+]

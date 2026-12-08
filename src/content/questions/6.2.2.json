@@ -1,0 +1,396 @@
+[
+  {
+    "id": "6.2.2-01",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.1"
+    ],
+    "stem": "Which bug report is the most useful for the developer who has to fix the problem?",
+    "explanation": "A defect report should give the problem, the expected behaviour, the steps to reproduce it and the context such as the version. Then anyone can reproduce it, write a test for it and verify the fix. Vague or purely verbal reports force the developer to guess.",
+    "options": [
+      {
+        "text": "Title: Average price is wrong for an empty cart. average_price([]) raises ZeroDivisionError, but it should return 0.0. Steps: call it in shop.py on main.",
+        "correct": true,
+        "rationale": "It states what happens, what was expected, how to reproduce it and where."
+      },
+      {
+        "text": "Cart broken, please fix.",
+        "correct": false,
+        "rationale": "It names no symptom, expectation or steps, so nobody can reproduce or fix it."
+      },
+      {
+        "text": "The shop is slow and also looks ugly, and the checkout might have problems too.",
+        "correct": false,
+        "rationale": "Several vague problems in one report, none described precisely enough to act on."
+      },
+      {
+        "text": "Same crash as last week, you know the one.",
+        "correct": false,
+        "rationale": "It depends on memory instead of recording the details where the whole team can find them."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-02",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.1"
+    ],
+    "stem": "While implementing a new feature, a developer discovers an unrelated bug in another module. What is the best way to handle it?",
+    "explanation": "Issues record defects, tasks and decisions where the team can find them. A bug found along the way gets its own issue with steps to reproduce, so that it can be prioritised and fixed on its own. Mixing unrelated changes into the current pull request makes the review harder.",
+    "options": [
+      {
+        "text": "Fix it silently in the same pull request, without mentioning it.",
+        "correct": false,
+        "rationale": "Unrelated changes make the review harder, and the reviewers do not learn that the bug existed."
+      },
+      {
+        "text": "Mention it in a chat message and do nothing else; the team will remember it when somebody has time, and then decide who takes it on.",
+        "correct": false,
+        "rationale": "Chat messages get lost; an issue is the durable record that others can find and assign."
+      },
+      {
+        "text": "Open a separate issue for the bug with the steps to reproduce, and keep the current pull request focused on the feature.",
+        "correct": true,
+        "rationale": "A separate record makes the bug visible and trackable, and keeps the review small."
+      },
+      {
+        "text": "Ignore it, because it is not part of the current task.",
+        "correct": false,
+        "rationale": "The bug stays unknown and unfixed; reporting it costs little."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-03",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.2"
+    ],
+    "stem": "A reviewer reads a pull request that sorts prices with `prices.sort()` inside a function that is supposed to return a sorted copy. Which review comment is the most specific and constructive?",
+    "explanation": "Good feedback is specific, constructive and focused on the code, not the person. The best comment names the line, explains the consequence (the caller's list is modified) and proposes a concrete alternative. Comments such as \"This is bad\" cannot be acted on.",
+    "options": [
+      {
+        "text": "This is bad.",
+        "correct": false,
+        "rationale": "It gives no location, reason or suggestion."
+      },
+      {
+        "text": "I would never write it like this.",
+        "correct": false,
+        "rationale": "It is about the person's taste, not about the code, and offers nothing to act on."
+      },
+      {
+        "text": "Rewrite the whole function because in my experience sorting inside a function is always a bad idea and nobody on this team does it.",
+        "correct": false,
+        "rationale": "No reason and no direction; the author cannot tell what is wrong."
+      },
+      {
+        "text": "In `sorted_prices`, `prices.sort()` changes the caller's list in place. Could we use `sorted(prices)` to return a new list instead?",
+        "correct": true,
+        "rationale": "It names the place, explains the problem and suggests a way forward."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-04",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.3",
+      "6.2.2.6"
+    ],
+    "stem": "All automated tests pass on a pull request, but a reviewer has asked for a change because a function name is misleading. What should the author do next?",
+    "explanation": "A review and automated tests answer different questions. Tests show that checked behaviour still works; the reviewer judged readability. The author responds by revising the code or by explaining the decision, until the reviewer's concern is resolved. Only then is the change ready to merge.",
+    "options": [
+      {
+        "text": "Merge anyway, because passing tests prove the code is fine and the reviewer can raise the naming issue again in some later pull request if it still matters.",
+        "correct": false,
+        "rationale": "Tests check behaviour, not names or clarity; an open review comment still counts."
+      },
+      {
+        "text": "Respond to the comment: rename the function or explain why it should stay, and get the concern resolved before merging.",
+        "correct": true,
+        "rationale": "Passing tests do not replace the review; the open comment must be addressed."
+      },
+      {
+        "text": "Delete the comment and merge.",
+        "correct": false,
+        "rationale": "Removing feedback hides the concern instead of resolving it."
+      },
+      {
+        "text": "Close the pull request and open an identical one for another reviewer.",
+        "correct": false,
+        "rationale": "This avoids the discussion without solving it, and splits the history."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-05",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.3",
+      "6.2.2.1"
+    ],
+    "stem": "A teammate disagrees with the approach in your pull request and comments that a dictionary would be better than a list of tuples. You think the list is right for this case. What is the best response?",
+    "explanation": "Review feedback is not an order, and disagreement is normal. The author clarifies the decision with reasons, takes the other view seriously, and records the result in the pull request or the issue. Then the decision, and the reason for it, can be found by anyone later.",
+    "options": [
+      {
+        "text": "Ignore the comment, because you wrote the code, because you wrote the code and the teammate can raise the point again in a later pull request.",
+        "correct": false,
+        "rationale": "Ignoring feedback blocks the review and ignores a possible improvement."
+      },
+      {
+        "text": "Switch to a dictionary immediately without discussion.",
+        "correct": false,
+        "rationale": "Changing just to avoid discussion may add a worse design and does not record why."
+      },
+      {
+        "text": "Explain your reasoning in the thread, listen to the answer, and document the outcome so that the decision can be found later.",
+        "correct": true,
+        "rationale": "Visible discussion and a documented decision keep the team informed and the code review constructive."
+      },
+      {
+        "text": "Discuss it privately and merge without noting anything.",
+        "correct": false,
+        "rationale": "The reasoning is then invisible to the rest of the team and to future readers."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-06",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.5",
+      "6.2.2.6"
+    ],
+    "stem": "A pull request passes all tests on a developer's laptop, but the continuous integration check fails. What should the team do?",
+    "explanation": "Continuous integration runs the checks on a clean machine with a defined setup for every change. If it fails while the local run passes, the environments differ, often through a missing dependency, a different Python version or a file that was never committed. The team finds the difference and fixes it before merging.",
+    "options": [
+      {
+        "text": "Not merge. Find the difference between the two environments, such as a Python version, a missing dependency or an untracked file, fix it and push again.",
+        "correct": true,
+        "rationale": "CI runs in a clean, defined environment; a failure there is a real result that must be understood."
+      },
+      {
+        "text": "Merge anyway, because it works on the developer's machine.",
+        "correct": false,
+        "rationale": "That is exactly the situation CI is meant to catch: code that only works locally."
+      },
+      {
+        "text": "Disable the failing check so that the request can be merged and plan to enable it again later, when somebody finds out why it fails on the server.",
+        "correct": false,
+        "rationale": "Removing the check hides the problem and weakens the checks for everyone."
+      },
+      {
+        "text": "Rerun the check until it passes once, then merge.",
+        "correct": false,
+        "rationale": "Repeating until a pass hides a real or unstable problem instead of finding the cause."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-07",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.4",
+      "6.2.2.5"
+    ],
+    "stem": "Why do automated tests help when several contributors change the same project?",
+    "explanation": "With many contributors nobody knows every part of the code. A suite of automated tests, run for each change, checks old behaviour as well as new, and shows quickly when a change breaks something. They do not replace review, do not prevent conflicts and cannot prove that no bug exists.",
+    "options": [
+      {
+        "text": "They make code review unnecessary, because tests judge the quality of the code.",
+        "correct": false,
+        "rationale": "Tests check behaviour; they do not judge naming, design or clarity."
+      },
+      {
+        "text": "They prevent two contributors from editing the same lines at the same time, so that nobody ever has to resolve a conflict between their versions.",
+        "correct": false,
+        "rationale": "That is a version control matter; tests do not control who edits what."
+      },
+      {
+        "text": "They prove that the project contains no bugs.",
+        "correct": false,
+        "rationale": "Tests only cover the cases that were written down; other bugs can remain."
+      },
+      {
+        "text": "They check every change the same way, so a contributor's change that breaks someone else's feature is detected quickly.",
+        "correct": true,
+        "rationale": "Automated tests repeat the same checks for everybody, which is what catches regressions between contributors."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-08",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.2",
+      "6.2.2.3"
+    ],
+    "stem": "A reviewer looks at the following function in a pull request, whose description says it returns the median of a list. What is the output of the code, and what should the reviewer comment?",
+    "code": "def median(values):\n    ordered = sorted(values)\n    mid = len(ordered) // 2\n    if len(ordered) % 2 == 0:\n        return ordered[mid]\n    return (ordered[mid - 1] + ordered[mid]) / 2\n\nprint(median([1, 2, 3, 4]), median([5, 1, 3]))",
+    "output": "3 2.0\n",
+    "explanation": "For `[1, 2, 3, 4]` the length is even, so `mid` is 2 and the function returns `ordered[2]`, which is 3 instead of the correct median 2.5. For `[5, 1, 3]` the length is odd, `mid` is 1 and it returns `(1 + 3) / 2`, which is 2.0 instead of 3. A good review comment names the branches and suggests swapping them, and asks for tests with an even and an odd number of items.",
+    "options": [
+      {
+        "text": "`2.5 3`. The function is correct, and no comment is needed Both calls give the right median, so the reviewer can approve the pull request as it is and move on to the next one.",
+        "correct": false,
+        "rationale": "That would be the right median, but the code does not compute it: the branches are swapped."
+      },
+      {
+        "text": "`3 2.0`. The even and odd cases are swapped: for an even number of items the function should average the two middle values.",
+        "correct": true,
+        "rationale": "For [1, 2, 3, 4] the median is 2.5 and for [5, 1, 3] it is 3; the function returns the wrong value in both cases."
+      },
+      {
+        "text": "`3 2.0`. This is correct, because the median of [1, 2, 3, 4] is 3.",
+        "correct": false,
+        "rationale": "The median of an even number of values is the mean of the two middle values, 2.5."
+      },
+      {
+        "text": "It raises an IndexError for an even number of items.",
+        "correct": false,
+        "rationale": "No index is out of range here: `mid` is always a valid index for a non-empty list."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-09",
+    "kind": "single",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.6"
+    ],
+    "stem": "In which case is a pull request ready to be merged?",
+    "explanation": "The decision to merge uses all the feedback: a green CI run shows that the defined checks passed on a clean machine, and the review shows that a person looked at design and clarity and has no open concerns. If either is missing or failing, the change is not ready.",
+    "options": [
+      {
+        "text": "The automated checks pass, but the reviewer's requested change has not been looked at yet.",
+        "correct": false,
+        "rationale": "An open change request means the human review is not finished."
+      },
+      {
+        "text": "The reviewer has approved, but the automated checks fail.",
+        "correct": false,
+        "rationale": "A failing check means the change is not validated yet; the cause must be found first."
+      },
+      {
+        "text": "The automated checks pass, the reviewer has approved, and all review comments are resolved.",
+        "correct": true,
+        "rationale": "Both kinds of feedback, human and automated, agree and nothing is left open."
+      },
+      {
+        "text": "The author has approved their own change and the checks are still running.",
+        "correct": false,
+        "rationale": "The author's approval is not a review, and unfinished checks give no result yet."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-10",
+    "kind": "multi",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.2"
+    ],
+    "stem": "Which review comments are specific and constructive? (Select TWO)",
+    "explanation": "Useful review feedback is specific (it names the place), explains the effect and proposes or requests a concrete next step. Comments about the author, comments without reasons and approvals without reading do not help the author or the team.",
+    "select": 2,
+    "options": [
+      {
+        "text": "\"Fine.\" (without having read the changes)",
+        "correct": false,
+        "rationale": "An approval without reading gives a false sense of safety and defeats the review."
+      },
+      {
+        "text": "\"Could you add a test for an empty list? Right now `average_price([])` raises ZeroDivisionError.\"",
+        "correct": true,
+        "rationale": "It points to a missing edge case with the evidence and asks for a concrete action."
+      },
+      {
+        "text": "\"Sloppy work again.\"",
+        "correct": false,
+        "rationale": "It criticises the person, not the code, and gives nothing to improve."
+      },
+      {
+        "text": "\"I don't like this.\"",
+        "correct": false,
+        "rationale": "It states a taste without reason or suggestion."
+      },
+      {
+        "text": "\"`total` is reset inside the loop, so only the last price is counted. Could you move `total = 0` above the `for` line?\"",
+        "correct": true,
+        "rationale": "It names the variable, the effect and a fix."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-11",
+    "kind": "multi",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.4",
+      "6.2.2.5"
+    ],
+    "stem": "Which statements about continuous integration (CI) are true? (Select TWO)",
+    "explanation": "Continuous integration gives shared code consistent automated checks: each push or pull request triggers a run on a clean machine, and the result is visible to everybody. It does not guarantee the absence of bugs and does not replace reviewers.",
+    "select": 2,
+    "options": [
+      {
+        "text": "It runs the checks in the same clean environment every time and reports pass or fail for the change.",
+        "correct": true,
+        "rationale": "A consistent, clean environment makes results comparable between contributors."
+      },
+      {
+        "text": "It runs the defined checks, such as the test suite, automatically when someone pushes a change or opens a pull request.",
+        "correct": true,
+        "rationale": "Automatic runs on every change are the point of CI."
+      },
+      {
+        "text": "It replaces human code review.",
+        "correct": false,
+        "rationale": "CI cannot judge readability, design or whether the change meets the requirement."
+      },
+      {
+        "text": "A green CI result guarantees that the code has no bugs.",
+        "correct": false,
+        "rationale": "CI only runs the checks that exist; untested behaviour is not covered."
+      },
+      {
+        "text": "It runs only on the developer's own computer, before each commit.",
+        "correct": false,
+        "rationale": "CI runs on a shared service on a clean machine, not on the author's own computer."
+      }
+    ]
+  },
+  {
+    "id": "6.2.2-12",
+    "kind": "order",
+    "objectiveId": "6.2.2",
+    "subpoints": [
+      "6.2.2.1",
+      "6.2.2.5",
+      "6.2.2.6"
+    ],
+    "stem": "A bug has been reported. Put the steps of the workflow in order, from the report until the fix is part of the shared code.",
+    "explanation": "The issue records what is wrong and how to reproduce it, so the fix has a goal. The fix is committed on a branch, which is pushed so that a pull request can be opened. Opening the request triggers CI. Review and CI results feed back into the request, and only when they are positive does the merge happen.",
+    "mode": "values",
+    "lines": [
+      "Open an issue with the steps to reproduce the bug",
+      "Create a branch for the fix and commit it with a message that refers to the issue",
+      "Push the branch and open a pull request",
+      "CI runs the tests automatically for the pull request",
+      "A teammate reviews the change and the author responds to the comments",
+      "Merge when the checks pass and the review is approved"
+    ],
+    "rationale": "The issue comes first as the record of the problem, the fix is made on a branch, the pull request starts CI and the review, and the merge comes last when both are satisfied."
+  }
+]

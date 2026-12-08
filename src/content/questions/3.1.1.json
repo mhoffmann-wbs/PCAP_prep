@@ -82,5 +82,254 @@
       { "text": "codes = [ord(text)]", "correct": false, "rationale": "ord() accepts exactly one character; a two-character string raises a TypeError." }
     ],
     "explanation": "The comprehension applies ord() to each character in turn, building the list of code points [72, 105]."
+  },
+  {
+    "id": "3.1.1-06",
+    "kind": "single",
+    "objectiveId": "3.1.1",
+    "subpoints": [
+      "3.1.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(ord(\"A\"), chr(ord(\"A\") + 1), ord(\"a\") - ord(\"A\"))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "A 66 32",
+        "correct": false,
+        "rationale": "This swaps the two functions: ord() returns a number and chr() returns a character, not the other way round."
+      },
+      {
+        "text": "65 B 32",
+        "correct": true,
+        "rationale": "ord(\"A\") is 65, chr(66) is \"B\", and lowercase letters sit 32 code points above uppercase ones (97 - 65)."
+      },
+      {
+        "text": "65 66 32",
+        "correct": false,
+        "rationale": "The middle expression is wrapped in chr(), so it prints the character \"B\", not the number 66."
+      },
+      {
+        "text": "65 B 31",
+        "correct": false,
+        "rationale": "The distance between \"a\" (97) and \"A\" (65) is 32, not 31."
+      }
+    ],
+    "output": "65 B 32\n",
+    "explanation": "ord(\"A\") is 65. In the middle, ord(\"A\") + 1 is 66 and chr(66) turns it back into the character \"B\". The last value is 97 - 65 = 32, the fixed gap between lowercase and uppercase ASCII letters. Mixing up ord() and chr() or dropping chr() gives the wrong-looking results."
+  },
+  {
+    "id": "3.1.1-07",
+    "kind": "single",
+    "objectiveId": "3.1.1",
+    "subpoints": [
+      "3.1.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "data = \"cat\".encode(\"utf-8\")\nprint(data[0], data[1:])",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "c at",
+        "correct": false,
+        "rationale": "This treats bytes like a str; indexing bytes returns an int and slicing keeps the b prefix in its repr."
+      },
+      {
+        "text": "99 at",
+        "correct": false,
+        "rationale": "The slice is still a bytes object, so print() shows its b'...' form, not plain text."
+      },
+      {
+        "text": "99 b'at'",
+        "correct": true,
+        "rationale": "Indexing bytes gives an int (99 is the code of \"c\"), while slicing gives a new bytes object, shown as b'at'."
+      },
+      {
+        "text": "'c' b'at'",
+        "correct": false,
+        "rationale": "Indexing bytes never returns a one-character string; it returns an integer."
+      }
+    ],
+    "output": "99 b'at'\n",
+    "explanation": "encode() returns a bytes object holding the values 99, 97, 116. Indexing a bytes object returns one of these values as an int, so data[0] is 99. A slice returns bytes again, and print() displays it as b'at'."
+  },
+  {
+    "id": "3.1.1-08",
+    "kind": "single",
+    "objectiveId": "3.1.1",
+    "subpoints": [
+      "3.1.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "raw = b\"hello\"\nas_text = str(raw)\ndecoded = raw.decode(\"utf-8\")\nprint(len(as_text), len(decoded))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "5 5",
+        "correct": false,
+        "rationale": "str() does not decode bytes; it only builds the text representation, including the b and quotes."
+      },
+      {
+        "text": "5 8",
+        "correct": false,
+        "rationale": "The numbers are reversed: the str() result is the longer one."
+      },
+      {
+        "text": "7 5",
+        "correct": false,
+        "rationale": "The representation b'hello' has 8 characters: b, two quotes and the five letters."
+      },
+      {
+        "text": "8 5",
+        "correct": true,
+        "rationale": "str(raw) is the text \"b'hello'\" (8 characters); decode() gives \"hello\" (5 characters)."
+      }
+    ],
+    "output": "8 5\n",
+    "explanation": "str(raw) does not convert bytes to text; it returns the representation b'hello', which has 8 characters (b, quote, five letters, quote). raw.decode(\"utf-8\") interprets the bytes as UTF-8 text and gives \"hello\" with 5 characters."
+  },
+  {
+    "id": "3.1.1-09",
+    "kind": "single",
+    "objectiveId": "3.1.1",
+    "subpoints": [
+      "3.1.1.1"
+    ],
+    "stem": "The code below prints `8364 False`. Which statement explains the second value?",
+    "code": "sign = \"€\"\nprint(ord(sign), sign.isascii())",
+    "options": [
+      {
+        "text": "ASCII has 256 code points, but the euro sign was not assigned one of them.",
+        "correct": false,
+        "rationale": "ASCII has only 128 code points (0 to 127); the 256-value range belongs to 8-bit extensions, not ASCII."
+      },
+      {
+        "text": "isascii() returns False for every character that is stored as more than one byte in memory.",
+        "correct": false,
+        "rationale": "isascii() checks the code point range, not Python's internal storage."
+      },
+      {
+        "text": "ASCII defines only the code points 0 to 127, so the euro sign (8364) needs Unicode and cannot be an ASCII character.",
+        "correct": true,
+        "rationale": "ASCII stops at 127; Unicode assigns the euro sign the code point 8364."
+      },
+      {
+        "text": "UTF-8 limits the euro sign to code points below 128, so the test fails.",
+        "correct": false,
+        "rationale": "UTF-8 can represent any code point; it uses more bytes for the ones above 127."
+      }
+    ],
+    "output": "8364 False\n",
+    "explanation": "ASCII covers the 128 code points from 0 to 127. The euro sign has the code point 8364, far outside that range, so isascii() is False. Unicode assigns every character a code point, and UTF-8 stores those above 127 with two to four bytes. The tempting answers confuse ASCII with 8-bit extensions or blame the encoding instead of the range."
+  },
+  {
+    "id": "3.1.1-10",
+    "kind": "single",
+    "objectiveId": "3.1.1",
+    "subpoints": [
+      "3.1.1.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "print(*(len(ch.encode(\"utf-8\")) for ch in \"Aé€😀\"))",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "1 2 2 4",
+        "correct": false,
+        "rationale": "The euro sign is above 2047, so it needs three bytes, not two."
+      },
+      {
+        "text": "1 1 2 2",
+        "correct": false,
+        "rationale": "This assumes bytes grow with the character count, not with the size of the code point."
+      },
+      {
+        "text": "1 2 3 3",
+        "correct": false,
+        "rationale": "Code points above 65535, such as the emoji, need four bytes in UTF-8."
+      },
+      {
+        "text": "1 2 3 4",
+        "correct": true,
+        "rationale": "UTF-8 uses 1 byte for ASCII, 2 for é (233), 3 for € (8364) and 4 for the emoji (above 65535)."
+      }
+    ],
+    "output": "1 2 3 4\n",
+    "explanation": "UTF-8 picks the length from the code point: 0 to 127 take one byte, up to 2047 two bytes, up to 65535 three bytes, and everything above four bytes. \"A\" is 65 (1 byte), \"é\" is 233 (2), \"€\" is 8364 (3) and the emoji is 128512 (4)."
+  },
+  {
+    "id": "3.1.1-11",
+    "kind": "single",
+    "objectiveId": "3.1.1",
+    "subpoints": [
+      "3.1.1.2"
+    ],
+    "stem": "What happens when the following code is run?",
+    "code": "data = \"abc\".encode(\"utf-8\")\nprint(data + \"d\")",
+    "options": [
+      {
+        "text": "It prints b'abcd'.",
+        "correct": false,
+        "rationale": "Python does not encode the str automatically; the + operator rejects the mix."
+      },
+      {
+        "text": "A TypeError is raised, because bytes and str cannot be concatenated.",
+        "correct": true,
+        "rationale": "bytes and str are different types; Python never converts between them implicitly."
+      },
+      {
+        "text": "It prints abcd.",
+        "correct": false,
+        "rationale": "There is no implicit decoding either; mixing the types fails before anything is printed."
+      },
+      {
+        "text": "A UnicodeDecodeError is raised while Python decodes the bytes.",
+        "correct": false,
+        "rationale": "No decoding is attempted; the failure is a type mismatch, not a bad byte sequence."
+      }
+    ],
+    "raises": "TypeError",
+    "explanation": "encode() produced a bytes object, and \"d\" is a str. The + operator needs both operands to be the same kind of sequence, so Python raises a TypeError. To combine them you must convert explicitly: data + \"d\".encode(\"utf-8\") or data.decode(\"utf-8\") + \"d\"."
+  },
+  {
+    "id": "3.1.1-12",
+    "kind": "multi",
+    "objectiveId": "3.1.1",
+    "subpoints": [
+      "3.1.1.2",
+      "3.1.1.3"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "s = \"Hé\"\nb = s.encode(\"utf-8\")\nprint(len(s), len(b), b[0], ord(s[1]))",
+    "select": 2,
+    "options": [
+      {
+        "text": "`len(s)` is 2 and `len(b)` is 3.",
+        "correct": true,
+        "rationale": "The str has two characters; \"é\" takes two bytes in UTF-8, so the bytes object holds three."
+      },
+      {
+        "text": "`b[0]` is the integer 72.",
+        "correct": true,
+        "rationale": "Indexing bytes returns an int, and 72 is the code of \"H\"."
+      },
+      {
+        "text": "`ord(s[1])` is 195.",
+        "correct": false,
+        "rationale": "195 is the first byte of the UTF-8 encoding of \"é\"; its code point is 233."
+      },
+      {
+        "text": "`b[0]` is the string `\"H\"`.",
+        "correct": false,
+        "rationale": "Indexing a bytes object gives an int, not a one-character string."
+      },
+      {
+        "text": "`len(s)` and `len(b)` are equal, because each character is one byte.",
+        "correct": false,
+        "rationale": "Only ASCII characters take one byte; \"é\" needs two."
+      }
+    ],
+    "output": "2 3 72 233\n",
+    "explanation": "The str \"Hé\" has 2 characters. Encoded in UTF-8, \"H\" is one byte (72) and \"é\" two bytes (195, 169), so len(b) is 3 and b[0] is the int 72. ord(s[1]) works on the str and gives the code point 233, not a byte value."
   }
 ]

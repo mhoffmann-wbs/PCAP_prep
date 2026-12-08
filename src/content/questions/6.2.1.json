@@ -1,0 +1,384 @@
+[
+  {
+    "id": "6.2.1-01",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.1"
+    ],
+    "stem": "Which statement describes the main benefit of a shared repository for a Python team?",
+    "explanation": "A shared repository, usually hosted on a server, holds the project and every change with author, date and message. Contributors clone it, work locally and send changes back. That gives one source of truth, the ability to find or undo the change that introduced a bug, and parallel work. It does not prevent conflicts, fix bugs or replace review.",
+    "options": [
+      {
+        "text": "It guarantees that two people can never change the same code in conflicting ways in the same file, because the server checks every change that is recorded in the history.",
+        "correct": false,
+        "rationale": "Conflicts can still happen; a shared repository only makes them visible and resolvable."
+      },
+      {
+        "text": "It finds and fixes bugs in the code that contributors commit.",
+        "correct": false,
+        "rationale": "A repository stores code and history; it does not analyse or repair it."
+      },
+      {
+        "text": "It makes code review unnecessary, because every change is recorded.",
+        "correct": false,
+        "rationale": "History records changes but does not judge them; reviews are still needed."
+      },
+      {
+        "text": "It is the single place where the team's code and its full history live, so everyone starts from the same version.",
+        "correct": true,
+        "rationale": "A shared repository gives one source of truth plus history, parallel work and backup."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-02",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.2"
+    ],
+    "stem": "A developer must implement a feature that will take about two weeks, while the shared main branch has to stay working for the rest of the team. What should the developer do?",
+    "explanation": "Branches isolate changes and allow parallel development. The feature gets its own branch with regular commits, which keeps main working. When the feature is done, a pull request proposes the merge and lets teammates review it. Updating the branch from main from time to time keeps later conflicts small.",
+    "options": [
+      {
+        "text": "Commit directly to main every day, so the work is never lost so the work is never lost, and teammates can see the progress of the feature at any time.",
+        "correct": false,
+        "rationale": "Half-finished work on main can break the code that everyone else uses."
+      },
+      {
+        "text": "Create a branch for the feature, commit there, and merge it back through a pull request when it is ready.",
+        "correct": true,
+        "rationale": "A branch isolates unfinished work and keeps main usable; the pull request integrates it in a reviewed way."
+      },
+      {
+        "text": "Work without commits for two weeks and add one large commit at the end.",
+        "correct": false,
+        "rationale": "Commits record the history in small steps; one huge commit is hard to review and hard to undo."
+      },
+      {
+        "text": "Copy the project to a new folder and email the files when done.",
+        "correct": false,
+        "rationale": "This bypasses the repository, loses the history and leads to hard-to-merge copies."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-03",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.3"
+    ],
+    "stem": "Which commit message is best for a change that stops the search from crashing on an empty search text?",
+    "explanation": "A good commit records one logical change and a message that says what was changed and why, in a short imperative summary. \"Fix crash on empty search text\" meets this. Vague messages such as \"fixes\" or \"Work in progress\" make `git log` useless, and mixing unrelated changes makes a commit hard to review or revert.",
+    "options": [
+      {
+        "text": "Fix crash on empty search text",
+        "correct": true,
+        "rationale": "Short, specific, imperative, and it names one logical change."
+      },
+      {
+        "text": "fixes",
+        "correct": false,
+        "rationale": "Too vague: it does not say what was fixed."
+      },
+      {
+        "text": "Work in progress",
+        "correct": false,
+        "rationale": "It describes the state of the author, not the change, and says nothing useful in the history."
+      },
+      {
+        "text": "Fix crash, rename variables, update README and add vegan filter",
+        "correct": false,
+        "rationale": "Several unrelated changes in one commit are hard to review and hard to undo; they belong in separate commits."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-04",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.4"
+    ],
+    "stem": "What does a pull request (or merge request) do?",
+    "explanation": "A pull request (GitHub) or merge request (GitLab) says \"please merge my branch into the shared branch\". It is where teammates read the change, comment and approve. Only after that is the branch merged. It is neither a backup nor an automatic merge.",
+    "options": [
+      {
+        "text": "It merges the branch into main immediately and notifies the team afterwards immediately without waiting for any teammate, and informs the team with a message once it is done.",
+        "correct": false,
+        "rationale": "Merging is a separate step that follows review; the request itself does not merge anything."
+      },
+      {
+        "text": "It saves a backup copy of the branch on the server.",
+        "correct": false,
+        "rationale": "Pushing the branch stores it on the server; a pull request is a request for review and merging."
+      },
+      {
+        "text": "It proposes merging a branch into a shared branch and lets teammates discuss and review the change before it is integrated.",
+        "correct": true,
+        "rationale": "The request is a proposal with a discussion; the merge happens after approval."
+      },
+      {
+        "text": "It resolves merge conflicts automatically.",
+        "correct": false,
+        "rationale": "Conflicting lines must be decided by a person; the request does not remove that need."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-05",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.5",
+      "6.2.1.6"
+    ],
+    "stem": "Two developers changed the same line of `settings.py` on different branches. When the second one merges, Git reports a conflict. What should the developer do next?",
+    "explanation": "A merge conflict is normal: Git cannot decide which of two different edits to the same lines should win. The developer opens the file, reads both versions, asks the other contributor when the intention is unclear, edits the text into one agreed version without the markers (`<<<<<<<`, `=======`, `>>>>>>>`), runs the tests and commits. Recloning or force-pushing destroys work, and leaving both versions in place does not resolve anything.",
+    "options": [
+      {
+        "text": "Delete the local repository and clone it again, then redo the changes by hand and hope that the other developer's version of the line is the same.",
+        "correct": false,
+        "rationale": "This throws away local work and the conflict still exists once the branches are merged again."
+      },
+      {
+        "text": "Open the file, read both versions, talk to the other developer if needed, edit one agreed version, remove the markers, run the tests and commit.",
+        "correct": true,
+        "rationale": "A conflict needs a human decision; the result must be tested before the resolved merge is committed."
+      },
+      {
+        "text": "Force-push the own branch over the shared one.",
+        "correct": false,
+        "rationale": "This overwrites the other developer's work, which is exactly what version control is supposed to prevent."
+      },
+      {
+        "text": "Delete the conflict markers and commit, leaving both versions of the line in the file.",
+        "correct": false,
+        "rationale": "Removing only the markers can leave both values or broken code; one agreed version has to be chosen and tested."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-06",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.5",
+      "6.2.1.6"
+    ],
+    "stem": "A developer wrote a script to resolve conflicts by deleting the marker lines. What is the output of the following code, and what does it show?",
+    "code": "text = \"\"\"<<<<<<< HEAD\ntimeout = 30\n=======\ntimeout = 60\n>>>>>>> feature\n\"\"\"\nmarkers = (\"<<<<<<<\", \"=======\", \">>>>>>>\")\nresult = [line for line in text.splitlines() if not line.startswith(markers)]\nprint(result)",
+    "output": "['timeout = 30', 'timeout = 60']\n",
+    "explanation": "The generator keeps every line that does not start with a marker, which leaves both `timeout = 30` and `timeout = 60`. The file then assigns the setting twice, and the later value silently wins. Removing markers is not a resolution: a person must decide which value is intended, ideally after asking the other contributor, and then run the tests.",
+    "options": [
+      {
+        "text": "['timeout = 30']",
+        "correct": false,
+        "rationale": "The script keeps every line that is not a marker, so the second value is kept as well."
+      },
+      {
+        "text": "['timeout = 60']",
+        "correct": false,
+        "rationale": "Nothing in the script prefers the later value; both non-marker lines are kept."
+      },
+      {
+        "text": "[]",
+        "correct": false,
+        "rationale": "Only lines starting with a marker are removed, not the lines between them."
+      },
+      {
+        "text": "['timeout = 30', 'timeout = 60']",
+        "correct": true,
+        "rationale": "Only the three marker lines are removed, so both conflicting values remain in the result."
+      }
+    ],
+    "outputKey": true
+  },
+  {
+    "id": "6.2.1-07",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.5",
+      "6.2.1.6"
+    ],
+    "stem": "Which habit most effectively reduces the number of merge conflicts in a team?",
+    "explanation": "Conflicts arise when changes overlap. Short-lived branches that are regularly updated from the shared branch keep the differences small, and a quick message such as \"I am refactoring `prices.py` today\" prevents two people from changing the same lines. Force-pushing and long isolation make the problem worse.",
+    "options": [
+      {
+        "text": "Work on a private branch for months and merge everything at the end and only update it from the shared branch once, right before the final merge at the end.",
+        "correct": false,
+        "rationale": "Long-lived branches drift far from the shared branch and collect many conflicts."
+      },
+      {
+        "text": "Always push with force so that the own version wins.",
+        "correct": false,
+        "rationale": "Force-pushing overwrites other people's work instead of preventing conflicts."
+      },
+      {
+        "text": "Keep branches small and short-lived, update them from the shared branch often, and tell teammates which files you are changing.",
+        "correct": true,
+        "rationale": "Small, current branches overlap less, and communication prevents two people from editing the same code unknowingly."
+      },
+      {
+        "text": "Avoid committing until the whole task is finished.",
+        "correct": false,
+        "rationale": "Rare commits do not avoid conflicts; they just make them larger and harder to understand."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-08",
+    "kind": "single",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.4"
+    ],
+    "stem": "A pull request contains a reformatting of the whole project plus a small bug fix, touching 40 files. What is the best way to improve it?",
+    "explanation": "A reviewer must understand what changed and why. A request that mixes a mass reformatting with a real fix hides the fix in noise and is likely to conflict with other branches. Splitting it into focused requests makes each one easy to review, and the bug fix can be merged quickly.",
+    "options": [
+      {
+        "text": "Split it into smaller requests, for example one for the reformatting and one for the bug fix.",
+        "correct": true,
+        "rationale": "Small, focused requests are easier to review and less likely to conflict."
+      },
+      {
+        "text": "Merge it quickly, because reviewers cannot read 40 files anyway.",
+        "correct": false,
+        "rationale": "Skipping review defeats the purpose of the request and hides the real change among noise."
+      },
+      {
+        "text": "Add the next feature to the same request to save time.",
+        "correct": false,
+        "rationale": "This makes the request even larger and harder to review."
+      },
+      {
+        "text": "Delete the request and send the files by email.",
+        "correct": false,
+        "rationale": "This bypasses the repository and its review process."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-09",
+    "kind": "multi",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.3"
+    ],
+    "stem": "Which practices make a commit history useful? (Select TWO)",
+    "explanation": "The history is something people read later when looking for a bug or a decision. One logical change per commit and a message that says what and why make it readable and reversible. Vague messages, mixed commits and broken commits do the opposite.",
+    "select": 2,
+    "options": [
+      {
+        "text": "Each commit records one logical change.",
+        "correct": true,
+        "rationale": "Small, focused commits are easy to review, understand and undo."
+      },
+      {
+        "text": "Commit code even if it no longer runs, and fix it in a later commit.",
+        "correct": false,
+        "rationale": "Each commit should leave the project in a working state, ideally with the tests run."
+      },
+      {
+        "text": "Each message briefly says what changed and why, in the imperative, such as \"Add vegan filter to recipe search\".",
+        "correct": true,
+        "rationale": "A clear message lets teammates understand the history without reading the diff."
+      },
+      {
+        "text": "Leave the message empty, because the diff shows the change.",
+        "correct": false,
+        "rationale": "The diff shows what changed, not why; the message is the part that explains the intention."
+      },
+      {
+        "text": "Commit all of the day's work at once with the message \"changes\".",
+        "correct": false,
+        "rationale": "A vague message on a mixed commit hides what happened and is hard to revert."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-10",
+    "kind": "multi",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.2",
+      "6.2.1.5"
+    ],
+    "stem": "In which situations is Git likely to report a merge conflict? (Select TWO)",
+    "explanation": "A conflict needs overlapping edits: two different changes to the same lines, or one branch modifying code that the other removed or rewrote. Changes in different files, or a branch that is merely behind, merge without a conflict. Conflicts are not a mistake, only a sign that a human decision is needed.",
+    "select": 2,
+    "options": [
+      {
+        "text": "One branch deletes a function's lines that the other branch modified.",
+        "correct": true,
+        "rationale": "A change to lines that the other branch removed or rewrote cannot be combined automatically."
+      },
+      {
+        "text": "A contributor writes a clear commit message.",
+        "correct": false,
+        "rationale": "Commit messages do not affect whether changes can be combined."
+      },
+      {
+        "text": "Two branches each add a different new file.",
+        "correct": false,
+        "rationale": "Different files do not overlap, so they merge without conflict."
+      },
+      {
+        "text": "A branch has fewer commits than the shared branch.",
+        "correct": false,
+        "rationale": "Being behind is not a conflict; conflicts need overlapping changes."
+      },
+      {
+        "text": "Two branches change the same lines of the same file in different ways.",
+        "correct": true,
+        "rationale": "Git cannot know which version is wanted, so a person must decide."
+      }
+    ]
+  },
+  {
+    "id": "6.2.1-11",
+    "kind": "order",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.1",
+      "6.2.1.2",
+      "6.2.1.3",
+      "6.2.1.4"
+    ],
+    "stem": "Put the steps of the usual collaborative workflow in order.",
+    "explanation": "A branch isolates the work, commits record it, and the push makes the branch visible in the shared repository. A pull request needs the pushed branch to refer to. The review comes before the merge, so that the shared branch only receives approved changes.",
+    "mode": "values",
+    "lines": [
+      "Create a branch for the change",
+      "Edit the code and commit it with a clear message",
+      "Push the branch to the shared repository",
+      "Open a pull request for the branch",
+      "Teammates review the proposed changes",
+      "Merge the approved pull request into the shared branch"
+    ],
+    "rationale": "Work starts on a branch, is saved in commits, pushed to the shared repository, proposed with a pull request, reviewed, and only then merged."
+  },
+  {
+    "id": "6.2.1-12",
+    "kind": "order",
+    "objectiveId": "6.2.1",
+    "subpoints": [
+      "6.2.1.5",
+      "6.2.1.6"
+    ],
+    "stem": "Put the steps in order for resolving a merge conflict in a file.",
+    "explanation": "A conflict is resolved by a person who understands both changes, so reading comes first and, where needed, a conversation with the other author. Only then is the combined text written and the markers removed. The tests show whether the combination works, and the commit is made last, so the shared history never contains an untested resolution.",
+    "mode": "values",
+    "lines": [
+      "Open the conflicted file and read both versions",
+      "Talk to the other contributor if the intention is unclear",
+      "Edit the file into one agreed version and remove the conflict markers",
+      "Run the tests",
+      "Commit the resolved merge"
+    ],
+    "rationale": "First understand both changes, clarify the intention, write the agreed version, check it with the tests, and only then commit it."
+  }
+]

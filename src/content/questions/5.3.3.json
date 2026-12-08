@@ -1,0 +1,412 @@
+[
+  {
+    "id": "5.3.3-01",
+    "kind": "single",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.3",
+      "5.3.3.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def make_counter():\n    count = 0\n\n    def tick():\n        nonlocal count\n        count += 1\n        return count\n\n    return tick\n\na = make_counter()\nb = make_counter()\nprint(a(), a(), b(), a())",
+    "options": [
+      {
+        "text": "1 2 3 4",
+        "correct": false,
+        "rationale": "The two counters do not share state: each call of make_counter() creates its own variable count."
+      },
+      {
+        "text": "1 1 1 1",
+        "correct": false,
+        "rationale": "nonlocal makes tick() change the captured variable, so the value is kept between calls."
+      },
+      {
+        "text": "1 2 1 3",
+        "correct": true,
+        "rationale": "a counts 1, 2, then 3 on its third call; b has its own count and returns 1."
+      },
+      {
+        "text": "1 2 1 2",
+        "correct": false,
+        "rationale": "The last call is the third call of a, so it returns 3, not 2."
+      }
+    ],
+    "outputKey": true,
+    "output": "1 2 1 3\n",
+    "explanation": "Every call of make_counter() creates a new variable count and a new tick() that captured it. a and b therefore count separately: a returns 1, 2, then 3 on its third call, and b returns 1 in between."
+  },
+  {
+    "id": "5.3.3-02",
+    "kind": "single",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "def make_counter():\n    count = 0\n\n    def tick():\n        count += 1\n        return count\n\n    return tick\n\nc = make_counter()\nprint(c())",
+    "options": [
+      {
+        "text": "It raises an `UnboundLocalError`.",
+        "correct": true,
+        "rationale": "Correct: `count += 1` makes count local to tick(), which reads it before it has a value. nonlocal is needed."
+      },
+      {
+        "text": "It prints `1`.",
+        "correct": false,
+        "rationale": "Assigning to count inside tick() makes it a local variable there, so the captured value is not used."
+      },
+      {
+        "text": "It prints `0`.",
+        "correct": false,
+        "rationale": "Nothing is printed; the augmented assignment fails before any value is returned."
+      },
+      {
+        "text": "It raises a `NameError`, because `count` does not exist outside `make_counter`.",
+        "correct": false,
+        "rationale": "The name does exist in the enclosing scope; the error is the more specific UnboundLocalError about the local variable."
+      }
+    ],
+    "raises": "UnboundLocalError",
+    "explanation": "Because tick() assigns to count (count += 1), Python treats count as a local variable of tick(). Reading it before it has a value raises an UnboundLocalError. Adding `nonlocal count` makes the assignment change the enclosing variable."
+  },
+  {
+    "id": "5.3.3-03",
+    "kind": "single",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def build():\n    funcs = []\n    for i in range(3):\n        funcs.append(lambda: i * 10)\n    return funcs\n\nprint([f() for f in build()])",
+    "options": [
+      {
+        "text": "[0, 10, 20]",
+        "correct": false,
+        "rationale": "This assumes every lambda keeps the value i had when it was created; closures look up i when they are called."
+      },
+      {
+        "text": "[10, 20, 30]",
+        "correct": false,
+        "rationale": "The loop variable starts at 0 and ends at 2, never reaching 3."
+      },
+      {
+        "text": "[30, 30, 30]",
+        "correct": false,
+        "rationale": "range(3) ends at 2, so the final value of i is 2, not 3."
+      },
+      {
+        "text": "[20, 20, 20]",
+        "correct": true,
+        "rationale": "All three lambdas share the one variable i of build(), which is 2 after the loop."
+      }
+    ],
+    "outputKey": true,
+    "output": "[20, 20, 20]\n",
+    "explanation": "The lambdas capture the variable i, not its value at that moment. The loop ends with i equal to 2, and the lambdas are called afterwards, so each returns 2 * 10 = 20."
+  },
+  {
+    "id": "5.3.3-04",
+    "kind": "single",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "def outer():\n    def inner():\n        return \"hi\"\n    return inner()\n\nf = outer()\nprint(f())",
+    "options": [
+      {
+        "text": "It prints `hi`.",
+        "correct": false,
+        "rationale": "outer() returns the result of calling inner(), the string, so f is not a function."
+      },
+      {
+        "text": "It raises a `TypeError`, because `f` is the string `'hi'` and a string cannot be called.",
+        "correct": true,
+        "rationale": "Correct: `return inner()` returns the result of the call, not the function."
+      },
+      {
+        "text": "It prints the inner function's memory description.",
+        "correct": false,
+        "rationale": "Nothing is printed this way; the call f() fails before print() runs."
+      },
+      {
+        "text": "It raises a `NameError`, because `inner` is local to `outer`.",
+        "correct": false,
+        "rationale": "inner is used inside outer(), where it exists; the problem is the later call f()."
+      }
+    ],
+    "raises": "TypeError",
+    "explanation": "`return inner()` calls the inner function and returns its result, the string `hi`. f is therefore a string, and `f()` raises a TypeError ('str' object is not callable). To return the function itself, write `return inner`."
+  },
+  {
+    "id": "5.3.3-05",
+    "kind": "single",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def outer():\n    def inner():\n        return 1\n    return 0\n\nprint(outer())\nprint(inner())",
+    "options": [
+      {
+        "text": "0\n1",
+        "correct": false,
+        "rationale": "The function inner() is defined inside outer() and its name is local to it."
+      },
+      {
+        "text": "A `NameError` and no output at all",
+        "correct": false,
+        "rationale": "The first print() works and writes 0 before the failure."
+      },
+      {
+        "text": "0\nand then a `TypeError`",
+        "correct": false,
+        "rationale": "The problem is an unknown name, not a wrong call, so the error is a NameError."
+      },
+      {
+        "text": "0\nand then a `NameError`",
+        "correct": true,
+        "rationale": "Correct: outer() prints 0, but inner is not defined outside outer()."
+      }
+    ],
+    "output": "0\n",
+    "raises": "NameError",
+    "explanation": "The def inside outer() only binds the name inner in outer()'s local scope, and it vanishes when outer() returns. The first print() shows 0; the second fails with a NameError."
+  },
+  {
+    "id": "5.3.3-06",
+    "kind": "single",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def make_log():\n    entries = []\n\n    def add(x):\n        entries.append(x)\n        return len(entries)\n\n    return add\n\nlog = make_log()\nlog(\"a\")\nlog(\"b\")\nprint(log(\"c\"))",
+    "options": [
+      {
+        "text": "1",
+        "correct": false,
+        "rationale": "Each call adds to the same list; the list is not recreated on every call."
+      },
+      {
+        "text": "3",
+        "correct": true,
+        "rationale": "The captured list is changed with append(), which needs no nonlocal, so it grows to three entries."
+      },
+      {
+        "text": "An `UnboundLocalError`",
+        "correct": false,
+        "rationale": "The name entries is never assigned inside add(); append() changes the object, so nothing is rebound."
+      },
+      {
+        "text": "A `NameError`",
+        "correct": false,
+        "rationale": "entries is found in the enclosing scope, so the lookup succeeds."
+      }
+    ],
+    "output": "3\n",
+    "explanation": "add() only reads the name entries and changes the list it refers to. No assignment to entries takes place, so nonlocal is not needed. The list keeps growing across calls, and the third call returns 3."
+  },
+  {
+    "id": "5.3.3-07",
+    "kind": "multi",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.2",
+      "5.3.3.3",
+      "5.3.3.4"
+    ],
+    "stem": "Consider the code below. Which statements are true? (Select TWO)",
+    "code": "def make_greeter(greeting):\n    def greet(name):\n        return greeting + \", \" + name\n    return greet\n\nhello = make_greeter(\"Hello\")",
+    "select": 2,
+    "options": [
+      {
+        "text": "`hello` still has access to `greeting` after `make_greeter` has returned.",
+        "correct": true,
+        "rationale": "This is what a closure does: the inner function keeps the variables it uses from its enclosing scope."
+      },
+      {
+        "text": "`hello(\"Ana\")` returns `\"Hello, Ana\"`.",
+        "correct": true,
+        "rationale": "The captured greeting is Hello and the argument supplies the name."
+      },
+      {
+        "text": "`greeting` must be passed again each time `hello` is called.",
+        "correct": false,
+        "rationale": "It is captured, so only name is needed."
+      },
+      {
+        "text": "`greet` is available as a global name after the code has run.",
+        "correct": false,
+        "rationale": "greet is local to make_greeter; only the function object is reachable, through hello."
+      },
+      {
+        "text": "Calling `hello(\"Ana\")` raises a `NameError`, because `greeting` was deleted when `make_greeter` returned.",
+        "correct": false,
+        "rationale": "The variable is kept alive by the closure, so no NameError occurs."
+      }
+    ],
+    "explanation": "make_greeter returns the inner function together with the variable greeting it uses. That closure keeps the value alive, so hello(\"Ana\") works and gives Hello, Ana. The name greet is not visible outside."
+  },
+  {
+    "id": "5.3.3-08",
+    "kind": "multi",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.3",
+      "5.3.3.5"
+    ],
+    "stem": "Which statements about closures are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "A closure lets a function remember configuration, such as a prefix or a rate, without a global variable.",
+        "correct": true,
+        "rationale": "The captured value acts as private configuration that was fixed when the factory was called."
+      },
+      {
+        "text": "A closure can keep state between calls, for example a counter, without using a class or a global variable.",
+        "correct": true,
+        "rationale": "The captured variable survives between calls, so the function can remember what happened before."
+      },
+      {
+        "text": "A closure copies the value of a captured variable at the moment the inner function is defined.",
+        "correct": false,
+        "rationale": "It keeps a reference to the variable, so it sees the value it has when the function is called."
+      },
+      {
+        "text": "Every function defined inside another function is a closure.",
+        "correct": false,
+        "rationale": "It is only a closure if it uses names from the enclosing function."
+      },
+      {
+        "text": "A captured variable can only be read if the inner function declares it `nonlocal`.",
+        "correct": false,
+        "rationale": "Reading needs no declaration; nonlocal is needed only to assign to the captured variable."
+      }
+    ],
+    "explanation": "Closures are useful for configuring specialised functions and for keeping private state. They capture variables, not copies of values, a nested function without outer names is not a closure, and nonlocal is only needed for assignments."
+  },
+  {
+    "id": "5.3.3-09",
+    "kind": "gap",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.3",
+      "5.3.3.4"
+    ],
+    "stem": "Complete the code so that it prints the running total `5 12`.",
+    "code": "def make_total():\n    total = 0\n\n    def add(n):\n        __BLANK1__ total\n        total += n\n        return total\n\n    return add\n\nadd = make_total()\nprint(add(5), add(7))",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "nonlocal",
+          "global",
+          "local"
+        ],
+        "answer": "nonlocal",
+        "rationale": "nonlocal binds total to the variable of make_total(), so the update is kept between calls. global would refer to a module variable that does not exist, and local is not a keyword."
+      }
+    ],
+    "output": "5 12\n",
+    "explanation": "To assign to a captured variable, the inner function must declare it with nonlocal. The total then lives in make_total()'s scope: 0 + 5 is 5 and 5 + 7 is 12."
+  },
+  {
+    "id": "5.3.3-10",
+    "kind": "gap",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.1",
+      "5.3.3.2",
+      "5.3.3.4"
+    ],
+    "stem": "Complete the code so that it prints `8`.",
+    "code": "def make_power(exp):\n    def power(base):\n        return base __BLANK1__ exp\n    __BLANK2__ power\n\nprint(make_power(3)(2))",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "**",
+          "*",
+          "^"
+        ],
+        "answer": "**",
+        "rationale": "** is the power operator: 2 ** 3 is 8. * would give 6, and ^ is the bitwise XOR, which gives 1."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "return",
+          "print",
+          "global"
+        ],
+        "answer": "return",
+        "rationale": "The factory must return the inner function itself, without calling it, so that make_power(3) can be called with 2."
+      }
+    ],
+    "output": "8\n",
+    "explanation": "make_power(3) returns the inner function power, which remembers exp = 3. Calling it with 2 computes 2 ** 3, which is 8. The factory has to return the function; printing it or declaring it global leaves make_power(3) as None."
+  },
+  {
+    "id": "5.3.3-11",
+    "kind": "order",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.1",
+      "5.3.3.2",
+      "5.3.3.4"
+    ],
+    "stem": "Put the lines in order so the program prints `60`, the price 50 with a tax of 20 percent.",
+    "mode": "code",
+    "lines": [
+      "def make_tax(pct):",
+      "    def with_tax(price):",
+      "        return price * (100 + pct) // 100",
+      "    return with_tax",
+      "add_tax = make_tax(20)",
+      "print(add_tax(50))"
+    ],
+    "rationale": "The outer def comes first and the inner def sits inside it, with its return statement indented one level deeper. The factory returns the inner function, and only then can it be called to build and use the specialised function.",
+    "output": "60\n",
+    "explanation": "make_tax(20) returns with_tax with pct fixed at 20. add_tax(50) then computes 50 * 120 // 100, which is 60. The returns must be indented correctly to belong to the inner and outer functions."
+  },
+  {
+    "id": "5.3.3-12",
+    "kind": "insert",
+    "objectiveId": "5.3.3",
+    "subpoints": [
+      "5.3.3.1",
+      "5.3.3.2"
+    ],
+    "stem": "Which block, inserted at the marked spot, makes the program print `log: start`?",
+    "code": "def make_prefixer(prefix):\n    # >>> INSERT <<<\n    return wrap\n\nprint(make_prefixer(\"log: \")(\"start\"))",
+    "options": [
+      {
+        "text": "def wrap(text, prefix):\n    return prefix + text",
+        "correct": false,
+        "rationale": "wrap would then need two arguments, so the call with one argument raises a TypeError, and the captured prefix is shadowed."
+      },
+      {
+        "text": "def wrap(text):\n    return text + prefix",
+        "correct": false,
+        "rationale": "The parts are in the wrong order, giving start followed by the prefix."
+      },
+      {
+        "text": "def wrap(text):\n    return prefixtext",
+        "correct": false,
+        "rationale": "prefixtext is not a name that exists, so this raises a NameError."
+      },
+      {
+        "text": "def wrap(text):\n    return prefix + text",
+        "correct": true,
+        "rationale": "wrap uses the captured prefix and the argument text, so the call returns the prefix followed by start."
+      }
+    ],
+    "output": "log: start\n",
+    "explanation": "The inner function wrap uses prefix from the enclosing function, so the factory returns a function that adds that prefix to any text. Making prefix a parameter of wrap would shadow the captured value and change how the function is called."
+  }
+]

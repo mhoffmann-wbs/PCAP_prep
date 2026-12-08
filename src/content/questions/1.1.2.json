@@ -1,0 +1,453 @@
+[
+  {
+    "id": "1.1.2-01",
+    "kind": "single",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.1",
+      "1.1.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import kitchen\n\nprint([n for n in dir(kitchen) if not n.startswith(\"__\")])",
+    "output": "['Pan', 'TEMP', '_hidden', 'math', 'stir']\n",
+    "files": {
+      "kitchen.py": "import math\n\nTEMP = 180\n_hidden = True\n\nclass Pan:\n    pass\n\ndef stir():\n    return math.pi\n"
+    },
+    "options": [
+      {
+        "text": "['Pan', 'TEMP', 'stir']",
+        "correct": false,
+        "rationale": "This keeps only what the module defines publicly; dir() also shows _hidden and the imported name math."
+      },
+      {
+        "text": "['Pan', 'TEMP', 'math', 'stir']",
+        "correct": false,
+        "rationale": "The leading-underscore name _hidden is still listed; only the double-underscore names are filtered out by the code."
+      },
+      {
+        "text": "['Pan', 'TEMP', '_hidden', 'math', 'stir']",
+        "correct": true,
+        "rationale": "dir() lists every name in the module, imported ones included, sorted by character code: capitals first, then the underscore, then lowercase."
+      },
+      {
+        "text": "['math', 'Pan', 'stir', 'TEMP', '_hidden']",
+        "correct": false,
+        "rationale": "dir() sorts by character code, not case-insensitively, so capital letters and the underscore come before lowercase names."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "dir(kitchen) returns every name in the module namespace: TEMP, _hidden, Pan, stir and also math, because import math created that name inside kitchen. The list is sorted by character code, so the capitalised names Pan and TEMP come first, then _hidden (the underscore sorts after capitals), then math and stir. The filter removes only names that start with two underscores."
+  },
+  {
+    "id": "1.1.2-02",
+    "kind": "single",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.1",
+      "1.1.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import math\ntotal = 5\nnames = dir()\nprint(\"total\" in names, \"math\" in names, \"sqrt\" in names)",
+    "output": "True True False\n",
+    "options": [
+      {
+        "text": "True True False",
+        "correct": true,
+        "rationale": "dir() without an argument lists the current namespace: total and math are bound, sqrt is not."
+      },
+      {
+        "text": "True False False",
+        "correct": false,
+        "rationale": "import math binds the name math, so it appears in dir()."
+      },
+      {
+        "text": "True True True",
+        "correct": false,
+        "rationale": "import math does not bind sqrt; it stays inside the module."
+      },
+      {
+        "text": "False True False",
+        "correct": false,
+        "rationale": "total is assigned before the call, so it is already in the namespace."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "Called without an argument, dir() lists the names of the current namespace, not of the imported module. total and math exist at that point; sqrt does not, because import math binds only math."
+  },
+  {
+    "id": "1.1.2-03",
+    "kind": "single",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.3",
+      "1.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import colorsys\n\nprint(colorsys.rgb_to_hsv(1, 0, 0))",
+    "output": "fake\n",
+    "files": {
+      "colorsys.py": "def rgb_to_hsv(r, g, b):\n    return \"fake\"\n"
+    },
+    "options": [
+      {
+        "text": "(0.0, 1.0, 1.0)",
+        "correct": false,
+        "rationale": "This is what the real standard-library colorsys returns, but it is never reached."
+      },
+      {
+        "text": "(0, 1, 1)",
+        "correct": false,
+        "rationale": "Even the real function would return floats, and the real module is not loaded anyway."
+      },
+      {
+        "text": "(1, 0, 0)",
+        "correct": false,
+        "rationale": "Nothing converts the input back unchanged; the local function returns a string."
+      },
+      {
+        "text": "fake",
+        "correct": true,
+        "rationale": "The local colorsys.py is found first because the current folder comes first on sys.path, so it hides the standard module."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "The module search checks the folders of sys.path in order, and the folder of the program comes first. The local file colorsys.py is therefore found before the standard library, and the function it defines returns the string fake. This is why you should not name your own files after standard modules."
+  },
+  {
+    "id": "1.1.2-04",
+    "kind": "single",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.3"
+    ],
+    "stem": "How many times is loading printed when the following program runs?",
+    "code": "import sys\nimport loader\n\ndel sys.modules[\"loader\"]\nimport loader\n\nprint(loader.VALUE)",
+    "output": "loading\nloading\n1\n",
+    "files": {
+      "loader.py": "print(\"loading\")\nVALUE = 1\n"
+    },
+    "options": [
+      {
+        "text": "Once",
+        "correct": false,
+        "rationale": "This would be true without the del statement; the cache entry was removed before the second import."
+      },
+      {
+        "text": "Twice",
+        "correct": true,
+        "rationale": "The second import finds no entry in sys.modules, so the file is found and executed again."
+      },
+      {
+        "text": "Three times",
+        "correct": false,
+        "rationale": "Only two import statements are executed."
+      },
+      {
+        "text": "Never",
+        "correct": false,
+        "rationale": "Importing a module executes its top-level code, including the print call."
+      }
+    ],
+    "explanation": "The first import runs the file and stores the module in sys.modules. A later import of the same name normally comes straight from that cache and runs nothing. Here the entry is deleted first, so the second import has to search for the module again and executes it a second time: loading is printed twice, then 1."
+  },
+  {
+    "id": "1.1.2-05",
+    "kind": "single",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.6",
+      "1.1.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import sys\n\nsys.path.append(\"libs\")\nimport units\n\nprint(units.to_cm(2))",
+    "output": "5.08\n",
+    "files": {
+      "libs/units.py": "def to_cm(inches):\n    return inches * 2.54\n"
+    },
+    "options": [
+      {
+        "text": "5.08",
+        "correct": true,
+        "rationale": "sys.path.append adds the folder libs to the search path, so units is found there."
+      },
+      {
+        "text": "It raises ModuleNotFoundError, because libs has no __init__.py.",
+        "correct": false,
+        "rationale": "A folder on sys.path is searched for module files directly; it does not have to be a package."
+      },
+      {
+        "text": "It raises ModuleNotFoundError, because sys.path entries must be absolute paths.",
+        "correct": false,
+        "rationale": "Relative entries are allowed and are resolved against the current directory."
+      },
+      {
+        "text": "It prints nothing, because append only takes effect on the next program run.",
+        "correct": false,
+        "rationale": "The change applies immediately, for the rest of the running process."
+      }
+    ],
+    "explanation": "sys.path is an ordinary list of folders. After append(\"libs\"), the folder libs (relative to the current directory) is searched last, and units.py is found there. The folder needs no __init__.py because the import is of a module inside it, not of the folder. to_cm(2) is 2 * 2.54, which is 5.08."
+  },
+  {
+    "id": "1.1.2-06",
+    "kind": "single",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.6",
+      "1.1.2.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "import sys\n\nsys.path.append(\"a\")\nsys.path.insert(0, \"b\")\nimport tool\n\nprint(tool.NAME)",
+    "output": "b\n",
+    "files": {
+      "a/tool.py": "NAME = \"a\"\n",
+      "b/tool.py": "NAME = \"b\"\n"
+    },
+    "options": [
+      {
+        "text": "a",
+        "correct": false,
+        "rationale": "This assumes the first line written is searched first; append adds to the end, so a is searched last."
+      },
+      {
+        "text": "ab",
+        "correct": false,
+        "rationale": "A module is loaded from a single file; the two files are never combined."
+      },
+      {
+        "text": "It raises ImportError, because two folders contain a module named tool.",
+        "correct": false,
+        "rationale": "Duplicate names on sys.path are normal; the first match is used and the rest are ignored."
+      },
+      {
+        "text": "b",
+        "correct": true,
+        "rationale": "insert(0, \"b\") puts b at the front of sys.path, so it is searched before a, which was appended to the end."
+      }
+    ],
+    "explanation": "The first match on sys.path wins. append(\"a\") adds a at the end, and insert(0, \"b\") puts b at the front, so the search reaches b/tool.py first and tool.NAME is \"b\"."
+  },
+  {
+    "id": "1.1.2-07",
+    "kind": "single",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.7"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "try:\n    import ghost_town\nexcept ImportError as e:\n    print(type(e).__name__)",
+    "output": "ModuleNotFoundError\n",
+    "options": [
+      {
+        "text": "ImportError",
+        "correct": false,
+        "rationale": "ImportError is the parent class and is caught by the clause, but the object itself is a ModuleNotFoundError."
+      },
+      {
+        "text": "NameError",
+        "correct": false,
+        "rationale": "NameError is for unbound names; a failed import has its own exception types."
+      },
+      {
+        "text": "ModuleNotFoundError",
+        "correct": true,
+        "rationale": "A module that cannot be found at all raises ModuleNotFoundError, a subclass of ImportError; type(e).__name__ gives the exact class."
+      },
+      {
+        "text": "FileNotFoundError",
+        "correct": false,
+        "rationale": "That exception belongs to open() and other file operations, not to the import system."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "No module called ghost_town exists anywhere on sys.path, so the import raises ModuleNotFoundError. This class is a subclass of ImportError, so except ImportError catches it, but the name printed comes from the actual class of the object."
+  },
+  {
+    "id": "1.1.2-08",
+    "kind": "multi",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.5",
+      "1.1.2.7"
+    ],
+    "stem": "The folder pets contains __init__.py and dog.py. Which statements about the following program are true? (Select TWO)",
+    "code": "import dog\n\nprint(dog.SOUND)",
+    "raises": "ModuleNotFoundError",
+    "files": {
+      "pets/__init__.py": "",
+      "pets/dog.py": "SOUND = \"woof\"\n"
+    },
+    "select": 2,
+    "options": [
+      {
+        "text": "Python searches only the folders on sys.path, and pets is not one of them.",
+        "correct": true,
+        "rationale": "Only the program folder (and the other sys.path entries) are searched, not its subfolders."
+      },
+      {
+        "text": "Appending \"pets\" to sys.path before the import would make import dog work.",
+        "correct": true,
+        "rationale": "Then the folder pets is searched and dog.py is found directly."
+      },
+      {
+        "text": "Python automatically searches all subfolders of the current folder.",
+        "correct": false,
+        "rationale": "Subfolders are never searched unless they are on sys.path or part of a qualified package name."
+      },
+      {
+        "text": "The import fails because dog.py must be inside a folder named dog.",
+        "correct": false,
+        "rationale": "A module is a single file; no folder with the module name is needed."
+      },
+      {
+        "text": "The error is raised by the print call, because SOUND is not defined.",
+        "correct": false,
+        "rationale": "The import statement fails first, so the print line is never reached."
+      }
+    ],
+    "explanation": "The import statement looks for a top-level module called dog on sys.path. The file exists, but one folder down, so Python does not see it and raises ModuleNotFoundError at the import line. Either the folder must be added to sys.path, or the module must be imported as part of its package (from pets import dog)."
+  },
+  {
+    "id": "1.1.2-09",
+    "kind": "multi",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.4",
+      "1.1.2.6"
+    ],
+    "stem": "Consider the following code. Which statements are true afterwards? (Select THREE)",
+    "code": "import sys\n\nbefore = len(sys.path)\nsys.path.append(\"extra\")\nsys.path.insert(0, \"first\")",
+    "output": "",
+    "select": 3,
+    "options": [
+      {
+        "text": "sys.path[0] is \"first\".",
+        "correct": true,
+        "rationale": "insert(0, ...) puts the entry at the front of the list."
+      },
+      {
+        "text": "sys.path[-1] is \"extra\".",
+        "correct": true,
+        "rationale": "append adds at the end; the later insert goes to the front and does not move it."
+      },
+      {
+        "text": "sys.path is two entries longer than before.",
+        "correct": true,
+        "rationale": "Each of the two calls adds exactly one entry."
+      },
+      {
+        "text": "sys.path[1] is \"extra\".",
+        "correct": false,
+        "rationale": "extra is at the end of the list, not in second position."
+      },
+      {
+        "text": "Both entries are saved and used by the next run of the program.",
+        "correct": false,
+        "rationale": "Changes to sys.path last only for the current process."
+      }
+    ],
+    "explanation": "sys.path is a plain list. append(\"extra\") adds to the end and insert(0, \"first\") adds to the front, so first is at index 0 and extra at index -1, and the list grew by two. Nothing is written to disk, so the next run starts again with the default list."
+  },
+  {
+    "id": "1.1.2-10",
+    "kind": "gap",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.6",
+      "1.1.2.4"
+    ],
+    "stem": "Complete the code so that it prints 25.4 libs.",
+    "code": "import sys\n\nsys.path.__BLANK1__(\"libs\")\nimport units\n\nprint(units.to_cm(10), sys.path[__BLANK2__])",
+    "output": "25.4 libs\n",
+    "files": {
+      "libs/units.py": "def to_cm(inches):\n    return inches * 2.54\n"
+    },
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "append",
+          "add",
+          "extend"
+        ],
+        "answer": "append",
+        "rationale": "sys.path is a list, so append adds one folder; add does not exist, and extend would add the letters of the string."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "answer": "-1",
+        "rationale": "append puts the new entry at the end of the list, which is index -1."
+      }
+    ],
+    "explanation": "sys.path is a list of folders, so append(\"libs\") makes the folder searchable and import units then finds libs/units.py; to_cm(10) is 25.4. Because append adds at the end, the new entry is the last one, sys.path[-1]. Index 0 and 1 hold other entries."
+  },
+  {
+    "id": "1.1.2-11",
+    "kind": "order",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.1",
+      "1.1.2.2"
+    ],
+    "stem": "Put the lines in order so the program prints the public names of kitchen: those that do not start with an underscore.",
+    "mode": "code",
+    "lines": [
+      "import kitchen",
+      "names = dir(kitchen)",
+      "public = [n for n in names if not n.startswith(\"_\")]",
+      "print(public)"
+    ],
+    "output": "['Pan', 'TEMP', 'math', 'stir']\n",
+    "files": {
+      "kitchen.py": "import math\n\nTEMP = 180\n_hidden = True\n\nclass Pan:\n    pass\n\ndef stir():\n    return math.pi\n"
+    },
+    "rationale": "The module must be imported before dir() can inspect it, the list of names must exist before it is filtered, and the filtered list is printed last.",
+    "explanation": "dir(kitchen) returns every name in the module, imported ones such as math included. The comprehension then drops all names that start with an underscore, the special names and _hidden, leaving the sorted list Pan, TEMP, math and stir."
+  },
+  {
+    "id": "1.1.2-12",
+    "kind": "insert",
+    "objectiveId": "1.1.2",
+    "subpoints": [
+      "1.1.2.7",
+      "1.1.2.5"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print woof?",
+    "code": "# >>> INSERT <<<\nprint(dog.SOUND)",
+    "output": "woof\n",
+    "files": {
+      "pets/__init__.py": "",
+      "pets/dog.py": "SOUND = \"woof\"\n"
+    },
+    "options": [
+      {
+        "text": "from pets import dog",
+        "correct": true,
+        "rationale": "pets is a package in the program folder, so dog can be imported from it and bound as dog."
+      },
+      {
+        "text": "import pets.dog",
+        "correct": false,
+        "rationale": "This binds only pets, so the name dog in the print is not defined (NameError)."
+      },
+      {
+        "text": "import dog",
+        "correct": false,
+        "rationale": "dog.py is in the folder pets, not on the search path, so this raises ModuleNotFoundError."
+      },
+      {
+        "text": "from pets.dog import dog",
+        "correct": false,
+        "rationale": "dog is the module; it contains SOUND but no object named dog, so this raises ImportError."
+      }
+    ],
+    "explanation": "The module dog lives in the package pets, so it can only be found through that package. from pets import dog binds the module under the name dog, as the print line expects. import pets.dog binds only pets, a plain import dog cannot find the file, and dog.py has no name dog inside it."
+  }
+]

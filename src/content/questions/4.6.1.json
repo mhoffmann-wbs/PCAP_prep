@@ -1,0 +1,421 @@
+[
+  {
+    "id": "4.6.1-01",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.1",
+      "4.6.1.2",
+      "4.6.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Book:\n    def __init__(self, title, pages=100):\n        self.title = title\n        self.pages = pages\n\nb = Book(\"Dune\")\nc = Book(\"Emma\", 250)\nprint(b.title, b.pages, c.pages)",
+    "output": "Dune 100 250\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "Dune 250 250",
+        "correct": false,
+        "rationale": "The default only applies to the call that leaves pages out; the second call passes its own value."
+      },
+      {
+        "text": "Dune None 250",
+        "correct": false,
+        "rationale": "A parameter with a default never becomes None on its own; it takes the default value 100."
+      },
+      {
+        "text": "Dune 100 100",
+        "correct": false,
+        "rationale": "The second call passes 250 for pages, which replaces the default."
+      },
+      {
+        "text": "Dune 100 250",
+        "correct": true,
+        "rationale": "Dune 100 250"
+      }
+    ],
+    "explanation": "Book(\"Dune\") passes only title, so pages takes its default 100 and both values are stored on the new object by __init__. Book(\"Emma\", 250) overrides the default for that object only, so c.pages is 250."
+  },
+  {
+    "id": "4.6.1-02",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.4",
+      "4.6.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "log = []\n\nclass A:\n    def __init__(self):\n        log.append(\"A\")\n\nclass B(A):\n    def __init__(self):\n        log.append(\"B-start\")\n        super().__init__()\n        log.append(\"B-end\")\n\nclass C(B):\n    def __init__(self):\n        super().__init__()\n        log.append(\"C\")\n\nC()\nprint(\" \".join(log))",
+    "output": "B-start A B-end C\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "B-start A B-end C",
+        "correct": true,
+        "rationale": "B-start A B-end C"
+      },
+      {
+        "text": "A B-start B-end C",
+        "correct": false,
+        "rationale": "C calls B's initializer first, and B logs B-start before it calls A's."
+      },
+      {
+        "text": "C B-start A B-end",
+        "correct": false,
+        "rationale": "C logs after its super().__init__() call returns, so C comes last."
+      },
+      {
+        "text": "B-start B-end A C",
+        "correct": false,
+        "rationale": "B's super().__init__() call runs in the middle of B's initializer, not after it."
+      }
+    ],
+    "explanation": "C() runs C.__init__, whose first action is super().__init__(), so B.__init__ starts. It logs B-start, calls A.__init__ (logs A), and then logs B-end. Only when that has returned does C log its own entry. Code before a super().__init__() call runs before the parent's code, code after it runs after."
+  },
+  {
+    "id": "4.6.1-03",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.5",
+      "4.6.1.2"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Vehicle:\n    def __init__(self, wheels):\n        self.wheels = wheels\n\nclass Bike(Vehicle):\n    pass\n\nb = Bike(2)\nprint(b.wheels)\nc = Bike()",
+    "output": "2\n",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "It prints 2, then creates c with wheels set to None",
+        "correct": false,
+        "rationale": "Python never fills in a missing required argument; the parent's initializer needs wheels."
+      },
+      {
+        "text": "It prints 2, then raises TypeError because Bike() lacks the argument wheels",
+        "correct": true,
+        "rationale": "Without its own __init__, Bike uses Vehicle's, so it needs the same arguments."
+      },
+      {
+        "text": "It raises TypeError at Bike(2), because Bike defines no __init__",
+        "correct": false,
+        "rationale": "Bike inherits Vehicle.__init__, so Bike(2) works and prints 2."
+      },
+      {
+        "text": "It prints 2, and c is created without wheels so c.wheels would only fail on access",
+        "correct": false,
+        "rationale": "The initializer is called with the arguments of Bike(); a missing required argument fails at once."
+      }
+    ],
+    "explanation": "A subclass without __init__ inherits the parent's initializer. Bike(2) therefore calls Vehicle.__init__ with wheels=2 and prints 2. Bike() leaves out the required parameter, so Python raises TypeError (missing 1 required positional argument) while creating c."
+  },
+  {
+    "id": "4.6.1-04",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.4"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n\nclass Student(Person):\n    def __init__(self, name, school):\n        self.school = school\n\ns = Student(\"Ana\", \"MIT\")\nprint(s.school)\nprint(s.name)",
+    "output": "MIT\n",
+    "raises": "AttributeError",
+    "options": [
+      {
+        "text": "It prints MIT and then Ana",
+        "correct": false,
+        "rationale": "Student.__init__ replaces Person.__init__, so the name line never runs unless super().__init__() is called."
+      },
+      {
+        "text": "It raises TypeError at Student(\"Ana\", \"MIT\") because Person expects only one argument",
+        "correct": false,
+        "rationale": "Student.__init__ takes two arguments and is the one called; Person.__init__ is not involved."
+      },
+      {
+        "text": "It prints MIT, then raises AttributeError for s.name",
+        "correct": true,
+        "rationale": "The overriding __init__ never calls the parent's, so name is never set."
+      },
+      {
+        "text": "It prints MIT and then None",
+        "correct": false,
+        "rationale": "An attribute that was never assigned does not exist; it is not None."
+      }
+    ],
+    "explanation": "Defining __init__ in a subclass replaces the parent's initializer instead of extending it. Student.__init__ only assigns school, so s.school prints MIT, but nothing ever assigned name and s.name raises AttributeError. Adding super().__init__(name) would fix it."
+  },
+  {
+    "id": "4.6.1-05",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.1"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Counter:\n    def __init__(self):\n        self.count = 0\n        return self.count\n\nc = Counter()\nprint(c.count)",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "It prints 0, because the returned value is ignored",
+        "correct": false,
+        "rationale": "Python checks the return value of __init__ and rejects anything that is not None."
+      },
+      {
+        "text": "It raises TypeError, because __init__ must return None",
+        "correct": true,
+        "rationale": "__init__ may not return a value other than None."
+      },
+      {
+        "text": "It prints 0, and c becomes the integer 0",
+        "correct": false,
+        "rationale": "Calling a class always gives the new instance, never the return value of __init__."
+      },
+      {
+        "text": "It raises AttributeError, because return ends __init__ before the attribute exists",
+        "correct": false,
+        "rationale": "The assignment runs before the return, but the TypeError for the non-None return comes first anyway."
+      }
+    ],
+    "explanation": "Counter() creates the object and runs __init__, which sets count and then returns 0. Python demands that __init__ returns None and raises TypeError otherwise, so the print line is never reached. An initializer's job is to set up the object, not to produce a value."
+  },
+  {
+    "id": "4.6.1-06",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.3",
+      "4.6.1.4",
+      "4.6.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Vehicle:\n    def __init__(self, name, wheels=4):\n        self.name = name\n        self.wheels = wheels\n\nclass Bike(Vehicle):\n    def __init__(self, name):\n        super().__init__(name, 2)\n\nclass Car(Vehicle):\n    pass\n\nprint(Bike(\"b\").wheels, Car(\"c\").wheels)",
+    "output": "2 4\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "4 4",
+        "correct": false,
+        "rationale": "Bike passes 2 explicitly to the parent initializer, so the default does not apply to it."
+      },
+      {
+        "text": "2 2",
+        "correct": false,
+        "rationale": "Car has no __init__ of its own and gets the default 4 from Vehicle."
+      },
+      {
+        "text": "2 4",
+        "correct": true,
+        "rationale": "2 4"
+      },
+      {
+        "text": "2 None",
+        "correct": false,
+        "rationale": "Car inherits Vehicle.__init__ with its default value 4; nothing is None."
+      }
+    ],
+    "explanation": "Bike.__init__ calls the parent initializer with wheels=2, overriding the default. Car inherits Vehicle.__init__ unchanged, so Car(\"c\") uses the default wheels=4."
+  },
+  {
+    "id": "4.6.1-07",
+    "kind": "single",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Counter:\n    def __init__(self, start=0):\n        count = start\n\nprint(Counter(5).__dict__)",
+    "output": "{}\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "{}",
+        "correct": true,
+        "rationale": "{}"
+      },
+      {
+        "text": "{'count': 5}",
+        "correct": false,
+        "rationale": "count is a plain local variable here; without self it does not become an attribute."
+      },
+      {
+        "text": "{'start': 5}",
+        "correct": false,
+        "rationale": "Parameters are local names; they only become attributes when assigned to self."
+      },
+      {
+        "text": "{'self': 5}",
+        "correct": false,
+        "rationale": "self is the object itself and is never stored as a value in its own __dict__."
+      }
+    ],
+    "explanation": "The line count = start only creates a local variable inside __init__, which disappears when the method ends. Nothing is assigned to self, so the instance has no attributes and its __dict__ is empty. Attributes need self.count = start."
+  },
+  {
+    "id": "4.6.1-08",
+    "kind": "multi",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.1",
+      "4.6.1.2"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "select": 2,
+    "code": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Lea\", 50)",
+    "options": [
+      {
+        "text": "`__init__` runs automatically when `Account(\"Lea\", 50)` is evaluated.",
+        "correct": true,
+        "rationale": "Calling the class creates the object and then calls __init__ on it."
+      },
+      {
+        "text": "`self` receives the new object without the caller passing it.",
+        "correct": true,
+        "rationale": "Python passes the instance as the first argument; the call supplies only owner and balance."
+      },
+      {
+        "text": "`acc.__init__(\"Lea\", 50)` must be called afterwards to set the attributes.",
+        "correct": false,
+        "rationale": "The attributes are already set when the call to Account returns."
+      },
+      {
+        "text": "`__init__` must end with `return self`.",
+        "correct": false,
+        "rationale": "__init__ must return None; returning anything else raises TypeError."
+      },
+      {
+        "text": "The call has to be written `Account(acc, \"Lea\", 50)` to match the three parameters.",
+        "correct": false,
+        "rationale": "self is supplied by Python; the caller passes two arguments."
+      }
+    ],
+    "explanation": "Calling a class creates the instance and automatically runs __init__ with the instance as self, so the caller passes only the remaining arguments. Nothing has to be called afterwards, and __init__ must not return the object."
+  },
+  {
+    "id": "4.6.1-09",
+    "kind": "multi",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.4",
+      "4.6.1.5"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "select": 2,
+    "code": "class Base:\n    def __init__(self, name):\n        self.name = name\n\nclass Child(Base):\n    def __init__(self, name, age):\n        super().__init__(name)\n        self.age = age\n\nclass Other(Base):\n    def __init__(self, name, age):\n        self.age = age",
+    "options": [
+      {
+        "text": "`Child(\"x\", 3).__dict__` contains both `name` and `age`.",
+        "correct": true,
+        "rationale": "super().__init__(name) runs Base's initializer, which assigns name; then age is assigned."
+      },
+      {
+        "text": "`Other(\"x\", 3)` has no `name` attribute.",
+        "correct": true,
+        "rationale": "Other.__init__ replaces Base's and never calls it."
+      },
+      {
+        "text": "`Other(\"x\", 3)` inherits `name` from `Base` automatically, because the parent defines it.",
+        "correct": false,
+        "rationale": "name is an instance attribute created by running Base.__init__, which never happens for Other."
+      },
+      {
+        "text": "`super().__init__(name)` in `Child` creates a second, separate `Base` object.",
+        "correct": false,
+        "rationale": "It runs the parent's initializer on the same object, self."
+      },
+      {
+        "text": "`Child(\"x\")` works, because age is optional.",
+        "correct": false,
+        "rationale": "age has no default, so leaving it out raises TypeError."
+      }
+    ],
+    "explanation": "super().__init__(name) executes Base's initializer on the same object, so Child ends up with both attributes. Other overrides __init__ without calling the parent's, so the lines that create name are never executed, and instance attributes are not inherited the way methods are."
+  },
+  {
+    "id": "4.6.1-10",
+    "kind": "gap",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.2",
+      "4.6.1.4"
+    ],
+    "stem": "Complete the code so that it prints `Woof`.",
+    "code": "class Pet:\n    def __init__(self, name, sound=\"...\"):\n        self.name = name\n        __BLANK2__ = sound\n\nclass Dog(Pet):\n    def __init__(self, name):\n        __BLANK1__.__init__(name, \"Woof\")\n\nprint(Dog(\"Rex\").sound)",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "choices": [
+          "super()",
+          "super",
+          "Pet",
+          "self"
+        ],
+        "answer": "super()",
+        "rationale": "super() gives access to the parent's methods bound to the current object, so no self is passed explicitly."
+      },
+      {
+        "n": 2,
+        "kind": "text",
+        "accept": [
+          "self.sound"
+        ],
+        "rationale": "The value must be stored on the instance under the name used later, sound; self.sound = sound does that."
+      }
+    ],
+    "output": "Woof\n",
+    "explanation": "Dog.__init__ delegates to the parent with super().__init__(name, \"Woof\"), and Pet.__init__ stores the value as self.sound. Pet.__init__(name, ...) would lack the instance argument, plain super is the class and not a proxy object, and self.__init__ would call Dog.__init__ again, recursing endlessly."
+  },
+  {
+    "id": "4.6.1-11",
+    "kind": "order",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.5",
+      "4.6.1.4"
+    ],
+    "stem": "The code below creates a `C` object. Put the printed messages in the order in which they appear.",
+    "mode": "values",
+    "lines": [
+      "B before",
+      "A",
+      "B after",
+      "C"
+    ],
+    "rationale": "C.__init__ calls super() first, so B starts and prints B before; it calls A, which prints A; B finishes with B after; only then does C print.",
+    "explanation": "Each initializer runs its own code before or after the super().__init__() call. C has nothing before the call, so B begins: B before, then A inside the call, then B after the call returns, and finally C.",
+    "code": "class A:\n    def __init__(self):\n        print(\"A\")\n\nclass B(A):\n    def __init__(self):\n        print(\"B before\")\n        super().__init__()\n        print(\"B after\")\n\nclass C(B):\n    def __init__(self):\n        super().__init__()\n        print(\"C\")\n\nC()"
+  },
+  {
+    "id": "4.6.1-12",
+    "kind": "insert",
+    "objectiveId": "4.6.1",
+    "subpoints": [
+      "4.6.1.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `square 3`?",
+    "code": "class Shape:\n    def __init__(self, name):\n        self.name = name\n\nclass Square(Shape):\n    def __init__(self, side):\n        # >>> INSERT <<<\n        self.side = side\n\ns = Square(3)\nprint(s.name, s.side)",
+    "output": "square 3\n",
+    "options": [
+      {
+        "text": "super().__init__()",
+        "correct": false,
+        "rationale": "Shape.__init__ requires name, so this raises TypeError."
+      },
+      {
+        "text": "super().__init__(\"square\")",
+        "correct": true,
+        "rationale": "The parent initializer needs the name, and super() supplies the instance automatically."
+      },
+      {
+        "text": "super().__init__(side)",
+        "correct": false,
+        "rationale": "This stores 3 as the name, so the program prints 3 3."
+      },
+      {
+        "text": "Shape.__init__(\"square\")",
+        "correct": false,
+        "rationale": "Called on the class, the first argument is taken as self and name is missing, which raises TypeError."
+      }
+    ],
+    "explanation": "Square.__init__ replaces Shape.__init__, so it must call it to set name. super().__init__(\"square\") runs Shape's initializer on the same object with name=\"square\". Leaving out the argument fails, passing side stores the wrong value, and calling through the class name omits self."
+  }
+]

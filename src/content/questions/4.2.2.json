@@ -1,0 +1,417 @@
+[
+  {
+    "id": "4.2.2-01",
+    "kind": "single",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.1",
+      "4.2.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Box:\n    def __init__(self):\n        self.size = 3\n        self.__secret = \"x\"\n\nprint(Box().__dict__)",
+    "output": "{'size': 3, '_Box__secret': 'x'}\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "{'size': 3, '__secret': 'x'}",
+        "correct": false,
+        "rationale": "Inside the class body the name `__secret` is rewritten, so the dictionary key is the mangled name."
+      },
+      {
+        "text": "{'size': 3, '_Box__secret': 'x'}",
+        "correct": true,
+        "rationale": "The attribute is stored as `_Box__secret`: one underscore, the class name, then the original name."
+      },
+      {
+        "text": "{'size': 3}",
+        "correct": false,
+        "rationale": "Double-underscore attributes are stored too; they just get a different name."
+      },
+      {
+        "text": "{'size': 3, '_secret': 'x'}",
+        "correct": false,
+        "rationale": "Mangling prefixes `_ClassName`; it does not simply remove one underscore."
+      }
+    ],
+    "explanation": "`self.__secret` is written inside the class Box, so the compiler renames it to `_Box__secret`. The instance `__dict__` holds the instance variables under their real stored names, in insertion order."
+  },
+  {
+    "id": "4.2.2-02",
+    "kind": "single",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Meter:\n    unit = \"m\"\n\n    def __init__(self, value):\n        self.value = value\n\na = Meter(5)\nb = Meter(7)\nb.unit = \"km\"\nprint(a.__dict__, b.__dict__)",
+    "output": "{'value': 5} {'value': 7, 'unit': 'km'}\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "{'value': 5, 'unit': 'm'} {'value': 7, 'unit': 'km'}",
+        "correct": false,
+        "rationale": "The class variable `unit` is stored in the class namespace, not in every instance."
+      },
+      {
+        "text": "{'value': 5} {'value': 7}",
+        "correct": false,
+        "rationale": "The assignment `b.unit = \"km\"` added a key to the dictionary of `b`."
+      },
+      {
+        "text": "{'value': 5} {'value': 7, 'unit': 'km'}",
+        "correct": true,
+        "rationale": "Only `b` got an own `unit` entry; `a.__dict__` holds just its own instance variable."
+      },
+      {
+        "text": "{'unit': 'm'} {'unit': 'km'}",
+        "correct": false,
+        "rationale": "The `value` variables are instance variables and appear in the instance dictionaries."
+      }
+    ],
+    "explanation": "An instance `__dict__` contains only the instance's own variables. `a` has just `value`. Assigning `b.unit` created a new instance variable on `b`, which now has two entries, while the class variable `unit` stays in `Meter.__dict__`."
+  },
+  {
+    "id": "4.2.2-03",
+    "kind": "single",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.2",
+      "4.2.2.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Vault:\n    def __init__(self):\n        self.__pin = 1234\n\nv = Vault()\nprint(v._Vault__pin, hasattr(v, \"__pin\"))",
+    "output": "1234 False\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "1234 False",
+        "correct": true,
+        "rationale": "The mangled name works from anywhere, while `hasattr` with the plain string looks for a different attribute."
+      },
+      {
+        "text": "1234 True",
+        "correct": false,
+        "rationale": "Strings are never mangled, so `hasattr(v, \"__pin\")` searches for the unmangled name, which does not exist."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "`_Vault__pin` is the real attribute name, so the access works."
+      },
+      {
+        "text": "False False",
+        "correct": false,
+        "rationale": "The mangled name is an ordinary attribute and can be read directly."
+      }
+    ],
+    "explanation": "The attribute is stored as `_Vault__pin`, so reading it by that name works from outside the class. Mangling is done by the compiler on names in the class body; a string passed to `hasattr` is left as it is, so `\"__pin\"` is not found."
+  },
+  {
+    "id": "4.2.2-04",
+    "kind": "single",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.3",
+      "4.2.2.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Base:\n    def __init__(self):\n        self.__id = \"base\"\n\n    def base_id(self):\n        return self.__id\n\nclass Child(Base):\n    def __init__(self):\n        super().__init__()\n        self.__id = \"child\"\n\nc = Child()\nprint(c.base_id(), c._Child__id)",
+    "output": "base child\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "child child",
+        "correct": false,
+        "rationale": "The two `__id` names are mangled differently, so Child's assignment does not overwrite Base's attribute."
+      },
+      {
+        "text": "base child",
+        "correct": true,
+        "rationale": "Each class keeps its own attribute: `_Base__id` and `_Child__id`, so they do not collide."
+      },
+      {
+        "text": "base base",
+        "correct": false,
+        "rationale": "`_Child__id` holds \"child\", which is a separate attribute from Base's."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "The object has an attribute `_Child__id`, created by the assignment in Child's `__init__`."
+      }
+    ],
+    "explanation": "Code in Base stores `_Base__id`, code in Child stores `_Child__id`. Both live in the same instance dictionary without overwriting each other. This is the purpose of name mangling: avoiding accidental collisions between a class and its subclasses."
+  },
+  {
+    "id": "4.2.2-05",
+    "kind": "single",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.2",
+      "4.2.2.4",
+      "4.2.2.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Wallet:\n    def __init__(self):\n        self.__cents = 500\n        self.cash = 5\n\nw = Wallet()\nw.__cents = 1\nprint(w.__dict__)",
+    "output": "{'_Wallet__cents': 500, 'cash': 5, '__cents': 1}\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "{'_Wallet__cents': 1, 'cash': 5}",
+        "correct": false,
+        "rationale": "Code outside the class is not mangled, so it cannot reach `_Wallet__cents` by writing `__cents`."
+      },
+      {
+        "text": "{'_Wallet__cents': 500, 'cash': 5}",
+        "correct": false,
+        "rationale": "The assignment does not fail; it adds a new key."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "Assigning to an unknown name on an instance is allowed; it creates the attribute."
+      },
+      {
+        "text": "{'_Wallet__cents': 500, 'cash': 5, '__cents': 1}",
+        "correct": true,
+        "rationale": "The assignment from outside creates a second, unrelated attribute named `__cents`."
+      }
+    ],
+    "explanation": "Name mangling happens only for names written inside a class body. The statement `w.__cents = 1` sits at module level, so it creates a new attribute named literally `__cents`. The protected `_Wallet__cents` keeps 500, and the new key is appended at the end."
+  },
+  {
+    "id": "4.2.2-06",
+    "kind": "single",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class A:\n    def __hid(self):\n        return \"A\"\n\n    def run(self):\n        return self.__hid()\n\nclass B(A):\n    def __hid(self):\n        return \"B\"\n\nprint(B().run())",
+    "output": "A\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "A",
+        "correct": true,
+        "rationale": "`self.__hid()` inside A is rewritten to `self._A__hid()`, and B's method has a different mangled name."
+      },
+      {
+        "text": "B",
+        "correct": false,
+        "rationale": "`run` is written in A, so it calls `_A__hid`, not B's `_B__hid`."
+      },
+      {
+        "text": "AB",
+        "correct": false,
+        "rationale": "`run` calls only one method and returns a single string."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "Both mangled methods exist, and `run` finds `_A__hid` through inheritance."
+      }
+    ],
+    "explanation": "Mangling uses the class in which the code is written. `run` lives in A, so it calls `self._A__hid()`. B's method is stored as `_B__hid`, which is a different name and does not override A's, so the result is \"A\"."
+  },
+  {
+    "id": "4.2.2-07",
+    "kind": "single",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.2"
+    ],
+    "stem": "Inside the body of a class, which attribute name is rewritten by name mangling?",
+    "options": [
+      {
+        "text": "`self._total`",
+        "correct": false,
+        "rationale": "A single leading underscore is only a convention; no renaming happens."
+      },
+      {
+        "text": "`self.__total__`",
+        "correct": false,
+        "rationale": "Names that also end with two underscores are special names and are left alone."
+      },
+      {
+        "text": "`self.total__`",
+        "correct": false,
+        "rationale": "The name must start with two underscores; trailing ones alone do nothing."
+      },
+      {
+        "text": "`self.__total`",
+        "correct": true,
+        "rationale": "It starts with two underscores and does not end with two, so it becomes `_ClassName__total`."
+      }
+    ],
+    "explanation": "Mangling applies to names that begin with two underscores and do not end with two underscores. Inside class `Cart`, `self.__total` becomes `self._Cart__total`. A single underscore, a dunder name like `__total__`, and a name with trailing underscores only are never changed."
+  },
+  {
+    "id": "4.2.2-08",
+    "kind": "multi",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.1"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "class Pet:\n    kind = \"animal\"\n\n    def speak(self):\n        return \"...\"\n\nrex = Pet()",
+    "select": 2,
+    "options": [
+      {
+        "text": "`Pet.__dict__` contains the entries `kind` and `speak`.",
+        "correct": true,
+        "rationale": "A class namespace holds its class variables and its methods."
+      },
+      {
+        "text": "`Pet.__dict__[\"kind\"] = \"bird\"` raises a `TypeError`.",
+        "correct": true,
+        "rationale": "The class dictionary is a read-only mappingproxy; use `Pet.kind = \"bird\"` instead."
+      },
+      {
+        "text": "`rex.__dict__` contains `kind` and `speak`.",
+        "correct": false,
+        "rationale": "`rex.__dict__` holds only the instance's own variables; here it is empty."
+      },
+      {
+        "text": "`Pet.__dict__[\"kind\"] = \"bird\"` changes the class variable without error.",
+        "correct": false,
+        "rationale": "Item assignment on a mappingproxy is not supported."
+      },
+      {
+        "text": "`rex.__dict__` is a read-only mappingproxy.",
+        "correct": false,
+        "rationale": "An instance `__dict__` is an ordinary, writable dictionary."
+      }
+    ],
+    "explanation": "The class dictionary holds class variables and methods and is a read-only mappingproxy, so changes go through `Pet.kind = ...`. The instance dictionary is a normal dict that contains only the object's own variables, which here is nothing."
+  },
+  {
+    "id": "4.2.2-09",
+    "kind": "multi",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.3",
+      "4.2.2.4"
+    ],
+    "stem": "Which statements about name mangling in Python are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "It helps to avoid accidental name clashes between a class and its subclasses.",
+        "correct": true,
+        "rationale": "Because the class name becomes part of the attribute name, `__x` in two classes gives two different names."
+      },
+      {
+        "text": "The mangled attribute can still be read from outside the class by using its full `_ClassName__name`.",
+        "correct": true,
+        "rationale": "The mangled name is an ordinary attribute, so mangling is not strict privacy."
+      },
+      {
+        "text": "It makes the attribute impossible to access from outside the class.",
+        "correct": false,
+        "rationale": "It only renames; deliberate access through the mangled name always works."
+      },
+      {
+        "text": "`hasattr(obj, \"__x\")` inside the class finds the attribute stored as `_Cls__x`.",
+        "correct": false,
+        "rationale": "Strings are not mangled, so the lookup uses the plain name and does not find it."
+      },
+      {
+        "text": "The prefix of the mangled name is the class of the object, even if the code is written in a superclass.",
+        "correct": false,
+        "rationale": "The prefix is the class in which the code is written."
+      }
+    ],
+    "explanation": "Mangling adds `_ClassName` in front of names that start with two underscores. That avoids accidental collisions, but anyone can use the mangled name, so it is no real protection. The prefix comes from the class where the name is written, and strings given to `hasattr` or `getattr` are never mangled."
+  },
+  {
+    "id": "4.2.2-10",
+    "kind": "gap",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.1",
+      "4.2.2.2"
+    ],
+    "stem": "Complete the code so that it prints `1234` and then `['_Vault__pin']`.",
+    "code": "class Vault:\n    def __init__(self):\n        self.__pin = 1234\n\nv = Vault()\nprint(v.__BLANK1__)\nprint(list(__BLANK2__(v)))",
+    "output": "1234\n['_Vault__pin']\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "text",
+        "accept": [
+          "_Vault__pin"
+        ],
+        "rationale": "The attribute is stored under its mangled name: underscore, class name, then the original name with its two underscores."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "vars",
+          "len",
+          "type"
+        ],
+        "answer": "vars",
+        "rationale": "vars(v) returns the instance dictionary, and list() of a dictionary gives its keys; len(v) and type(v) are not iterable in that way."
+      }
+    ],
+    "explanation": "The attribute `__pin` is stored as `_Vault__pin` and can be read from outside under that name. `vars(v)` is the same dictionary as `v.__dict__`, and `list()` of a dictionary yields its keys, here the single mangled name."
+  },
+  {
+    "id": "4.2.2-11",
+    "kind": "order",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.2",
+      "4.2.2.4"
+    ],
+    "stem": "Put the lines in order so the program reads the protected value through its mangled name and prints `500`.",
+    "mode": "code",
+    "lines": [
+      "class Wallet:",
+      "    def __init__(self):",
+      "        self.__cents = 500",
+      "w = Wallet()",
+      "print(w._Wallet__cents)"
+    ],
+    "output": "500\n",
+    "rationale": "The class and its `__init__` come first with the assignment in the method body; the instance is created before its attribute is printed.",
+    "explanation": "Inside the class, `self.__cents` is stored as `_Wallet__cents`. The object has to be created before the attribute is read, and reading it by the mangled name shows that name mangling is no strict privacy."
+  },
+  {
+    "id": "4.2.2-12",
+    "kind": "insert",
+    "objectiveId": "4.2.2",
+    "subpoints": [
+      "4.2.2.2",
+      "4.2.2.4"
+    ],
+    "stem": "Which line, inserted at the marked spot, makes the program print `1234`?",
+    "code": "class Vault:\n    def __init__(self):\n        self.__pin = 1234\n\nv = Vault()\n# >>> INSERT <<<",
+    "output": "1234\n",
+    "options": [
+      {
+        "text": "print(v.__pin)",
+        "correct": false,
+        "rationale": "Outside the class the name is not mangled, so this looks for an attribute that does not exist."
+      },
+      {
+        "text": "print(v._pin)",
+        "correct": false,
+        "rationale": "One underscore is not the mangled form; the attribute is not found."
+      },
+      {
+        "text": "print(v._Vault__pin)",
+        "correct": true,
+        "rationale": "This uses the real stored name of the attribute."
+      },
+      {
+        "text": "print(v.__dict__[\"__pin\"])",
+        "correct": false,
+        "rationale": "The dictionary key is the mangled name, so this raises a KeyError."
+      }
+    ],
+    "explanation": "The attribute is stored as `_Vault__pin`. Only that exact name finds it from outside the class. The plain `__pin`, the single-underscore `_pin` and the dictionary key `\"__pin\"` all refer to names that do not exist."
+  }
+]

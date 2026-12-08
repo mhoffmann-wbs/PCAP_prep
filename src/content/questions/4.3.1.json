@@ -1,0 +1,434 @@
+[
+  {
+    "id": "4.3.1-01",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.2",
+      "4.3.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Tank:\n    def __init__(self):\n        self.level = 0\n\n    def fill(self, litres):\n        self.level += litres\n\na = Tank()\nb = Tank()\na.fill(10)\nb.fill(3)\na.fill(5)\nprint(a.level, b.level)",
+    "output": "15 3\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "18 18",
+        "correct": false,
+        "rationale": "Each method call works on the instance it is called through, so the levels are independent."
+      },
+      {
+        "text": "15 3",
+        "correct": true,
+        "rationale": "Python passes `a` or `b` as `self`, so each tank accumulates only its own fills."
+      },
+      {
+        "text": "10 3",
+        "correct": false,
+        "rationale": "The third call `a.fill(5)` also changes `a`, so its level reaches 15."
+      },
+      {
+        "text": "5 3",
+        "correct": false,
+        "rationale": "`+=` adds to the existing level; it does not replace it."
+      }
+    ],
+    "explanation": "`a.fill(10)` is translated to `Tank.fill(a, 10)`, so `self` is `a` and `a.level` becomes 10. `b.fill(3)` sets only b's level to 3. The last call adds 5 to a, giving 15."
+  },
+  {
+    "id": "4.3.1-02",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.1",
+      "4.3.1.6"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Dog:\n    def bark():\n        return \"woof\"\n\nprint(Dog().bark())",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "It prints `woof`.",
+        "correct": false,
+        "rationale": "Python always passes the instance as the first argument, and `bark()` has no parameter to receive it."
+      },
+      {
+        "text": "It raises a `NameError` because `self` is missing.",
+        "correct": false,
+        "rationale": "The method does not use `self` at all, so no name is undefined; the call fails on the argument count."
+      },
+      {
+        "text": "It raises a `SyntaxError`.",
+        "correct": false,
+        "rationale": "The definition is valid; the problem appears only when the method is called through an instance."
+      },
+      {
+        "text": "It raises a `TypeError` because one argument is passed to a method that takes none.",
+        "correct": true,
+        "rationale": "`Dog().bark()` passes the instance automatically, but `bark` was defined without parameters."
+      }
+    ],
+    "explanation": "A method called through an instance receives that instance as its first argument. `bark()` was defined with no parameters, so Python reports a TypeError: it takes 0 positional arguments but 1 was given. The definition itself is legal, so there is no SyntaxError; calling `Dog.bark()` through the class would work."
+  },
+  {
+    "id": "4.3.1-03",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Thermostat:\n    def __init__(self, target):\n        self.target = target\n\n    def warmer(self, degrees):\n        self.target += degrees\n\nt = Thermostat(20)\nt.warmer(5)\nThermostat.warmer(t, 5)\nprint(t.target)",
+    "output": "30\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "25",
+        "correct": false,
+        "rationale": "The call through the class also runs once more, adding another 5."
+      },
+      {
+        "text": "20",
+        "correct": false,
+        "rationale": "Both calls change `t.target`, so it is no longer 20."
+      },
+      {
+        "text": "30",
+        "correct": true,
+        "rationale": "`t.warmer(5)` is the same as `Thermostat.warmer(t, 5)`, so both calls add 5 to the same object."
+      },
+      {
+        "text": "TypeError",
+        "correct": false,
+        "rationale": "Passing the instance explicitly to the class's function is valid; it is exactly what Python does for `t.warmer(5)`."
+      }
+    ],
+    "explanation": "Python translates `t.warmer(5)` into `Thermostat.warmer(t, 5)`. Writing the second form by hand is therefore equivalent, and the two calls add 5 twice to the same object: 20 + 5 + 5 = 30."
+  },
+  {
+    "id": "4.3.1-04",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.5"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Tag:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return \"Tag-\" + self.name\n\n    def __repr__(self):\n        return \"Tag(\" + self.name + \")\"\n\nt = Tag(\"a\")\nprint(t, [t])",
+    "output": "Tag-a [Tag(a)]\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "Tag-a [Tag(a)]",
+        "correct": true,
+        "rationale": "`print(t)` calls `__str__`, while the list representation uses `__repr__` for its elements."
+      },
+      {
+        "text": "Tag-a [Tag-a]",
+        "correct": false,
+        "rationale": "A list shows its items with `repr()`, so `__repr__` is used inside the list."
+      },
+      {
+        "text": "Tag(a) [Tag(a)]",
+        "correct": false,
+        "rationale": "`print(t)` uses `__str__` for the single object."
+      },
+      {
+        "text": "Tag(a) [Tag-a]",
+        "correct": false,
+        "rationale": "The roles are reversed: `print` prefers `__str__`, and containers use `__repr__`."
+      }
+    ],
+    "explanation": "`print(t)` converts the object with `str()`, which calls `__str__` and gives `Tag-a`. A list builds its text from the `repr()` of each element, so the item appears as `Tag(a)`."
+  },
+  {
+    "id": "4.3.1-05",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.5",
+      "4.3.1.6"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "class Report:\n    def __str__(self):\n        print(\"summary\")\n\nprint(Report())",
+    "output": "summary\n",
+    "raises": "TypeError",
+    "options": [
+      {
+        "text": "It prints `summary`, then `None`.",
+        "correct": false,
+        "rationale": "`print` does not print `None` here: it needs a string from `__str__` and fails when it gets none."
+      },
+      {
+        "text": "It raises a `TypeError` before anything is printed.",
+        "correct": false,
+        "rationale": "The inner `print(\"summary\")` runs first, while `__str__` executes, and only then does the type check fail."
+      },
+      {
+        "text": "It prints `summary` and then raises a `TypeError`.",
+        "correct": true,
+        "rationale": "The method prints its text, but returns None; `print()` requires `__str__` to return a string."
+      },
+      {
+        "text": "It prints only `summary` and ends normally.",
+        "correct": false,
+        "rationale": "Because the method returns None instead of a string, `print(Report())` fails."
+      }
+    ],
+    "explanation": "`print(Report())` calls `__str__()`, which prints `summary` itself and returns None. Python insists that `__str__` returns a string, so it raises a TypeError: `__str__` returned non-string. The method should have used `return`."
+  },
+  {
+    "id": "4.3.1-06",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.2",
+      "4.3.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Door:\n    def __init__(self):\n        self.open = False\n\n    def toggle(self):\n        self.open = not self.open\n        return self\n\nd = Door()\nd.toggle().toggle().toggle()\nprint(d.open)",
+    "output": "True\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "False",
+        "correct": false,
+        "rationale": "There are three toggles, an odd number, so the state ends up different from the start."
+      },
+      {
+        "text": "AttributeError",
+        "correct": false,
+        "rationale": "`toggle` returns `self`, which is the Door object, so calling `toggle` on the result is valid."
+      },
+      {
+        "text": "None",
+        "correct": false,
+        "rationale": "The last call is not printed; `d.open` is a boolean, not the return value."
+      },
+      {
+        "text": "True",
+        "correct": true,
+        "rationale": "Each call flips the state and returns the same object, so three flips leave the door open."
+      }
+    ],
+    "explanation": "`toggle()` changes `self.open` and returns `self`, so the calls can be chained on the same object. After three flips the state is True."
+  },
+  {
+    "id": "4.3.1-07",
+    "kind": "single",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.3",
+      "4.3.1.4"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "class Invoice:\n    def __init__(self):\n        self.total = 0\n\n    def add(self, price, quantity=1):\n        self.total += price * quantity\n        return self.total\n\nbill = Invoice()\nbill.add(5)\nprint(bill.add(2, quantity=10))",
+    "output": "25\n",
+    "outputKey": true,
+    "options": [
+      {
+        "text": "25",
+        "correct": true,
+        "rationale": "The first call adds 5 and the second adds 20, and the method returns the new total, which is 25."
+      },
+      {
+        "text": "20",
+        "correct": false,
+        "rationale": "The first call added 5 to the total as well."
+      },
+      {
+        "text": "27",
+        "correct": false,
+        "rationale": "The first call adds 5 * 1 = 5 and the second adds 2 * 10 = 20."
+      },
+      {
+        "text": "TypeError",
+        "correct": false,
+        "rationale": "`quantity` has a default and may be passed by keyword; the call is valid."
+      }
+    ],
+    "explanation": "The first call uses the default `quantity=1` and raises the total to 5. The second call adds 2 * 10 = 20, so the total is 25, and the method returns it."
+  },
+  {
+    "id": "4.3.1-08",
+    "kind": "multi",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.1",
+      "4.3.1.4"
+    ],
+    "stem": "Consider the method below and the object `t = Tank()`. Which statements about the call `t.fill(5)` are true? (Select TWO)",
+    "code": "class Tank:\n    def __init__(self):\n        self.level = 0\n\n    def fill(self, litres):\n        self.level += litres",
+    "select": 2,
+    "options": [
+      {
+        "text": "Python passes `t` to the method as its first argument, so `self` refers to `t`.",
+        "correct": true,
+        "rationale": "The instance reference is supplied automatically."
+      },
+      {
+        "text": "It does the same as `Tank.fill(t, 5)`.",
+        "correct": true,
+        "rationale": "That is the explicit form that Python translates the call into."
+      },
+      {
+        "text": "`self` receives the value 5, and `litres` is left empty.",
+        "correct": false,
+        "rationale": "The first parameter receives the instance; 5 goes to `litres`."
+      },
+      {
+        "text": "The call fails unless the first parameter is named exactly `self`.",
+        "correct": false,
+        "rationale": "`self` is a strong convention; Python only cares about the position of the parameter."
+      },
+      {
+        "text": "The caller must pass `t` explicitly as an argument, as in `t.fill(t, 5)`.",
+        "correct": false,
+        "rationale": "Calling through the object supplies it automatically, and an extra argument would cause a TypeError."
+      }
+    ],
+    "explanation": "When a method is called through an object, Python inserts the object as the first argument. That is why `t.fill(5)` equals `Tank.fill(t, 5)`. The name `self` is just a convention, and you never pass the instance yourself in the object-style call."
+  },
+  {
+    "id": "4.3.1-09",
+    "kind": "multi",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.3",
+      "4.3.1.6"
+    ],
+    "stem": "Given the class and object below, which calls raise a `TypeError`? (Select TWO)",
+    "code": "class Invoice:\n    def __init__(self):\n        self.total = 0\n\n    def add(self, price, quantity=1):\n        self.total += price * quantity\n\nbill = Invoice()",
+    "select": 2,
+    "options": [
+      {
+        "text": "`bill.add()`",
+        "correct": true,
+        "rationale": "The required argument `price` is missing."
+      },
+      {
+        "text": "`bill.add(1, 2, 3)`",
+        "correct": true,
+        "rationale": "Together with `self` this makes four arguments for three parameters."
+      },
+      {
+        "text": "`bill.add(4)`",
+        "correct": false,
+        "rationale": "`quantity` has a default, so one argument is enough."
+      },
+      {
+        "text": "`bill.add(4, quantity=2)`",
+        "correct": false,
+        "rationale": "A keyword argument for `quantity` is valid."
+      },
+      {
+        "text": "`Invoice.add(bill, 4)`",
+        "correct": false,
+        "rationale": "Calling through the class with the instance as first argument is valid."
+      }
+    ],
+    "explanation": "`add` needs `self` and `price`, and accepts an optional `quantity`. Calling it without a price or with three values fails with a TypeError. The calls with one value, with a keyword argument, or through the class with the instance passed explicitly are all correct."
+  },
+  {
+    "id": "4.3.1-10",
+    "kind": "gap",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.5",
+      "4.3.1.6"
+    ],
+    "stem": "Complete the code so that the program prints `Emma by Jane Austen`.",
+    "code": "class Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def __BLANK1__(self):\n        __BLANK2__ self.title + \" by \" + self.author\n\nprint(Book(\"Emma\", \"Jane Austen\"))",
+    "output": "Emma by Jane Austen\n",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "text",
+        "accept": [
+          "__str__"
+        ],
+        "rationale": "`print()` converts an object with `str()`, which calls the special method `__str__`."
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "choices": [
+          "return",
+          "print",
+          "yield"
+        ],
+        "answer": "return",
+        "rationale": "`__str__` must return the string; printing inside would leave None as the result and cause a TypeError."
+      }
+    ],
+    "explanation": "`print(obj)` calls `obj.__str__()`, so the method is named `__str__`. It has to return the text. A `print` inside it would print the text itself but return None, which then raises a TypeError."
+  },
+  {
+    "id": "4.3.1-11",
+    "kind": "order",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.2",
+      "4.3.1.4"
+    ],
+    "stem": "Put the lines in order so the program prints `4`.",
+    "mode": "code",
+    "lines": [
+      "class Tank:",
+      "    level = 0",
+      "    def fill(self, n):",
+      "        self.level += n",
+      "t = Tank()",
+      "t.fill(4)",
+      "print(t.level)"
+    ],
+    "output": "4\n",
+    "altOrders": [
+      [
+        0,
+        2,
+        3,
+        1,
+        4,
+        5,
+        6
+      ]
+    ],
+    "rationale": "The class definition comes first, with its body lines after their headers; the instance is created, filled and printed in that order.",
+    "explanation": "`t.fill(4)` runs `self.level += n` with `self` being `t`: it reads the class value 0, adds 4 and stores 4 on the instance. The object must exist before `fill` is called, and the print comes last."
+  },
+  {
+    "id": "4.3.1-12",
+    "kind": "insert",
+    "objectiveId": "4.3.1",
+    "subpoints": [
+      "4.3.1.5",
+      "4.3.1.6"
+    ],
+    "stem": "Which code, inserted at the marked spot, makes the program print `Rex (4)`?",
+    "code": "class Pet:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    # >>> INSERT <<<\n\nprint(Pet(\"Rex\", 4))",
+    "output": "Rex (4)\n",
+    "options": [
+      {
+        "text": "def __str__(self):\n    return self.name + \" (\" + str(self.age) + \")\"",
+        "correct": true,
+        "rationale": "It returns a string built from the object's state, which is what `print` displays."
+      },
+      {
+        "text": "def __str__(self):\n    print(self.name + \" (\" + str(self.age) + \")\")",
+        "correct": false,
+        "rationale": "Printing inside the method returns None, so `print(Pet(...))` raises a TypeError."
+      },
+      {
+        "text": "def __str__():\n    return \"Rex (4)\"",
+        "correct": false,
+        "rationale": "The method has no `self` parameter, so the automatic instance argument causes a TypeError."
+      },
+      {
+        "text": "def __str__(self):\n    return self.age",
+        "correct": false,
+        "rationale": "`__str__` must return a string; returning an int raises a TypeError."
+      }
+    ],
+    "explanation": "`__str__` receives the instance as `self` and must return a string. Concatenating name, brackets and `str(self.age)` produces `Rex (4)`. A missing `self`, a printed instead of returned text, or a non-string return value all end in a TypeError."
+  }
+]

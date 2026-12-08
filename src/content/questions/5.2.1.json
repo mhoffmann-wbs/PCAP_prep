@@ -1,0 +1,424 @@
+[
+  {
+    "id": "5.2.1-01",
+    "kind": "single",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.1",
+      "5.2.1.2",
+      "5.2.1.3"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def kind(code):\n    match code:\n        case 200:\n            return \"ok\"\n        case 404:\n            return \"missing\"\n        case _:\n            return \"other\"\n\nprint(kind(404), kind(500))",
+    "output": "missing other\n",
+    "options": [
+      {
+        "text": "missing missing",
+        "correct": false,
+        "rationale": "500 is not equal to 404; only the wildcard case fits it."
+      },
+      {
+        "text": "ok other",
+        "correct": false,
+        "rationale": "404 does not equal 200, so the first case is skipped."
+      },
+      {
+        "text": "missing other",
+        "correct": true,
+        "rationale": "404 fits the second case; 500 fits no literal, so the default case _ returns \"other\"."
+      },
+      {
+        "text": "missing None",
+        "correct": false,
+        "rationale": "The wildcard case _ catches every unmatched value, so the function does return \"other\"."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "match compares the subject with each case from top to bottom. 404 fails case 200 and fits case 404, so \"missing\" is returned. 500 fits neither literal, so case _ (the default) runs and returns \"other\"."
+  },
+  {
+    "id": "5.2.1-02",
+    "kind": "single",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def day_type(d):\n    match d:\n        case \"sat\" | \"sun\":\n            return \"weekend\"\n        case _:\n            return \"weekday\"\n\nprint(day_type(\"sun\"), day_type(\"mon\"), day_type(\"Sat\"))",
+    "output": "weekend weekday weekday\n",
+    "options": [
+      {
+        "text": "weekend weekday weekday",
+        "correct": true,
+        "rationale": "The | pattern accepts either string; \"mon\" fits neither, and \"Sat\" differs from \"sat\" because strings are compared exactly."
+      },
+      {
+        "text": "weekend weekday weekend",
+        "correct": false,
+        "rationale": "String literals are compared case-sensitively, so \"Sat\" does not equal \"sat\"."
+      },
+      {
+        "text": "weekend weekend weekday",
+        "correct": false,
+        "rationale": "\"mon\" is neither \"sat\" nor \"sun\", so the default case handles it."
+      },
+      {
+        "text": "weekday weekday weekday",
+        "correct": false,
+        "rationale": "The first case fits \"sun\": alternatives joined by | each count as a possible match."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "case \"sat\" | \"sun\" fits when the subject equals either literal. \"sun\" matches, \"mon\" falls to case _, and \"Sat\" is a different string from \"sat\", so it also reaches the default."
+  },
+  {
+    "id": "5.2.1-03",
+    "kind": "single",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.2",
+      "5.2.1.3"
+    ],
+    "stem": "What happens when the following code is executed?",
+    "code": "def f(x):\n    match x:\n        case n:\n            return \"any\"\n        case 0:\n            return \"zero\"\n\nprint(f(0))",
+    "raises": "SyntaxError",
+    "options": [
+      {
+        "text": "It prints `zero`.",
+        "correct": false,
+        "rationale": "The first case n already fits 0, and in any case a bare name is a capture, not a comparison."
+      },
+      {
+        "text": "A SyntaxError is raised, because the capture pattern n makes the next case unreachable.",
+        "correct": true,
+        "rationale": "A bare name fits every value, so Python rejects a pattern placed after it when the code is compiled."
+      },
+      {
+        "text": "It prints `any`.",
+        "correct": false,
+        "rationale": "That would be true without the case 0 clause; with it the function cannot even be defined."
+      },
+      {
+        "text": "It prints `None`, because case n compares x with an unset variable n.",
+        "correct": false,
+        "rationale": "A name in a pattern never compares; it binds the value to the name."
+      }
+    ],
+    "explanation": "A bare name like n is a capture pattern: it fits any value and binds it. Python detects at compile time that case 0 can never be reached and reports a SyntaxError, so nothing is printed. Such cases belong before the catch-all, not after it."
+  },
+  {
+    "id": "5.2.1-04",
+    "kind": "single",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.4",
+      "5.2.1.1"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def f(v):\n    match v:\n        case 1:\n            return \"one\"\n        case _:\n            return \"other\"\n\nprint(f(1.0), f(True), f(\"1\"))",
+    "output": "one one other\n",
+    "options": [
+      {
+        "text": "one other other",
+        "correct": false,
+        "rationale": "1.0 == 1 is true, so the float matches case 1 as well."
+      },
+      {
+        "text": "one one one",
+        "correct": false,
+        "rationale": "The string \"1\" does not equal the number 1, so it reaches the default case."
+      },
+      {
+        "text": "other other other",
+        "correct": false,
+        "rationale": "Equal values fit: 1 == 1.0 and 1 == True."
+      },
+      {
+        "text": "one one other",
+        "correct": true,
+        "rationale": "Numeric literals match by equality, so 1.0 and True (which equal 1) fit; the string \"1\" is not equal to 1."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "A literal pattern such as case 1 is compared with ==. 1.0 == 1 and True == 1 are both true, so the first two calls return \"one\". The string \"1\" is a different type and value, so the default case returns \"other\"."
+  },
+  {
+    "id": "5.2.1-05",
+    "kind": "single",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.1",
+      "5.2.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "def show(cmd):\n    match cmd:\n        case [action]:\n            return action\n        case [action, target]:\n            return action + \"->\" + target\n        case _:\n            return \"?\"\n\nprint(show([\"go\"]), show([\"go\", \"home\"]), show(\"go\"), show([\"a\", \"b\", \"c\"]))",
+    "output": "go go->home ? ?\n",
+    "options": [
+      {
+        "text": "go go->home go ?",
+        "correct": false,
+        "rationale": "A string is explicitly excluded from sequence patterns, so \"go\" reaches the default case."
+      },
+      {
+        "text": "go go->home ? ?",
+        "correct": true,
+        "rationale": "Sequence patterns fit lists of exactly that length. A str is not treated as a sequence by match, and a three-item list fits neither pattern."
+      },
+      {
+        "text": "go go->home g ?",
+        "correct": false,
+        "rationale": "match never splits a str into characters for a sequence pattern."
+      },
+      {
+        "text": "go go->home ? a->b",
+        "correct": false,
+        "rationale": "The pattern [action, target] needs exactly two items; [\"a\", \"b\", \"c\"] has three."
+      }
+    ],
+    "outputKey": true,
+    "explanation": "[action] fits a one-item list and binds action. [action, target] fits a two-item list. The string \"go\" is a sequence in general, but sequence patterns deliberately do not fit str, so it falls to case _. The three-item list matches neither pattern either."
+  },
+  {
+    "id": "5.2.1-06",
+    "kind": "single",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.3"
+    ],
+    "stem": "What happens when the following code runs?",
+    "code": "def grade(n):\n    match n:\n        case 1:\n            return \"a\"\n        case 2:\n            return \"b\"\n\nprint(grade(3))",
+    "output": "None\n",
+    "options": [
+      {
+        "text": "It raises a ValueError, because no case fits 3.",
+        "correct": false,
+        "rationale": "Python does not raise an error when no case matches."
+      },
+      {
+        "text": "It raises a SyntaxError, because every match needs a case _.",
+        "correct": false,
+        "rationale": "The default case is optional."
+      },
+      {
+        "text": "It prints 3, the value that was matched.",
+        "correct": false,
+        "rationale": "Nothing is returned for 3; the subject is not echoed."
+      },
+      {
+        "text": "It prints None, because no case fits and the function ends without a return.",
+        "correct": true,
+        "rationale": "A match statement without a fitting case simply does nothing; the function then returns None."
+      }
+    ],
+    "explanation": "The default case is optional. When no pattern fits, the match statement does nothing and execution continues after it. Here that means the function ends without return, so it returns None and print shows None."
+  },
+  {
+    "id": "5.2.1-07",
+    "kind": "single",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.4",
+      "5.2.1.2"
+    ],
+    "stem": "What is the output of the following code?",
+    "code": "x = 5\nmatch 3:\n    case x:\n        print(\"matched\", x)\nprint(x)",
+    "output": "matched 3\n3\n",
+    "options": [
+      {
+        "text": "It prints `matched 3` on the first line and `3` on the second line.",
+        "correct": true,
+        "rationale": "case x is a capture pattern: it fits any value and rebinds x to 3, so the variable no longer holds 5."
+      },
+      {
+        "text": "It prints only `5`, because 3 is not equal to x.",
+        "correct": false,
+        "rationale": "A bare name never compares; it always fits and binds."
+      },
+      {
+        "text": "It prints `matched 5` on the first line and `5` on the second line.",
+        "correct": false,
+        "rationale": "The capture replaces the old value of x with the subject 3."
+      },
+      {
+        "text": "It prints `matched 3` on the first line and `5` on the second line.",
+        "correct": false,
+        "rationale": "The binding is made in the surrounding scope, so x stays 3 afterwards."
+      }
+    ],
+    "explanation": "In a pattern a plain name does not look up the existing variable. case x always fits and binds x to the subject, 3. Therefore the first print shows 3 and the later print(x) also shows 3. To compare against a variable, use a dotted name or a guard such as case v if v == x."
+  },
+  {
+    "id": "5.2.1-08",
+    "kind": "multi",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.4"
+    ],
+    "stem": "Which statements about `match-case` compared with `if-elif-else` are true? (Select TWO)",
+    "select": 2,
+    "options": [
+      {
+        "text": "`match` evaluates its subject expression once, while each `elif` condition is a separate expression.",
+        "correct": true,
+        "rationale": "The subject is evaluated a single time and compared with the patterns."
+      },
+      {
+        "text": "A bare name in a `case` is compared with the value of the variable that has the same name.",
+        "correct": false,
+        "rationale": "A bare name captures the subject and binds it; it never compares."
+      },
+      {
+        "text": "After a case block has run, execution falls through to the next case unless `break` is used.",
+        "correct": false,
+        "rationale": "Only the first fitting case runs; match has no fall-through and no break."
+      },
+      {
+        "text": "A pattern can take apart a list and bind its items to names in the same step.",
+        "correct": true,
+        "rationale": "Sequence patterns such as case [a, b] destructure and bind in one step."
+      },
+      {
+        "text": "`match` works only with integers and strings.",
+        "correct": false,
+        "rationale": "Patterns can describe sequences, mappings, classes and more."
+      }
+    ],
+    "explanation": "match evaluates its subject once, tests it against patterns from the top and runs only the first fitting case. Patterns can destructure sequences and mappings and bind names, which an if chain can only do by hand. A bare name captures; it does not compare, and there is no fall-through."
+  },
+  {
+    "id": "5.2.1-09",
+    "kind": "multi",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.1",
+      "5.2.1.2"
+    ],
+    "stem": "Consider the following code. Which statements are true? (Select TWO)",
+    "code": "def f(v):\n    match v:\n        case [first, *rest]:\n            return (first, rest)\n        case _:\n            return None",
+    "select": 2,
+    "options": [
+      {
+        "text": "`f([1, 2, 3])` returns `(1, [2, 3])`.",
+        "correct": true,
+        "rationale": "first captures 1 and *rest collects the remaining items as a list."
+      },
+      {
+        "text": "`f([])` returns `(None, [])`.",
+        "correct": false,
+        "rationale": "An empty list has no first item, so the first case does not fit and None is returned."
+      },
+      {
+        "text": "`f(\"abc\")` returns `(\"a\", [\"b\", \"c\"])`.",
+        "correct": false,
+        "rationale": "A str does not fit sequence patterns; it reaches case _ and gives None."
+      },
+      {
+        "text": "`f((7,))` returns `(7, [])`.",
+        "correct": true,
+        "rationale": "A tuple is a sequence too, and *rest then captures an empty list."
+      },
+      {
+        "text": "`f(5)` raises a TypeError, because 5 is not a sequence.",
+        "correct": false,
+        "rationale": "A pattern that does not fit simply fails; the next case is tried."
+      }
+    ],
+    "explanation": "case [first, *rest] fits any list or tuple with at least one item; rest is always a list. An empty sequence, a str and a non-sequence such as 5 do not fit, so they fall through to case _ and return None without an error."
+  },
+  {
+    "id": "5.2.1-10",
+    "kind": "gap",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.2",
+      "5.2.1.3"
+    ],
+    "stem": "Complete the code so that it prints `origin diagonal other`.",
+    "code": "def where(p):\n    match p:\n        case (0, 0):\n            return \"origin\"\n        case (x, y) __BLANK1__ x == y:\n            return \"diagonal\"\n        __BLANK2__ _:\n            return \"other\"\n\nprint(where((0, 0)), where((2, 2)), where((1, 3)))",
+    "blanks": [
+      {
+        "n": 1,
+        "kind": "choice",
+        "rationale": "A guard is written as if followed by a condition after the pattern.",
+        "choices": [
+          "if",
+          "and",
+          "when"
+        ],
+        "answer": "if"
+      },
+      {
+        "n": 2,
+        "kind": "choice",
+        "rationale": "The default is an ordinary case clause with the wildcard pattern _.",
+        "choices": [
+          "case",
+          "default",
+          "else"
+        ],
+        "answer": "case"
+      }
+    ],
+    "output": "origin diagonal other\n",
+    "explanation": "The guard if x == y lets (x, y) fit only when both values are equal, so (2, 2) is a diagonal point. (1, 3) fits the pattern but fails the guard and reaches the default. The default is written case _:; match has no else or default keyword."
+  },
+  {
+    "id": "5.2.1-11",
+    "kind": "order",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.1",
+      "5.2.1.2",
+      "5.2.1.3"
+    ],
+    "stem": "Put the lines in order so that the program prints `stop go`.",
+    "mode": "code",
+    "lines": [
+      "def speed(n):",
+      "    match n:",
+      "        case 0:",
+      "            return \"stop\"",
+      "        case _:",
+      "            return \"go\"",
+      "print(speed(0), speed(5))"
+    ],
+    "output": "stop go\n",
+    "rationale": "The function header comes first, then match, then the specific case before the wildcard (a case _ placed earlier would make later cases unreachable), each followed by its return line, and finally the call.",
+    "explanation": "case 0 handles the value 0 and returns \"stop\". The wildcard case _ must come last because it fits everything; Python rejects a case placed after it. speed(0) gives stop, speed(5) gives go."
+  },
+  {
+    "id": "5.2.1-12",
+    "kind": "insert",
+    "objectiveId": "5.2.1",
+    "subpoints": [
+      "5.2.1.2",
+      "5.2.1.3"
+    ],
+    "stem": "Which lines, inserted at the marked spot, make the program print `hello unknown`?",
+    "code": "def reply(msg):\n    match msg:\n        case \"hi\":\n            return \"hello\"\n        # >>> INSERT <<<\n\nprint(reply(\"hi\"), reply(\"yo\"))",
+    "options": [
+      {
+        "text": "case _:\n    return \"unknown\"",
+        "correct": true,
+        "rationale": "The wildcard case fits every remaining value, so \"yo\" gets \"unknown\"."
+      },
+      {
+        "text": "else:\n    return \"unknown\"",
+        "correct": false,
+        "rationale": "match has no else clause; this is a SyntaxError."
+      },
+      {
+        "text": "default:\n    return \"unknown\"",
+        "correct": false,
+        "rationale": "There is no default keyword in match; this is a SyntaxError."
+      },
+      {
+        "text": "case None:\n    return \"unknown\"",
+        "correct": false,
+        "rationale": "case None fits only the value None, so \"yo\" fits nothing and the function returns None."
+      }
+    ],
+    "output": "hello unknown\n",
+    "explanation": "The fallback of a match statement is the wildcard case _:. match has no else or default keyword, and case None would only fit None, leaving \"yo\" unmatched so that None would be printed."
+  }
+]
